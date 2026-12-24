@@ -15,6 +15,8 @@ overrides:
   effect: ">=3.20.0 <4"
   valibot: ">=1.4.2"
   deepmerge-ts: ">=8.0.0"
+  # Pong flood DoS fixed in 8.23.0 (@google/genai, openai).
+  ws: ">=8.23.0 <9"
   # nwsapi 2.2.25+ (jsdom's selector engine) recurses forever on `:modal` /
   # `:fullscreen` because matchesNative() calls jsdom's Element.matches, which is
   # nwsapi again. @floating-ui probes `:modal`, so any floating test hangs ~250s.
