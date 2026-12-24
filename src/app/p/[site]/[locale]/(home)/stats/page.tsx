@@ -9,7 +9,7 @@ import { api } from "@/trpc/server";
 
 export { generateMetadata } from "./metadata";
 
-export const revalidate = 7200;
+export const revalidate = 604800;
 
 interface StatsRouteProps {
   params: Promise<{ locale: AppLocale }>;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import {
   animate,
   useMotionValue,
@@ -31,31 +31,39 @@ export function useDragToClose(onClose: () => void, enabled: boolean) {
     resetDrag();
   }, [enabled, resetDrag]);
 
-  const onDragEnd = (_event: PointerEvent, info: PanInfo) => {
-    if (info.offset.y > CLOSE_OFFSET || info.velocity.y > CLOSE_VELOCITY) {
-      resetDrag();
-      onClose();
-      return;
-    }
+  const onDragEnd = useCallback(
+    (_event: PointerEvent, info: PanInfo) => {
+      if (info.offset.y > CLOSE_OFFSET || info.velocity.y > CLOSE_VELOCITY) {
+        resetDrag();
+        onClose();
+        return;
+      }
 
-    void animate(y, 0, {
-      type: "spring",
-      stiffness: 520,
-      damping: 38,
-      mass: 0.65,
-    });
-  };
+      void animate(y, 0, {
+        type: "spring",
+        stiffness: 520,
+        damping: 38,
+        mass: 0.65,
+      });
+    },
+    [onClose, resetDrag, y],
+  );
 
-  return {
-    y,
-    resetDrag,
-    dragProps: {
+  const dragProps = useMemo<SpotifyDragToCloseProps>(
+    () => ({
       drag: "y" as const,
       dragConstraints: { top: 0, bottom: 0 },
       dragElastic: { top: 0, bottom: 0.38 },
       dragMomentum: false,
       onDragEnd,
-    } satisfies SpotifyDragToCloseProps,
+    }),
+    [onDragEnd],
+  );
+
+  return {
+    y,
+    resetDrag,
+    dragProps,
   };
 }
 

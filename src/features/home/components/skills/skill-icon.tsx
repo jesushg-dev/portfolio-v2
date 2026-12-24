@@ -55,7 +55,7 @@ const SkillIcon: FC<SkillIconProps> = ({
         )}
         style={{
           backgroundColor: `${badgeColor}1a`,
-          color: badgeColor,
+          color: `color-mix(in oklab, ${badgeColor} 65%, var(--foreground))`,
         }}
         aria-hidden="true"
       >

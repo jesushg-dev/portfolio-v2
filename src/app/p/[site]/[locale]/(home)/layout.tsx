@@ -13,7 +13,7 @@ import { isPublicCvVisible } from "@/lib/tenant/public-cv";
 import { resolvePublicTenant } from "@/lib/public-site/tenant";
 import { api } from "@/trpc/server";
 
-export const revalidate = 7200;
+export const revalidate = 604800;
 
 /**
  * Unified public site layout (landing + portfolio pages).

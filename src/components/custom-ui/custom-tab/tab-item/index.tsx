@@ -10,7 +10,7 @@ export interface TabItemProps {
   icon?: IconComponent;
   title: string;
   count?: number;
-  /** A stable results panel shared by filter tabs, when content is reused. */
+  /** Id of the rendered tabpanel this tab controls. */
   panelId?: string;
 }
 
@@ -25,7 +25,6 @@ const TabItem: FC<TabItemProps> = ({
     useTabContext();
 
   const isActive = currentTab === index;
-  const tabPanelId = panelId ?? `${tabId}-panel-${index}`;
   const tabButtonId = `${tabId}-tab-${index}`;
 
   const textClassName = isActive
@@ -48,7 +47,7 @@ const TabItem: FC<TabItemProps> = ({
         type="button"
         role="tab"
         id={tabButtonId}
-        {...(panelId || tabId ? { "aria-controls": tabPanelId } : {})}
+        aria-controls={panelId}
         aria-selected={isActive}
         tabIndex={isActive ? 0 : -1}
         title={title}

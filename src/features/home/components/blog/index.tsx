@@ -102,7 +102,7 @@ const HomeBlog: FC<HomeBlogProps> = async ({ locale }) => {
             </h3>
             <ul
               aria-labelledby="home-blog-latest"
-              className="divide-border themed-scrollbar min-h-0 flex-1 divide-y overflow-y-auto overscroll-contain pr-1.5"
+              className="divide-border themed-scrollbar min-h-0 flex-1 divide-y overflow-y-auto pr-1.5"
             >
               {latest.map((post) => (
                 <li key={post.id} className="py-5 first:pt-0 last:pb-0">

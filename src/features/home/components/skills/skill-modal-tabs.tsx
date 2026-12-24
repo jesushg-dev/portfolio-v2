@@ -49,6 +49,7 @@ export function SkillModalTabs({ tabs }: SkillModalTabsProps) {
             key={tab.id}
             icon={TAB_ICONS[tab.id] ?? Code}
             title={`${tab.label} (${tab.count})`}
+            panelId={panelId}
           />
         ))}
       </Tab>

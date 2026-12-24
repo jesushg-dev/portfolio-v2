@@ -13,12 +13,16 @@ import { cn } from "@/lib/utils";
 import { SkillChip } from "./case-study-primitives";
 import type { ProjectCaseStudyViewProps } from "./case-study-view.types";
 
+const SCREENS_TAB_ID = "project-screens";
+const SCREENS_PANEL_ID = "project-screens-panel";
+
 function formatDate(value: Date | string | null, locale: string) {
   if (!value) return "—";
   return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
+    timeZone: "UTC",
   }).format(new Date(value));
 }
 
@@ -98,7 +102,7 @@ export default function ProjectSnapshot({
               currentTab={activeScreenIndex}
               setCurrentTab={setActiveScreenIndex}
               ariaLabel="Screens Gallery"
-              tabId="project-screens"
+              tabId={SCREENS_TAB_ID}
             >
               {gallery.map((item, idx) => (
                 <TabItem
@@ -106,13 +110,24 @@ export default function ProjectSnapshot({
                   index={idx}
                   icon={resolveIcon(item.icon, LayoutGrid)}
                   title={item.title}
+                  panelId={SCREENS_PANEL_ID}
                 />
               ))}
             </Tab>
           </div>
         ) : null}
 
-        <div className="border-border w-full max-w-full min-w-0 overflow-hidden rounded-2xl border sm:rounded-3xl">
+        <div
+          {...(gallery && gallery.length > 1
+            ? {
+                id: SCREENS_PANEL_ID,
+                role: "tabpanel",
+                "aria-labelledby": `${SCREENS_TAB_ID}-tab-${activeScreenIndex}`,
+                tabIndex: 0,
+              }
+            : {})}
+          className="border-border w-full max-w-full min-w-0 overflow-hidden rounded-2xl border sm:rounded-3xl"
+        >
           <div className="bg-muted flex items-center gap-1.5 px-3 py-2.5 sm:px-4 sm:py-3">
             <span className="bg-muted-foreground/30 size-2 rounded-full sm:size-2.5" />
             <span className="bg-muted-foreground/30 size-2 rounded-full sm:size-2.5" />

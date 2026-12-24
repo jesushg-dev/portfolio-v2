@@ -1,25 +1,21 @@
-import type { ElementType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 interface ShowcaseShellProps {
   children: ReactNode;
   className?: string;
-  as?: ElementType;
 }
 
-export function ShowcaseShell({
-  children,
-  className,
-  as: Component = "main",
-}: ShowcaseShellProps) {
+/** Page surface. The site layout already renders the `main` landmark. */
+export function ShowcaseShell({ children, className }: ShowcaseShellProps) {
   return (
-    <Component
+    <div
       className={cn(
         "bg-background text-foreground relative min-h-screen",
         className,
       )}
     >
       {children}
-    </Component>
+    </div>
   );
 }

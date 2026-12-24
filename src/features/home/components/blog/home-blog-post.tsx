@@ -66,7 +66,7 @@ export function HomeBlogPost({ post, readPostLabel }: HomeBlogPostProps) {
       <div
         className={
           featured
-            ? "themed-scrollbar flex min-h-0 flex-1 flex-col justify-between overflow-y-auto overscroll-contain p-6 sm:p-8"
+            ? "themed-scrollbar flex min-h-0 flex-1 flex-col justify-between overflow-y-auto p-6 sm:p-8"
             : undefined
         }
       >

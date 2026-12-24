@@ -21,6 +21,12 @@ export interface TimelineFilterTabsProps {
 }
 
 const FILTER_KEYS: TimelineFilter[] = ["all", "work", "learning"];
+const TIMELINE_TAB_ID = "timeline-filter-tab";
+
+export const TIMELINE_PANEL_ID = "timeline-results";
+
+export const getTimelineTabId = (filter: TimelineFilter) =>
+  `${TIMELINE_TAB_ID}-tab-${FILTER_KEYS.indexOf(filter)}`;
 
 export const TimelineFilterTabs: FC<TimelineFilterTabsProps> = ({
   currentFilter,
@@ -41,17 +47,26 @@ export const TimelineFilterTabs: FC<TimelineFilterTabsProps> = ({
   return (
     <div className="flex w-full justify-start">
       <Tab
-        tabId="timeline-filter-tab"
+        tabId={TIMELINE_TAB_ID}
         currentTab={currentIndex}
         setCurrentTab={handleTabChange}
         ariaLabel={labels.ariaLabel}
         className="max-w-full justify-start"
       >
-        <TabItem icon={Eye} title={`${labels.all} (${counts.all})`} />
-        <TabItem icon={Briefcase} title={`${labels.work} (${counts.work})`} />
+        <TabItem
+          icon={Eye}
+          title={`${labels.all} (${counts.all})`}
+          panelId={TIMELINE_PANEL_ID}
+        />
+        <TabItem
+          icon={Briefcase}
+          title={`${labels.work} (${counts.work})`}
+          panelId={TIMELINE_PANEL_ID}
+        />
         <TabItem
           icon={GraduationCap}
           title={`${labels.learning} (${counts.learning})`}
+          panelId={TIMELINE_PANEL_ID}
         />
       </Tab>
     </div>

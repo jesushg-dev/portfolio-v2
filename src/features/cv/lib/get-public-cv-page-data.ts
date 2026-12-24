@@ -8,6 +8,7 @@ import {
   PRIMARY_PORTFOLIO_TAG,
 } from "@/lib/public-site/cache-tags";
 import { resolveUserTechnicalSkills } from "./resolve-user-technical-skills";
+import { REVALIDATE_TIME } from "@/utils/constants";
 
 function loadCvPageData(userId: string) {
   return Promise.all([
@@ -75,7 +76,7 @@ export const getPublicCvPageData = cache(
       ["public-cv-page-data", userId],
       {
         tags: [publicPortfolioTag(userId), PRIMARY_PORTFOLIO_TAG],
-        revalidate: 7200,
+        revalidate: REVALIDATE_TIME,
       },
     )();
     return superjson.parse<Awaited<ReturnType<typeof loadCvPageData>>>(

@@ -4,7 +4,10 @@ export function formatIssuedDate(
 ): string {
   if (!issuedDate) return "";
   const date = new Date(issuedDate);
-  const month = date.toLocaleString(locale, { month: "long" });
-  const year = date.getFullYear();
+  const month = date.toLocaleString(locale, {
+    month: "long",
+    timeZone: "UTC",
+  });
+  const year = date.getUTCFullYear();
   return `${month}, ${year}`;
 }

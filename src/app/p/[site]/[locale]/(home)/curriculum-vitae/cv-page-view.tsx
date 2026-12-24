@@ -155,7 +155,7 @@ const CvPageView: FC<CvPageViewProps> = async ({
           <Toaster />
         </TRPCReactProvider>
       </div>
-      <main
+      <div
         id="sheet"
         className={cn(
           "sheet mx-auto w-full max-w-[51rem] overflow-hidden text-slate-900 shadow-[0_1.875rem_4.375rem_-1.875rem_rgba(10,61,122,0.45)] md:rounded-2xl print:m-0 print:w-[51rem] print:max-w-none print:rounded-none print:shadow-none",
@@ -177,7 +177,7 @@ const CvPageView: FC<CvPageViewProps> = async ({
             locale={currentLocale}
           />
         </div>
-      </main>
+      </div>
     </div>
   );
 };

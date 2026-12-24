@@ -13,6 +13,7 @@ import {
   extractWords,
   isSeriesTag,
 } from "@/features/blog/lib/blog-headings";
+import { formatBlogDate } from "@/features/blog/lib/blog-date";
 import { SITE_URL } from "@/lib/seo/site";
 
 export { generateMetadata } from "./metadata";
@@ -212,13 +213,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
               {post.publishedAt ? (
-                <time>
-                  {new Date(post.publishedAt).toLocaleDateString(locale, {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </time>
+                <time>{formatBlogDate(post.publishedAt, locale, "long")}</time>
               ) : null}
               <span className="bg-border hidden size-1 rounded-full sm:inline-block" />
               <span className="inline-flex items-center gap-1.5">

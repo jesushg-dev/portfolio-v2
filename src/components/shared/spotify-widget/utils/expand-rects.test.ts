@@ -23,6 +23,8 @@ describe("toElementRect", () => {
 });
 
 describe("captureExpandRects", () => {
+  afterEach(() => jest.restoreAllMocks());
+
   it("returns null when any element is missing", () => {
     const element = document.createElement("div");
 
@@ -39,6 +41,13 @@ describe("captureExpandRects", () => {
     const cover = document.createElement("div");
     const title = document.createElement("a");
     const artist = document.createElement("a");
+    // jsdom does not resolve relative font sizes the way browsers do.
+    jest.spyOn(window, "getComputedStyle").mockImplementation(
+      (element) =>
+        ({
+          fontSize: element === title ? "16" : "14",
+        }) as CSSStyleDeclaration,
+    );
 
     jest.spyOn(cover, "getBoundingClientRect").mockReturnValue({
       top: 1,
@@ -61,8 +70,8 @@ describe("captureExpandRects", () => {
 
     expect(captureExpandRects({ cover, title, artist })).toEqual({
       cover: { top: 1, left: 2, width: 64, height: 64 },
-      title: { top: 3, left: 4, width: 200, height: 18 },
-      artist: { top: 5, left: 6, width: 200, height: 14 },
+      title: { top: 3, left: 4, width: 200, height: 18, fontSize: 16 },
+      artist: { top: 5, left: 6, width: 200, height: 14, fontSize: 14 },
     });
   });
 });

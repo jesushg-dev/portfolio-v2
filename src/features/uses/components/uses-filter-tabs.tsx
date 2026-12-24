@@ -14,6 +14,12 @@ export const USES_FILTER = {
   coding: 4,
 } as const;
 
+const USES_TAB_ID = "uses-filter";
+
+export const USES_PANEL_ID = "uses-results";
+
+export const getUsesTabId = (value: number) => `${USES_TAB_ID}-tab-${value}`;
+
 export type UsesFilterValue = (typeof USES_FILTER)[keyof typeof USES_FILTER];
 
 interface UsesFilterTabsProps {
@@ -38,17 +44,25 @@ const UsesFilterTabs: FC<UsesFilterTabsProps> = ({
   return (
     <div className="mb-2 flex w-full justify-center px-2 sm:px-0">
       <Tab
-        tabId="uses-filter"
+        tabId={USES_TAB_ID}
         currentTab={value}
         setCurrentTab={onChange}
         ariaLabel={ariaLabel}
         className="z-20 max-w-full"
       >
-        <TabItem icon={Eye} title={labels.all} />
-        <TabItem icon={Layers} title={labels.everyday} />
-        <TabItem icon={Monitor} title={labels.software} />
-        <TabItem icon={Globe} title={labels.browser} />
-        <TabItem icon={Code} title={labels.coding} />
+        <TabItem icon={Eye} title={labels.all} panelId={USES_PANEL_ID} />
+        <TabItem
+          icon={Layers}
+          title={labels.everyday}
+          panelId={USES_PANEL_ID}
+        />
+        <TabItem
+          icon={Monitor}
+          title={labels.software}
+          panelId={USES_PANEL_ID}
+        />
+        <TabItem icon={Globe} title={labels.browser} panelId={USES_PANEL_ID} />
+        <TabItem icon={Code} title={labels.coding} panelId={USES_PANEL_ID} />
       </Tab>
     </div>
   );

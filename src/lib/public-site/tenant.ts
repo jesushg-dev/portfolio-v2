@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/server/db";
 import { profileToTenant } from "@/lib/tenant/profile-to-tenant";
 import { PRIMARY_PORTFOLIO_TAG, publicPortfolioTag } from "./cache-tags";
+import { REVALIDATE_TIME } from "@/utils/constants";
 
 const getPrimaryUserId = unstable_cache(
   async () => {
@@ -18,7 +19,7 @@ const getPrimaryUserId = unstable_cache(
     return profile?.userId ?? null;
   },
   ["public-primary-user"],
-  { tags: [PRIMARY_PORTFOLIO_TAG], revalidate: 7200 },
+  { tags: [PRIMARY_PORTFOLIO_TAG], revalidate: REVALIDATE_TIME },
 );
 
 export async function getPrimaryPublicTenant() {
@@ -38,7 +39,7 @@ export async function getPrimaryPublicTenant() {
   const cachedProfile = await unstable_cache(
     () => db.profile.findUnique({ where: { userId } }),
     ["public-portfolio-profile", userId],
-    { tags: [publicPortfolioTag(userId)], revalidate: 7200 },
+    { tags: [publicPortfolioTag(userId)], revalidate: REVALIDATE_TIME },
   )();
 
   const profile =

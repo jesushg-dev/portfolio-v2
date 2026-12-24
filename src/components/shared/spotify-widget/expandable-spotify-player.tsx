@@ -17,6 +17,7 @@ import { Pause, Play, Volume2 } from "lucide-react";
 
 import { useOutsideClick } from "@/hooks/use-outside-click";
 import { useBodyOverlayLock } from "@/hooks/use-body-overlay-lock";
+import { cn } from "@/lib/utils";
 
 import type { SpotifyPlayback } from "./types/types";
 import type { TrackLyricsRequest } from "./types/track-lyrics-types";
@@ -35,11 +36,11 @@ import {
 import { useDragToClose } from "./hooks/use-drag-to-close";
 import {
   SpotifyPlaybackProvider,
-  useSpotifyPlaybackContext,
+  useSpotifyPlaybackState,
+  useSpotifyProgressMs,
 } from "./context/spotify-playback-context";
 import {
   SPOTIFY_BACKDROP_TRANSITION,
-  SPOTIFY_LAYOUT_SPRING,
   SPOTIFY_PANEL_SPRING,
 } from "./utils/animation";
 import {
@@ -47,7 +48,9 @@ import {
   ActionHint,
 } from "@/components/shared/action-hint";
 import RecentlyPlayedNotice from "./components/recently-played-notice";
+import SpotifyFlightLayer from "./components/spotify-flight-layer";
 import SpotifyScrollingText from "./components/spotify-scrolling-text";
+import { SPOTIFY_CARD_COVER, SPOTIFY_CARD_ROW } from "./utils/card-layout";
 
 interface ExpandableSpotifyPlayerProps {
   playback: SpotifyPlayback;
@@ -72,8 +75,31 @@ const ExpandableSpotifyPlayer: FC<ExpandableSpotifyPlayerProps> = ({
   </SpotifyPlaybackProvider>
 );
 
+interface FooterProgressTimerProps {
+  isHidden: boolean;
+  durationMs: number;
+  accentColor: string;
+}
+
+const FooterProgressTimer: FC<FooterProgressTimerProps> = ({
+  isHidden,
+  durationMs,
+  accentColor,
+}) => {
+  const liveProgressMs = useSpotifyProgressMs();
+
+  return (
+    <ProgressTimer
+      isHidden={isHidden}
+      progressMs={liveProgressMs}
+      durationMs={durationMs}
+      accentColor={accentColor}
+    />
+  );
+};
+
 const ExpandableSpotifyPlayerContent: FC = () => {
-  const { playback, liveProgressMs } = useSpotifyPlaybackContext();
+  const { playback } = useSpotifyPlaybackState();
   const t = useTranslations("global.footer");
   const locale = useLocale();
   const [isExpanded, setIsExpanded] = useState(false);
@@ -108,6 +134,8 @@ const ExpandableSpotifyPlayerContent: FC = () => {
     setFlyTargets(null);
     setExpandRects(null);
   }, []);
+
+  const completeFlight = useCallback(() => setFlyComplete(true), []);
 
   const { y, resetDrag, dragProps } = useDragToClose(
     closeExpandedState,
@@ -181,13 +209,6 @@ const ExpandableSpotifyPlayerContent: FC = () => {
     };
   }, [closeExpanded, isExpanded]);
 
-  useEffect(() => {
-    if (!isExpanded || !expandRects || !flyTargets) return;
-
-    const timer = window.setTimeout(() => setFlyComplete(true), 400);
-    return () => clearTimeout(timer);
-  }, [isExpanded, expandRects, flyTargets]);
-
   const togglePlayPause = (event: MouseEvent) => {
     event.stopPropagation();
     setIsLocalPlaying((prev) => !prev);
@@ -197,11 +218,13 @@ const ExpandableSpotifyPlayerContent: FC = () => {
     resetDrag();
     setFlyComplete(false);
     persistNowPlayingHintDismissal();
-    const rects = captureExpandRects({
-      cover: coverRef.current,
-      title: titleRef.current,
-      artist: artistRef.current,
-    });
+    const rects = reduceMotion
+      ? null
+      : captureExpandRects({
+          cover: coverRef.current,
+          title: titleRef.current,
+          artist: artistRef.current,
+        });
     setExpandRects(rects);
     setIsExpanded(true);
     if (!rects) {
@@ -216,12 +239,17 @@ const ExpandableSpotifyPlayerContent: FC = () => {
     <>
       <article
         aria-hidden={isExpanded}
-        className="relative w-full overflow-hidden rounded-xl text-white"
+        className="@container relative w-full overflow-hidden rounded-xl text-white"
         style={{ pointerEvents: isExpanded ? "none" : "auto" }}
       >
         <AnimatedGradient accentColor={accentColor} />
 
-        <div className="relative flex max-w-full min-w-0 items-center gap-3.5 overflow-hidden p-3.5 sm:p-4">
+        <div
+          className={cn(
+            SPOTIFY_CARD_ROW,
+            "relative max-w-full min-w-0 overflow-hidden",
+          )}
+        >
           <button
             type="button"
             onClick={openExpanded}
@@ -252,7 +280,7 @@ const ExpandableSpotifyPlayerContent: FC = () => {
                 alt={playback.imageAlt}
                 width={96}
                 height={96}
-                className="size-20 rounded-xl object-cover shadow-lg sm:size-24"
+                className={cn(SPOTIFY_CARD_COVER, "object-cover shadow-lg")}
               />
               <PlayingIndicator
                 color={accentColor}
@@ -277,7 +305,7 @@ const ExpandableSpotifyPlayerContent: FC = () => {
               rel="noopener noreferrer"
               title={playback.title}
               onClick={(event) => event.stopPropagation()}
-              className="relative z-10 mt-0.5 block min-h-6 w-full max-w-full overflow-hidden py-0.5 text-sm leading-tight font-bold text-white hover:underline sm:text-base"
+              className="relative z-10 mt-0.5 block min-h-6 w-full max-w-full overflow-hidden py-0.5 text-sm leading-tight font-bold text-white hover:underline @2xs:text-base"
               style={{ opacity: isExpanded ? 0 : 1, color: "#ffffff" }}
             >
               <SpotifyScrollingText>{playback.title}</SpotifyScrollingText>
@@ -290,7 +318,7 @@ const ExpandableSpotifyPlayerContent: FC = () => {
               rel="noopener noreferrer"
               title={playback.subtitle}
               onClick={(event) => event.stopPropagation()}
-              className="relative z-10 mt-0.5 block min-h-5 w-full max-w-full overflow-hidden py-0.5 text-xs text-white/85 hover:text-white hover:underline sm:text-sm"
+              className="relative z-10 mt-0.5 block min-h-6 w-full max-w-full overflow-hidden py-0.5 text-xs text-white/85 hover:text-white hover:underline @2xs:text-sm"
               style={{
                 opacity: isExpanded ? 0 : 1,
                 color: "rgba(255, 255, 255, 0.85)",
@@ -312,9 +340,8 @@ const ExpandableSpotifyPlayerContent: FC = () => {
                   volume={localVolume}
                   accentColor={accentColor}
                 />
-                <ProgressTimer
+                <FooterProgressTimer
                   isHidden={isLocalPlaying && hasPreview}
-                  progressMs={liveProgressMs}
                   durationMs={playback.durationMs}
                   accentColor={accentColor}
                 />
@@ -382,101 +409,13 @@ const ExpandableSpotifyPlayerContent: FC = () => {
                 />
 
                 {showFlyingLayer && (
-                  <>
-                    <motion.div
-                      className="pointer-events-none fixed z-102 overflow-hidden shadow-2xl"
-                      style={{ y }}
-                      initial={{
-                        top: expandRects.cover.top,
-                        left: expandRects.cover.left,
-                        width: expandRects.cover.width,
-                        height: expandRects.cover.height,
-                        borderRadius: 4,
-                      }}
-                      animate={{
-                        top: flyTargets.cover.top,
-                        left: flyTargets.cover.left,
-                        width: flyTargets.cover.width,
-                        height: flyTargets.cover.height,
-                        borderRadius: 8,
-                      }}
-                      exit={{
-                        top: expandRects.cover.top,
-                        left: expandRects.cover.left,
-                        width: expandRects.cover.width,
-                        height: expandRects.cover.height,
-                        borderRadius: 4,
-                      }}
-                      transition={SPOTIFY_LAYOUT_SPRING}
-                    >
-                      <Image
-                        src={playback.imageUrl ?? "/images/spotify.png"}
-                        alt={playback.imageAlt}
-                        fill
-                        draggable={false}
-                        className="pointer-events-none object-cover select-none"
-                        sizes="220px"
-                      />
-                    </motion.div>
-
-                    <motion.p
-                      className="pointer-events-none fixed z-102 truncate font-bold text-white"
-                      style={{ y, color: "#ffffff" }}
-                      initial={{
-                        top: expandRects.title.top,
-                        left: expandRects.title.left,
-                        width: expandRects.title.width,
-                        fontSize: 14,
-                        lineHeight: 1.25,
-                      }}
-                      animate={{
-                        top: flyTargets.title.top,
-                        left: flyTargets.title.left,
-                        width: flyTargets.title.width,
-                        fontSize: 17,
-                        lineHeight: 1.25,
-                      }}
-                      exit={{
-                        top: expandRects.title.top,
-                        left: expandRects.title.left,
-                        width: expandRects.title.width,
-                        fontSize: 14,
-                        lineHeight: 1.25,
-                      }}
-                      transition={SPOTIFY_LAYOUT_SPRING}
-                    >
-                      {playback.title}
-                    </motion.p>
-
-                    <motion.p
-                      className="pointer-events-none fixed z-102 truncate text-white/70"
-                      style={{ y }}
-                      initial={{
-                        top: expandRects.artist.top,
-                        left: expandRects.artist.left,
-                        width: expandRects.artist.width,
-                        fontSize: 12,
-                        lineHeight: 1.25,
-                      }}
-                      animate={{
-                        top: flyTargets.artist.top,
-                        left: flyTargets.artist.left,
-                        width: flyTargets.artist.width,
-                        fontSize: 13,
-                        lineHeight: 1.25,
-                      }}
-                      exit={{
-                        top: expandRects.artist.top,
-                        left: expandRects.artist.left,
-                        width: expandRects.artist.width,
-                        fontSize: 12,
-                        lineHeight: 1.25,
-                      }}
-                      transition={SPOTIFY_LAYOUT_SPRING}
-                    >
-                      {playback.subtitle}
-                    </motion.p>
-                  </>
+                  <SpotifyFlightLayer
+                    playback={playback}
+                    from={expandRects}
+                    to={flyTargets}
+                    dragY={y}
+                    onLanded={completeFlight}
+                  />
                 )}
 
                 <motion.div

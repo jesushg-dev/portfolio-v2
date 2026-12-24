@@ -17,7 +17,9 @@ import { Link } from "@/i18n/routing";
 import { buttonVariants } from "@/components/ui/button";
 import type { TimelinePublicItem } from "@/features/timeline/lib/map-timeline-public";
 import {
+  TIMELINE_PANEL_ID,
   TimelineFilterTabs,
+  getTimelineTabId,
   type TimelineFilter,
 } from "./timeline-filter-tabs";
 import { TimelineStage } from "./timeline-stage";
@@ -103,10 +105,10 @@ export const TimelineView: FC<TimelineViewProps> = ({ items }) => {
   const statsString = useMemo(() => {
     if (items.length === 0) return "";
     const years = items
-      .map((e) => new Date(e.startDate).getFullYear())
+      .map((e) => new Date(e.startDate).getUTCFullYear())
       .filter((y) => !Number.isNaN(y));
     const minYear =
-      years.length > 0 ? Math.min(...years) : new Date().getFullYear();
+      years.length > 0 ? Math.min(...years) : new Date().getUTCFullYear();
     const workItems = items.filter((e) => e.category === "WORK");
     const uniqueWorkplaces = new Set(
       workItems.map((e) => e.organization.trim()),
@@ -169,70 +171,79 @@ export const TimelineView: FC<TimelineViewProps> = ({ items }) => {
         />
       </div>
 
-      {filteredItems.length === 0 ? (
-        <div className="mt-16 text-center">
-          <p className="text-muted-foreground text-base">{t("emptyFilter")}</p>
-        </div>
-      ) : (
-        /* 2-Column Responsive Layout */
-        <div className="mt-10 grid gap-x-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          {/* Desktop Sticky Visual Stage */}
-          <TimelineStage
-            activeItem={activeItem}
-            activeImageIndex={activeImageIndex}
-            onSelectImage={handleSelectImage}
-            categoryLabels={categoryLabels}
-            imageOfLabel={(curr, total) =>
-              t("imageOf", { current: curr, total })
-            }
-            presentLabel={t("present")}
-          />
-
-          {/* Right Column: Scrollable Timeline Stream */}
-          <motion.ol
-            ref={listRef}
-            layout
-            className="border-border/60 before:bg-border/60 relative ml-2 before:absolute before:top-6 before:bottom-6 before:left-0 before:w-0.5"
-          >
-            {/* Animated progress fill bar with spring physics */}
-            <motion.span
-              className="bg-primary pointer-events-none absolute top-6 left-0 w-0.5 rounded-full"
-              animate={{ height: progressHeight }}
-              transition={{
-                type: "spring",
-                stiffness: 350,
-                damping: 35,
-              }}
-              aria-hidden="true"
+      <div
+        id={TIMELINE_PANEL_ID}
+        role="tabpanel"
+        aria-labelledby={getTimelineTabId(filter)}
+        tabIndex={0}
+      >
+        {filteredItems.length === 0 ? (
+          <div className="mt-16 text-center">
+            <p className="text-muted-foreground text-base">
+              {t("emptyFilter")}
+            </p>
+          </div>
+        ) : (
+          /* 2-Column Responsive Layout */
+          <div className="mt-10 grid gap-x-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            {/* Desktop Sticky Visual Stage */}
+            <TimelineStage
+              activeItem={activeItem}
+              activeImageIndex={activeImageIndex}
+              onSelectImage={handleSelectImage}
+              categoryLabels={categoryLabels}
+              imageOfLabel={(curr, total) =>
+                t("imageOf", { current: curr, total })
+              }
+              presentLabel={t("present")}
             />
 
-            {filteredItems.map((item, idx) => {
-              const currentYear = new Date(item.startDate).getFullYear();
-              const prevItem = filteredItems[idx - 1];
-              const prevYear = prevItem
-                ? new Date(prevItem.startDate).getFullYear()
-                : null;
-              const showYear = currentYear !== prevYear;
+            {/* Right Column: Scrollable Timeline Stream */}
+            <motion.ol
+              ref={listRef}
+              layout
+              className="border-border/60 before:bg-border/60 relative ml-2 before:absolute before:top-6 before:bottom-6 before:left-0 before:w-0.5"
+            >
+              {/* Animated progress fill bar with spring physics */}
+              <motion.span
+                className="bg-primary pointer-events-none absolute top-6 left-0 w-0.5 rounded-full"
+                animate={{ height: progressHeight }}
+                transition={{
+                  type: "spring",
+                  stiffness: 350,
+                  damping: 35,
+                }}
+                aria-hidden="true"
+              />
 
-              return (
-                <TimelineItemCard
-                  key={item.id}
-                  item={item}
-                  index={idx}
-                  isActive={idx === activeIndex}
-                  showYear={showYear}
-                  year={currentYear}
-                  categoryLabels={categoryLabels}
-                  rolesLabel={t("roles")}
-                  presentLabel={t("present")}
-                  techAria={t("techAria")}
-                  onIntersect={handleActiveIndex}
-                />
-              );
-            })}
-          </motion.ol>
-        </div>
-      )}
+              {filteredItems.map((item, idx) => {
+                const currentYear = new Date(item.startDate).getUTCFullYear();
+                const prevItem = filteredItems[idx - 1];
+                const prevYear = prevItem
+                  ? new Date(prevItem.startDate).getUTCFullYear()
+                  : null;
+                const showYear = currentYear !== prevYear;
+
+                return (
+                  <TimelineItemCard
+                    key={item.id}
+                    item={item}
+                    index={idx}
+                    isActive={idx === activeIndex}
+                    showYear={showYear}
+                    year={currentYear}
+                    categoryLabels={categoryLabels}
+                    rolesLabel={t("roles")}
+                    presentLabel={t("present")}
+                    techAria={t("techAria")}
+                    onIntersect={handleActiveIndex}
+                  />
+                );
+              })}
+            </motion.ol>
+          </div>
+        )}
+      </div>
 
       {/* Footer CTA & Curriculum Vitae link */}
       <footer className="mt-16 text-center">

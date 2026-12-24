@@ -28,7 +28,7 @@ export default async function NowPage({ params }: NowRouteProps) {
     type: "conjunction",
   }).format(data.focuses.map((focus) => focus.label));
   return (
-    <main className="bg-background text-foreground min-h-screen pb-8">
+    <div className="bg-background text-foreground min-h-screen pb-8">
       <NowHero
         eyebrow={t("hero.eyebrow")}
         title={t("hero.title")}
@@ -57,6 +57,6 @@ export default async function NowPage({ params }: NowRouteProps) {
         linkLabel={t("note.linkLabel")}
         inspiredBy={t("note.inspiredBy")}
       />
-    </main>
+    </div>
   );
 }

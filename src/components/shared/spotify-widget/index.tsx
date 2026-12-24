@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import SpotifyWidgetSkeleton from "./spotify-widget-skeleton";
 import ExpandableSpotifyPlayer from "./expandable-spotify-player";
 import { useSpotifyPlayback } from "./hooks/use-spotify-playback";
+import { SPOTIFY_CARD_ROW } from "./utils/card-layout";
 import { TRPCReactProvider } from "@/trpc/react";
 
 const SpotifyWidget: FC = () => {
@@ -29,13 +30,16 @@ const SpotifyWidget: FC = () => {
 
   if (isFetchError || error || !playback) {
     return (
-      <p
-        className={cn(
-          "rounded-lg bg-[#191414] p-4 text-center text-sm font-medium text-white/60",
-        )}
-      >
-        {t("spotify.errors.noPlaying")}
-      </p>
+      <article className="@container w-full rounded-xl bg-[#191414]">
+        <p
+          className={cn(
+            SPOTIFY_CARD_ROW,
+            "justify-center text-center text-sm font-medium text-white/60",
+          )}
+        >
+          {t("spotify.errors.noPlaying")}
+        </p>
+      </article>
     );
   }
 

@@ -5,8 +5,9 @@ import {
   publicPortfolioTag,
 } from "@/lib/public-site/cache-tags";
 import { db } from "@/server/db";
+import { REVALIDATE_TIME } from "@/utils/constants";
 
-export const revalidate = 7200;
+export const revalidate = 604800;
 
 export default async function sitemap() {
   const profile = await db.profile.findFirst({
@@ -19,7 +20,7 @@ export default async function sitemap() {
     ["primary-sitemap", profile.userId, profile.updatedAt.toISOString()],
     {
       tags: [PRIMARY_PORTFOLIO_TAG, publicPortfolioTag(profile.userId)],
-      revalidate: 7200,
+      revalidate: REVALIDATE_TIME,
     },
   )();
 }

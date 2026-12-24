@@ -35,8 +35,9 @@ export interface PhoneProfile {
   weather?: WeatherData;
 }
 export interface PhoneRenderer {
-  setScreenTexture(source: HTMLCanvasElement | null): boolean;
   set(progress: number): void;
+  /** Draws now, so the canvas and the DOM share the same frame. */
+  draw(time: number): void;
   vis(visible: boolean): void;
   dispose(): void;
   retex(): void;
@@ -168,6 +169,28 @@ interface Mesh {
   tex: boolean | string;
   offset: number[];
 }
+interface DeviceMetrics {
+  width: number;
+  height: number;
+  inset: number;
+  frameRadius: number;
+  screenRadius: number;
+}
+
+// The --ios-device-* lengths are registered with @property, so they compute to pixels.
+function readDeviceMetrics(element: HTMLElement): DeviceMetrics {
+  const styles = getComputedStyle(element);
+  const length = (name: string) =>
+    parseFloat(styles.getPropertyValue("--ios-device-" + name)) || 0;
+  return {
+    width: length("width"),
+    height: length("height"),
+    inset: length("screen-inset"),
+    frameRadius: length("frame-radius"),
+    screenRadius: length("screen-radius"),
+  };
+}
+
 // Geometry, shaders, screen artwork and poses from jesushg-engineer-iphone-3d.html.
 // Read semantic tokens directly. A heading can be midway through a CSS color
 // transition when the theme changes, which makes sampling its paint unreliable.
@@ -193,6 +216,13 @@ export function createDeviceChassis(
 ): PhoneRenderer | null {
   return createPhone({ canvas, frame });
 }
+
+const cameraFov = (42 * Math.PI) / 180;
+// Posed devices convert screen pixels to world units, so their camera is fixed.
+const posedCameraDistance = 9.85;
+/** World units visible across the canvas height for a posed device. */
+export const posedViewHeight =
+  2 * Math.tan(cameraFov / 2) * posedCameraDistance;
 
 const foldLeafHalfDepth = 0.085;
 const foldPivotDepth = foldLeafHalfDepth + 0.013;
@@ -476,28 +506,14 @@ export function createPhone(
     getComputedStyle(document.documentElement).fontSize,
   );
   const sizingElement = cfg.frame ?? cfg.appSurface;
-  const appStyle = sizingElement && getComputedStyle(sizingElement);
-  const frameWidth =
-    parseFloat(appStyle?.getPropertyValue("--ios-device-width") ?? "") *
-    rootFont;
-  const frameHeight =
-    parseFloat(appStyle?.getPropertyValue("--ios-device-height") ?? "") *
-    rootFont;
-  const screenInset =
-    parseFloat(appStyle?.getPropertyValue("--ios-device-screen-inset") ?? "") *
-    rootFont;
-  const frameRadius =
-    parseFloat(appStyle?.getPropertyValue("--ios-device-frame-radius") ?? "") *
-    rootFont;
-  const screenRadius =
-    parseFloat(appStyle?.getPropertyValue("--ios-device-screen-radius") ?? "") *
-    rootFont;
+  let metrics = sizingElement ? readDeviceMetrics(sizingElement) : null;
+  const frameWidth = metrics?.width ?? 0;
+  const frameHeight = metrics?.height ?? 0;
+  const screenInset = metrics?.inset ?? 0;
+  const frameRadius = metrics?.frameRadius ?? 0;
+  const screenRadius = metrics?.screenRadius ?? 0;
   const matchesChassis =
-    frameWidth > 0 &&
-    frameHeight > 0 &&
-    screenInset >= 0 &&
-    frameRadius > 0 &&
-    screenRadius > 0;
+    frameWidth > 0 && frameHeight > 0 && frameRadius > 0 && screenRadius > 0;
   const cornerScale = matchesChassis
     ? (shellHeight * frameRadius) / (frameHeight * 0.5)
     : 1;
@@ -1034,7 +1050,6 @@ export function createPhone(
     }
   }
   const textures: Record<string, WebGLTexture> = {};
-  let liveScreenTexture: WebGLTexture | null = null;
   function makeTexture(image: TexImageSource) {
     const t = gl.createTexture();
     if (!t) throw new Error("WebGL texture allocation failed");
@@ -1203,7 +1218,7 @@ export function createPhone(
     gl.uniform1f(locations.emit, obj.emit);
     const texture =
       obj.tex === true
-        ? (liveScreenTexture ?? textures.screen)
+        ? textures.screen
         : typeof obj.tex === "string"
           ? textures[obj.tex]
           : undefined;
@@ -1285,6 +1300,24 @@ export function createPhone(
   let lastFrameTime: number | undefined;
   let appSurfaceW = 0;
   let appSurfaceH = 0;
+  // Layout is read here, never inside the frame loop, to avoid forced reflows.
+  let canvasWidth = 0;
+  let canvasHeight = 0;
+  let mountedFrameHeight = 0;
+  function measure() {
+    canvasWidth = canvas.clientWidth;
+    canvasHeight = canvas.clientHeight;
+    mountedFrameHeight = cfg.frame?.offsetHeight ?? 0;
+    if (sizingElement) metrics = readDeviceMetrics(sizingElement);
+  }
+  function remeasure() {
+    measure();
+    start();
+  }
+  measure();
+  const sizeObserver = new ResizeObserver(remeasure);
+  sizeObserver.observe(canvas);
+  window.addEventListener("resize", remeasure);
   function render(time: number) {
     if (!live) {
       running = false;
@@ -1293,8 +1326,8 @@ export function createPhone(
     running = true;
     const elapsed = Math.min(50, time - (lastFrameTime ?? time - 16));
     lastFrameTime = time;
-    const width = canvas.clientWidth,
-      height = canvas.clientHeight,
+    const width = canvasWidth,
+      height = canvasHeight,
       dpr = Math.min(devicePixelRatio || 1, 2);
     if (
       canvas.width !== Math.round(width * dpr) ||
@@ -1316,7 +1349,7 @@ export function createPhone(
       if (Math.abs(smooth - target) < 0.0002) smooth = target;
     }
     LIGHT = [
-      Math.sin(smooth * 7 + (reduced ? 0 : time * 0.0005)) * 0.95,
+      Math.sin(smooth * 7 + (reduced || cfg.pose ? 0 : time * 0.0005)) * 0.95,
       0.55 + Math.cos(smooth * 5) * 0.25,
       1,
     ];
@@ -1369,26 +1402,16 @@ export function createPhone(
     const vw = width / (rootFont || 16);
     const isMobile = vw < 48;
     // Fluidly dynamic camera distance based on viewport dimensions
-    const baseCam = isMobile
-      ? 10.7
-      : Math.min(10.2, Math.max(8.9, 11.6 - vh * 0.04 - vw * 0.015));
+    const baseCam = cfg.pose
+      ? posedCameraDistance
+      : isMobile
+        ? 10.7
+        : Math.min(10.2, Math.max(8.9, 11.6 - vh * 0.04 - vw * 0.015));
     const cam = [0, 0, baseCam];
-    const fov = (42 * Math.PI) / 180;
-    const sizingEl = cfg.frame ?? cfg.appSurface;
-    const currentFrameH = sizingEl
-      ? parseFloat(
-          getComputedStyle(sizingEl).getPropertyValue("--ios-device-height") ||
-            "",
-        ) * rootFont || frameHeight
-      : frameHeight;
-    const currentFrameW = sizingEl
-      ? parseFloat(
-          getComputedStyle(sizingEl).getPropertyValue("--ios-device-width") ||
-            "",
-        ) * rootFont || frameWidth
-      : frameWidth;
+    const currentFrameH = metrics?.height ?? frameHeight;
+    const currentFrameW = metrics?.width ?? frameWidth;
     const maxDeviceHeight =
-      cfg.frame?.offsetHeight ??
+      mountedFrameHeight ||
       Math.min(
         currentFrameH,
         height * (appOpen ? 0.88 : 0.74),
@@ -1396,7 +1419,7 @@ export function createPhone(
       );
     const fitScale = matchesChassis
       ? (maxDeviceHeight * cam[2]) /
-        ((height * shellHeight) / (2 * Math.tan(fov / 2)) +
+        ((height * shellHeight) / (2 * Math.tan(cameraFov / 2)) +
           maxDeviceHeight * frontScreen.z)
       : isMobile
         ? 0.8
@@ -1442,7 +1465,7 @@ export function createPhone(
     }
     // screen content changes only after the turn is complete.
     if (cfg.screen) showScreen(appOpen ? 2 : (cfg.mode?.(smooth) ?? 1));
-    const vp = perspective(fov, width / height, 0.1, 100);
+    const vp = perspective(cameraFov, width / height, 0.1, 100);
     const view = trans(0, 0, -cam[2]);
     const viewProj = mul(vp, view);
     if (cfg.appSurface) {
@@ -1537,7 +1560,9 @@ export function createPhone(
               : front;
       geometryDraw(obj, m, viewProj, cam);
     }
-    if (!reduced && !cfg.frame) frame = requestAnimationFrame(render);
+    // A fixed or externally posed device only draws when something changes.
+    if (!reduced && !cfg.frame && !cfg.pose)
+      frame = requestAnimationFrame(render);
     else running = false;
   }
   function start() {
@@ -1567,7 +1592,11 @@ export function createPhone(
     });
     start();
   }
-  const themeObserver = new MutationObserver(repaintTextures);
+  const themeObserver = new MutationObserver(() => {
+    const next = readPhoneTheme(canvas);
+    const keys = Object.keys(next) as (keyof DevicePalette)[];
+    if (keys.some((key) => next[key] !== palette[key])) repaintTextures();
+  });
   themeObserver.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["class", "style", "data-theme", "data-color-mode"],
@@ -1577,6 +1606,7 @@ export function createPhone(
     im.onload = () => {
       photo = im;
       refresh();
+      start();
     };
     const source = cfg.portraitImage;
     if (source?.srcset) {
@@ -1586,40 +1616,14 @@ export function createPhone(
     im.src = source?.src ?? profile.photo;
   }
   return {
-    setScreenTexture(source) {
-      if (disposed || gl.isContextLost()) return false;
-      if (liveScreenTexture) {
-        if (source) {
-          gl.bindTexture(gl.TEXTURE_2D, liveScreenTexture);
-          try {
-            gl.texImage2D(
-              gl.TEXTURE_2D,
-              0,
-              gl.RGBA,
-              gl.RGBA,
-              gl.UNSIGNED_BYTE,
-              source,
-            );
-          } catch {
-            return false;
-          }
-        } else {
-          gl.deleteTexture(liveScreenTexture);
-          liveScreenTexture = null;
-        }
-      } else if (source) {
-        try {
-          liveScreenTexture = makeTexture(source);
-        } catch {
-          return false;
-        }
-      }
-      start();
-      return true;
-    },
     set(value) {
       target = value;
       start();
+    },
+    draw(time) {
+      if (!live || disposed) return;
+      cancelAnimationFrame(frame);
+      render(time);
     },
     vis(visible) {
       live = visible;
@@ -1638,6 +1642,8 @@ export function createPhone(
     dispose() {
       if (cfg.appSurface) cfg.appSurface.hidden = true;
       themeObserver.disconnect();
+      sizeObserver.disconnect();
+      window.removeEventListener("resize", remeasure);
       disposed = true;
       live = false;
       cancelAnimationFrame(frame);
@@ -1646,7 +1652,6 @@ export function createPhone(
       for (const { geo } of mesh)
         for (const buffer of geo.buffers) gl.deleteBuffer(buffer);
       for (const texture of Object.values(textures)) gl.deleteTexture(texture);
-      if (liveScreenTexture) gl.deleteTexture(liveScreenTexture);
       gl.deleteTexture(dummyTexture);
       gl.deleteProgram(program);
     },

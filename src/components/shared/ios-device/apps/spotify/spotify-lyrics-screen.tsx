@@ -5,7 +5,10 @@ import { useTranslations } from "next-intl";
 
 import LyricsFullscreen from "./lyrics-fullscreen";
 import { useTrackLyrics } from "@/components/shared/spotify-widget/hooks/use-track-lyrics";
-import { useSpotifyPlaybackContext } from "@/components/shared/spotify-widget/context/spotify-playback-context";
+import {
+  useSpotifyPlaybackState,
+  useSpotifyProgressMs,
+} from "@/components/shared/spotify-widget/context/spotify-playback-context";
 import { useIOSNavigation } from "@/components/shared/ios-device";
 
 interface SpotifyLyricsScreenProps {
@@ -15,7 +18,8 @@ interface SpotifyLyricsScreenProps {
 export const SpotifyLyricsScreen: FC<SpotifyLyricsScreenProps> = ({
   accentColor,
 }) => {
-  const { playback, liveProgressMs } = useSpotifyPlaybackContext();
+  const { playback } = useSpotifyPlaybackState();
+  const liveProgressMs = useSpotifyProgressMs();
   const { dismissSheet } = useIOSNavigation();
   const t = useTranslations("global.footer");
 
