@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { IOSDeviceCanvas } from "./ios-device-canvas";
 import type { PhoneRenderer } from "./ios-device-renderer";
-import { observeDeviceScreen } from "./ios-device-screen-texture";
 import styles from "./ios-device-mockup.module.css";
 
 export function IOSDeviceChassisCanvas() {
@@ -17,7 +16,6 @@ export function IOSDeviceChassisCanvas() {
 
     let mounted = true;
     let renderer: PhoneRenderer | null = null;
-    let stopScreen: (() => void) | undefined;
     let readyFrame = 0;
 
     function load() {
@@ -30,7 +28,6 @@ export function IOSDeviceChassisCanvas() {
         }
         if (!renderer) return;
         renderer.vis(true);
-        stopScreen = observeDeviceScreen(frame!, renderer);
         readyFrame = requestAnimationFrame(() => {
           if (renderer) canvas!.dataset.deviceModel = "webgl";
         });
@@ -40,22 +37,17 @@ export function IOSDeviceChassisCanvas() {
     function unload(event?: Event) {
       event?.preventDefault();
       cancelAnimationFrame(readyFrame);
-      stopScreen?.();
-      stopScreen = undefined;
       renderer?.dispose();
       renderer = null;
       delete canvas!.dataset.deviceModel;
     }
 
-    const resize = new ResizeObserver(() => renderer?.set(0));
-    resize.observe(frame);
     load();
     canvas.addEventListener("webglcontextlost", unload);
     canvas.addEventListener("webglcontextrestored", load);
     return () => {
       mounted = false;
       unload();
-      resize.disconnect();
       canvas.removeEventListener("webglcontextlost", unload);
       canvas.removeEventListener("webglcontextrestored", load);
     };

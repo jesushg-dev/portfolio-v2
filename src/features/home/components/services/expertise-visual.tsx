@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
-import { useReducedMotion } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
 import { MediaImage } from "@/components/shared/media-image";
 import type {
   ServiceVisualNode,
@@ -945,6 +945,7 @@ export function ExpertiseVisual({
 }: ExpertiseVisualProps) {
   const ref = useRef<SVGSVGElement>(null);
   const reducedMotion = useReducedMotion();
+  const inView = useInView(ref);
   const labels = nodes.map((node) => node.label);
   useEffect(() => {
     const svg = ref.current;
@@ -952,9 +953,9 @@ export function ExpertiseVisual({
     if (reducedMotion) {
       svg.setCurrentTime(9);
       svg.pauseAnimations();
-    } else if (paused) svg.pauseAnimations();
+    } else if (paused || !inView) svg.pauseAnimations();
     else svg.unpauseAnimations();
-  }, [paused, reducedMotion]);
+  }, [inView, paused, reducedMotion]);
   return (
     <div className="relative h-full w-full">
       {image ? (

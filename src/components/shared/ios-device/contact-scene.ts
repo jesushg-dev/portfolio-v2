@@ -1,5 +1,6 @@
 import {
   createPhone,
+  posedViewHeight,
   type PhoneProfile,
   type DevicePalette,
   type DrawDeviceScreen,
@@ -13,10 +14,11 @@ export interface ContactPhoneProfile extends PhoneProfile {
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const remSize = (n: number) =>
   parseFloat(getComputedStyle(document.documentElement).fontSize) * n;
-const closedPhonePause = 280;
-const contactHandoffDuration = 680;
-const hingeCloseDuration = 520;
-const phoneDockDuration = 200;
+const closedPhonePause = 120;
+const contactHandoffDuration = 520;
+const handoffDuration = closedPhonePause + contactHandoffDuration;
+const hingeCloseDuration = 340;
+const phoneDockDuration = 140;
 
 /**
  * Smooth Apple-like spring overshoot function for landing/docking with natural bounce.
@@ -92,6 +94,13 @@ export function mountContactScene(
       return t * t * (3 - 2 * t);
     },
     mx = (a: number, b: number, t: number) => a + (b - a) * t;
+  const lockScreen = panel.querySelector<HTMLElement>(".cs-lock");
+  // Invisible blog copies keep their layout but skip style and paint work.
+  const setRendered = (node: HTMLElement, rendered: boolean) => {
+    const value = rendered ? "visible" : "hidden";
+    if (node.style.contentVisibility !== value)
+      node.style.contentVisibility = value;
+  };
   const mkMini = () => {
     const w = document.createElement("div");
     w.className = "cs-mini";
@@ -107,8 +116,7 @@ export function mountContactScene(
     return w;
   };
   {
-    const lk = panel.querySelector(".cs-lock");
-    if (lk) lk.insertBefore(mkMini(), lk.firstChild);
+    if (lockScreen) lockScreen.insertBefore(mkMini(), lockScreen.firstChild);
   }
   const mkFold = (src: HTMLElement | null) => {
     if (!src) return null;
@@ -160,6 +168,10 @@ export function mountContactScene(
     f: number,
   ) {
     if (!c) return;
+    setRendered(c.w, op > 0.002);
+    c.w.style.opacity = op.toFixed(3);
+    c.w.style.visibility = op > 0.002 ? "visible" : "hidden";
+    if (op <= 0.002) return;
     const sc = Math.min(1, PW / (ow * (1 - 0.5 * f)), PH / oh),
       cx = 0.5 + 0.25 * f;
     c.s.style.width = ow + "px";
@@ -173,8 +185,6 @@ export function mountContactScene(
     c.s.style.setProperty("--cbl", (CUR.l / sc).toFixed(1) + "px");
     c.s.style.setProperty("--cbr", (CUR.r / sc).toFixed(1) + "px");
     c.l.style.transform = `translateZ(${(remSize(0.125) * f).toFixed(1)}px) rotateY(${(180 * f).toFixed(1)}deg)`;
-    c.w.style.opacity = op.toFixed(3);
-    c.w.style.visibility = op > 0.002 ? "visible" : "hidden";
   }
   const CUR = { l: remSize(2.375), r: remSize(2.375) };
   const lyBlog = mkFold(bg);
@@ -629,8 +639,10 @@ export function mountContactScene(
   void document.fonts?.ready.then(() => {
     if (alive) end3d?.retex();
   });
-  let handoffStartedAt: number | undefined;
-  let contactLift = 0;
+  // Position on the pause + handoff timeline. It runs forward once the phone
+  // docks and backward when the visitor scrolls up, so neither way jumps.
+  let handoffTime = 0;
+  let lastHandoffFrame: number | undefined;
   let renderedProgress = 0;
   let lastCloseFrame: number | undefined;
   let lastValidBlogWidth = 0;
@@ -675,20 +687,23 @@ export function mountContactScene(
     const openBottom = bR
       ? bR.top + (bR.height + openHeight) / 2 - foldOffset
       : 0;
-    const unshiftedHeadingTop = landing.top + contactLift;
     // Keep the Duo open until the heading reaches its lower edge.
     const closeFrom = isDuo
       ? Math.max(
           0.36,
           Math.min(
             0.6,
-            (unshiftedHeadingTop + sY - foldStart + unit(4.25) - openBottom) /
+            (landing.top + sY - foldStart + unit(4.25) - openBottom) /
               foldDistance,
           ),
         )
       : 0.3;
     const closeTo = isDuo ? closeFrom + 0.26 : 0.62;
-    if (isDuo && !skipHandoff) {
+    const undocking = handoffTime > 0 && scrollProgress >= closeTo;
+    if (isDuo && !skipHandoff && undocking) {
+      // The contact card returns to the docked phone before the hinge opens.
+      lastCloseFrame = undefined;
+    } else if (isDuo && !skipHandoff) {
       if (scrollProgress > renderedProgress && scrollProgress > closeFrom) {
         // Forward: animate closing and docking smoothly
         const elapsed = Math.min(100, now - (lastCloseFrame ?? now));
@@ -730,30 +745,31 @@ export function mountContactScene(
       renderedProgress = scrollProgress;
       lastCloseFrame = undefined;
     }
-    if (scrollProgress < 0.96) {
-      handoffStartedAt = undefined;
-    } else if (skipHandoff) {
-      handoffStartedAt = now - closedPhonePause - contactHandoffDuration;
-    } else if (
+    const docked =
+      scrollProgress >= 0.96 &&
       renderedProgress >= 0.99 &&
-      handoffStartedAt === undefined &&
-      !panel.querySelector(":focus-visible")
-    ) {
-      handoffStartedAt = now;
+      (handoffTime > 0 || !panel.querySelector(":focus-visible"));
+    if (skipHandoff) {
+      handoffTime = handoffDuration;
+      lastHandoffFrame = undefined;
+    } else if (docked ? handoffTime < handoffDuration : handoffTime > 0) {
+      const elapsed = Math.min(50, now - (lastHandoffFrame ?? now - 16));
+      handoffTime = docked
+        ? Math.min(handoffDuration, handoffTime + elapsed)
+        : handoffTime - elapsed;
+      // Leaving the section, or only the pause left: nothing to animate back.
+      if (
+        !docked &&
+        (handoffTime <= closedPhonePause || scrollProgress < closeTo)
+      )
+        handoffTime = 0;
+      lastHandoffFrame = now;
+      schedule();
+    } else {
+      lastHandoffFrame = undefined;
     }
-    const elapsed = handoffStartedAt === undefined ? 0 : now - handoffStartedAt;
-    const settle = skipHandoff
-      ? 1
-      : sm(
-          closedPhonePause,
-          closedPhonePause + contactHandoffDuration,
-          elapsed,
-        );
-    contactLift = 0;
-    contactContainer.style.top = "";
-    contactContainer.style.marginBottom = "";
-    if (handoffStartedAt !== undefined && settle < 1) schedule();
-    const m = handoffStartedAt === undefined ? renderedProgress : 1,
+    const settle = sm(closedPhonePause, handoffDuration, handoffTime);
+    const m = handoffTime > 0 ? 1 : renderedProgress,
       c0 = isDuo ? 0.58 : 0.55,
       c1 = isDuo ? 0.66 : 0.82,
       g = sm(isDuo ? closeTo - 0.06 : 0.3, isDuo ? 1 : 0.85, m),
@@ -815,6 +831,7 @@ export function mountContactScene(
       PH = mx(o[3], ph, g);
     const RL = mx(o[4], Rl, Math.max(f, g)),
       RR = mx(o[4], Rr, g);
+    const backdropRect = backdrop.getBoundingClientRect();
     const destination = (
       mob ? contactLayout : (directContact ?? contactLayout)
     )?.getBoundingClientRect();
@@ -855,13 +872,15 @@ export function mountContactScene(
     stage.style.perspectiveOrigin = `${(X - st.left + PW / 2).toFixed(1)}px ${(Y - st.top + PH / 2).toFixed(1)}px`;
     const ov = bR ? (fo2 ? sm(0.61, 0.65, m) : sm(c0 - 0.04, c0 + 0.03, m)) : 1;
     panel.style.background = `color-mix(in srgb,color-mix(in srgb,#020306 ${Math.round(ov * 100)}%,var(--card)) ${Math.round(100 * ov)}%,transparent)`;
+    // The 3D phone fades in over an opaque DOM copy; fading both would show
+    // the page through them.
     fitFold(
       lyBlog,
       bR ? ow : 1,
       bR ? oh : 1,
       PW,
       PH,
-      bR ? (fo2 ? (1 - sm(0.255, 0.29, m)) * fo : (1 - sm(c0, c1, m)) * fo) : 0,
+      bR ? (fo2 ? (m < 0.28 ? fo : 0) : (1 - sm(c0, c1, m)) * fo) : 0,
       f,
     );
     if (lyBlog) {
@@ -883,10 +902,9 @@ export function mountContactScene(
     const t = sm(0.62, 1, m);
     panel.style.setProperty("--sh", ov.toFixed(2));
     panel.style.setProperty("--dk", sm(q[0], q[1], m).toFixed(2));
-    panel.style.setProperty(
-      "--lk",
-      (fo2 ? 0 : ov * (1 - sm(q[2], q[3], m))).toFixed(3),
-    );
+    const lock = fo2 ? 0 : ov * (1 - sm(q[2], q[3], m));
+    panel.style.setProperty("--lk", lock.toFixed(3));
+    if (lockScreen) setRendered(lockScreen, lock > 0.002);
     panel.style.setProperty("--rg", ov.toFixed(3));
     panel.style.setProperty(
       "--ms",
@@ -916,7 +934,7 @@ export function mountContactScene(
     panel.style.transform = `rotateY(${yaw.toFixed(2)}deg) rotateX(${pit.toFixed(2)}deg)`;
     {
       const on3 = fo2 && m >= 0.25 && fo > 0,
-        wa = on3 ? sm(0.255, 0.29, m) * fo : 0;
+        wa = on3 ? sm(0.26, 0.28, m) * fo : 0;
       cv3.style.opacity = wa.toFixed(3);
       cv3.style.visibility = wa > 0.002 ? "visible" : "hidden";
       if (on3 !== canvasOn) {
@@ -924,13 +942,12 @@ export function mountContactScene(
         end3d?.vis(on3);
       }
       if (on3) {
-        const ppu = innerHeight / 7.563,
+        const ppu = innerHeight / posedViewHeight,
           cx = settle > 0 ? X + PW / 2 : mx(ox + ow / 2, fx + pw / 2, g),
           cy = Y + PH / 2;
-        const oo = 1 - f;
-        P3.s = (PH / (5.53 * ppu)) * (1 - 0.022 * oo);
-        P3.x = (cx - innerWidth / 2 + unit(0.5) * oo) / ppu;
-        P3.y = -(cy - innerHeight / 2 - unit(0.4375) * oo) / ppu;
+        P3.s = PH / (5.53 * ppu);
+        P3.x = (cx - innerWidth / 2) / ppu;
+        P3.y = -(cy - innerHeight / 2) / ppu;
         P3.open = 1 - f;
         P3.ry = (yaw * Math.PI) / 180;
         P3.rx = (-pit * Math.PI) / 180;
@@ -980,7 +997,7 @@ export function mountContactScene(
         : mx(blogEnd, liftedBackdrop, entrance);
     backdrop.style.setProperty(
       "--contact-backdrop-top",
-      backdropTop - backdrop.getBoundingClientRect().top + "px",
+      backdropTop - backdropRect.top + "px",
     );
     backdrop.style.setProperty(
       "--contact-backdrop-opacity",
@@ -1009,7 +1026,6 @@ export function mountContactScene(
     const copyCenter = mx(
       mx(
         landingCenter +
-          contactLift +
           Math.max(0, sY - foldStart - (fo2 ? closeFrom * foldDistance : 0)),
         sceneCenter,
         toSide,
@@ -1062,6 +1078,8 @@ export function mountContactScene(
       panel.style.visibility =
         (fo2 ? dom1 : !bR || m > 0) && fo > 0 ? "visible" : "hidden";
     }
+    // Draw in the same frame as the DOM layers, or the phone trails behind them.
+    if (canvasOn) end3d?.draw(now);
   }
   let frame = 0;
   function schedule() {
@@ -1097,8 +1115,6 @@ export function mountContactScene(
     panel.inert = false;
     heading.removeAttribute("style");
     heading.replaceChildren();
-    contactContainer.style.removeProperty("top");
-    contactContainer.style.removeProperty("margin-bottom");
     landingTitle.style.removeProperty("opacity");
     contactLayout?.style.removeProperty("opacity");
     contactLayout?.style.removeProperty("pointer-events");
@@ -1116,6 +1132,7 @@ export function mountContactScene(
       leaf.hidden = false;
     });
     stage.removeAttribute("style");
+    lockScreen?.style.removeProperty("content-visibility");
     panel.classList.remove("fd", "cs-hit-target");
     panel
       .querySelectorAll(":scope > .cs-fold,.cs-lock > .cs-mini")

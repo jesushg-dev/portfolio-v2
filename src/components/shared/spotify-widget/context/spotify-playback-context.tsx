@@ -15,15 +15,21 @@ import { usePlaybackClock } from "../hooks/use-playback-clock";
 import { usePrefetchNextLyrics } from "../hooks/use-prefetch-next-lyrics";
 import { prefetchTrackLyrics } from "../hooks/use-track-lyrics";
 
-export interface SpotifyPlaybackContextValue {
+export interface SpotifyPlaybackStateValue {
   playback: SpotifyPlayback;
-  liveProgressMs: number;
   isSpotifyPlaying: boolean;
   nextTrackLyrics: TrackLyricsRequest | null;
 }
 
-const SpotifyPlaybackContext =
-  createContext<SpotifyPlaybackContextValue | null>(null);
+export interface SpotifyPlaybackContextValue extends SpotifyPlaybackStateValue {
+  liveProgressMs: number;
+}
+
+const SpotifyPlaybackContext = createContext<SpotifyPlaybackStateValue | null>(
+  null,
+);
+
+const SpotifyProgressContext = createContext<number | null>(null);
 
 interface SpotifyPlaybackProviderProps {
   playback: SpotifyPlayback;
@@ -148,16 +154,20 @@ function PlaybackClockBridge({
     isPlaying: isSpotifyPlaying,
   });
 
+  const playbackStateValue = useMemo<SpotifyPlaybackStateValue>(
+    () => ({
+      playback: effectivePlayback,
+      isSpotifyPlaying,
+      nextTrackLyrics,
+    }),
+    [effectivePlayback, isSpotifyPlaying, nextTrackLyrics],
+  );
+
   return (
-    <SpotifyPlaybackContext.Provider
-      value={{
-        playback: effectivePlayback,
-        liveProgressMs,
-        isSpotifyPlaying,
-        nextTrackLyrics,
-      }}
-    >
-      {children}
+    <SpotifyPlaybackContext.Provider value={playbackStateValue}>
+      <SpotifyProgressContext.Provider value={liveProgressMs}>
+        {children}
+      </SpotifyProgressContext.Provider>
     </SpotifyPlaybackContext.Provider>
   );
 }
@@ -181,14 +191,36 @@ export function SpotifyPlaybackProvider({
   );
 }
 
-export function useSpotifyPlaybackContext(): SpotifyPlaybackContextValue {
+export function useSpotifyPlaybackState(): SpotifyPlaybackStateValue {
   const value = useContext(SpotifyPlaybackContext);
 
   if (!value) {
     throw new Error(
-      "useSpotifyPlaybackContext must be used within SpotifyPlaybackProvider",
+      "useSpotifyPlaybackState must be used within SpotifyPlaybackProvider",
     );
   }
 
   return value;
+}
+
+export function useSpotifyProgressMs(): number {
+  const liveProgressMs = useContext(SpotifyProgressContext);
+
+  if (liveProgressMs === null) {
+    throw new Error(
+      "useSpotifyProgressMs must be used within SpotifyPlaybackProvider",
+    );
+  }
+
+  return liveProgressMs;
+}
+
+export function useSpotifyPlaybackContext(): SpotifyPlaybackContextValue {
+  const state = useSpotifyPlaybackState();
+  const liveProgressMs = useSpotifyProgressMs();
+
+  return {
+    ...state,
+    liveProgressMs,
+  };
 }

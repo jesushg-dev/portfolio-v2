@@ -1,3 +1,30 @@
+/* Registered lengths compute to pixels, which is what the WebGL chassis reads. */
+@property --ios-device-width {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ios-device-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ios-device-screen-inset {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ios-device-frame-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ios-device-screen-radius {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0;
+}
+
 .dimensions {
   --ios-device-width: clamp(16.5rem, min(23vw, 34svh), 24.5rem);
   --ios-device-height: calc(var(--ios-device-width) * 41 / 20);
@@ -5,10 +32,6 @@
   --ios-device-ratio: 20 / 41;
   --ios-device-frame-radius: calc(var(--ios-device-width) * 0.104);
   --ios-device-screen-radius: calc(var(--ios-device-width) * 0.098);
-}
-
-.dimensions [data-ios-texture-ready] {
-  opacity: 0;
 }
 
 .model {

@@ -5,6 +5,7 @@ import { db } from "@/server/db";
 import { publicPortfolioTag } from "@/lib/public-site/cache-tags";
 import { getTenantPublicUrl } from "@/lib/tenant/public-url";
 import { buildPortfolioSitemap } from "./portfolio-sitemap";
+import { REVALIDATE_TIME } from "@/utils/constants";
 import type { MetadataRoute } from "next";
 
 export async function getSeoTenant(scope: string) {
@@ -31,7 +32,7 @@ export async function getTenantSitemap(
   return unstable_cache(
     () => buildPortfolioSitemap(profile, origin),
     ["tenant-sitemap", profile.userId, origin, profile.updatedAt.toISOString()],
-    { tags: [publicPortfolioTag(profile.userId)], revalidate: 7200 },
+    { tags: [publicPortfolioTag(profile.userId)], revalidate: REVALIDATE_TIME },
   )();
 }
 

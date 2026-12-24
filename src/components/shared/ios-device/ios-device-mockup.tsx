@@ -93,7 +93,6 @@ export const IOSDeviceMockup: FC<IOSDeviceMockupProps> = ({
         {/* Screen Viewport */}
         <div
           ref={screenRef}
-          data-ios-texture-source={depth ? "" : undefined}
           className="text-foreground absolute inset-[calc(var(--ios-device-screen-inset)-0.1875rem)] touch-pan-y overflow-hidden overscroll-contain rounded-(--ios-device-screen-radius) bg-black"
         >
           {/* Permanent Hardware Dynamic Island */}

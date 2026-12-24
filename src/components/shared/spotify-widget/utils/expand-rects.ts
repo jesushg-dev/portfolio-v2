@@ -5,10 +5,18 @@ export interface ElementRect {
   height: number;
 }
 
+export interface TextRect extends ElementRect {
+  fontSize: number;
+}
+
 export interface ExpandRects {
   cover: ElementRect;
-  title: ElementRect;
-  artist: ElementRect;
+  title: TextRect;
+  artist: TextRect;
+}
+
+function withFontSize(element: HTMLElement, rect: ElementRect): TextRect {
+  return { ...rect, fontSize: parseFloat(getComputedStyle(element).fontSize) };
 }
 
 export function toElementRect(rect: DOMRect): ElementRect {
@@ -29,8 +37,14 @@ export function captureExpandRects(elements: {
 
   return {
     cover: toElementRect(elements.cover.getBoundingClientRect()),
-    title: toElementRect(elements.title.getBoundingClientRect()),
-    artist: toElementRect(elements.artist.getBoundingClientRect()),
+    title: withFontSize(
+      elements.title,
+      toElementRect(elements.title.getBoundingClientRect()),
+    ),
+    artist: withFontSize(
+      elements.artist,
+      toElementRect(elements.artist.getBoundingClientRect()),
+    ),
   };
 }
 
@@ -40,7 +54,7 @@ export function getExpandedTargets(screen: HTMLElement): ExpandRects | null {
   const screenLeft = (viewport.clientWidth - screen.offsetWidth) / 2;
   const screenTop = (viewport.clientHeight - screen.offsetHeight) / 2;
 
-  function measure(part: keyof ExpandRects): ElementRect | null {
+  function measure(part: keyof ExpandRects): TextRect | null {
     const element = screen.querySelector<HTMLElement>(
       `[data-spotify-flight="${part}"]`,
     );
@@ -57,7 +71,12 @@ export function getExpandedTargets(screen: HTMLElement): ExpandRects | null {
       node = parent instanceof HTMLElement ? parent : null;
     }
     return node
-      ? { left, top, width: element.offsetWidth, height: element.offsetHeight }
+      ? withFontSize(element, {
+          left,
+          top,
+          width: element.offsetWidth,
+          height: element.offsetHeight,
+        })
       : null;
   }
 

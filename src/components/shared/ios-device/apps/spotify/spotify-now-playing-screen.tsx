@@ -14,7 +14,10 @@ import { formatPlayedAt } from "@/components/shared/spotify-widget/utils/format-
 import LyricsCard from "./lyrics-card";
 import SpotifyScrollingText from "@/components/shared/spotify-widget/components/spotify-scrolling-text";
 import { useTrackLyrics } from "@/components/shared/spotify-widget/hooks/use-track-lyrics";
-import { useSpotifyPlaybackContext } from "@/components/shared/spotify-widget/context/spotify-playback-context";
+import {
+  useSpotifyPlaybackState,
+  useSpotifyProgressMs,
+} from "@/components/shared/spotify-widget/context/spotify-playback-context";
 import type {
   SpotifyDragMotionValue,
   SpotifyDragToCloseProps,
@@ -29,6 +32,47 @@ interface SpotifyNowPlayingScreenProps {
   onClose: () => void;
 }
 
+const NowPlayingProgress: FC<{ durationMs: number }> = ({ durationMs }) => {
+  const liveProgressMs = useSpotifyProgressMs();
+  return (
+    <SpotifyFullscreenProgress
+      progressMs={liveProgressMs}
+      durationMs={durationMs}
+    />
+  );
+};
+
+interface NowPlayingLyricsProps {
+  accentColor: string;
+  lyricsState: ReturnType<typeof useTrackLyrics>;
+  labels: {
+    title: string;
+    loading: string;
+    notFound: string;
+    temporarilyUnavailable: string;
+    expand: string;
+  };
+  onExpand: () => void;
+}
+
+const NowPlayingLyrics: FC<NowPlayingLyricsProps> = ({
+  accentColor,
+  lyricsState,
+  labels,
+  onExpand,
+}) => {
+  const liveProgressMs = useSpotifyProgressMs();
+  return (
+    <LyricsCard
+      accentColor={accentColor}
+      lyricsState={lyricsState}
+      progressMs={liveProgressMs}
+      labels={labels}
+      onExpand={onExpand}
+    />
+  );
+};
+
 const SpotifyNowPlayingScreen: FC<SpotifyNowPlayingScreenProps> = ({
   accentColor,
   locale,
@@ -37,7 +81,7 @@ const SpotifyNowPlayingScreen: FC<SpotifyNowPlayingScreenProps> = ({
   dragProps,
   onClose,
 }) => {
-  const { playback, liveProgressMs } = useSpotifyPlaybackContext();
+  const { playback } = useSpotifyPlaybackState();
   const t = useTranslations("global.footer");
   const isRecentlyPlayed = playback.source === "recently_played";
   const showLyrics = playback.contentType === "track";
@@ -80,7 +124,6 @@ const SpotifyNowPlayingScreen: FC<SpotifyNowPlayingScreenProps> = ({
       </header>
 
       <div
-        data-ios-texture-scroll
         className="min-h-0 flex-1 [scrollbar-width:none] overflow-x-hidden overflow-y-auto overscroll-contain px-4 pb-6"
         style={{ WebkitOverflowScrolling: "touch" }}
         onPointerDown={(event) => event.stopPropagation()}
@@ -152,20 +195,16 @@ const SpotifyNowPlayingScreen: FC<SpotifyNowPlayingScreenProps> = ({
 
             {playback.source === "now_playing" && (
               <div className="mt-3.5">
-                <SpotifyFullscreenProgress
-                  progressMs={liveProgressMs}
-                  durationMs={playback.durationMs}
-                />
+                <NowPlayingProgress durationMs={playback.durationMs} />
               </div>
             )}
           </motion.div>
           {showLyrics && flyComplete && (
             <div className="mt-4 flex-1 pb-4">
-              <LyricsCard
+              <NowPlayingLyrics
                 key={playback.contentId}
                 accentColor={accentColor}
                 lyricsState={lyricsState}
-                progressMs={liveProgressMs}
                 labels={{
                   title: t("spotify.lyrics"),
                   loading: t("spotify.lyricsLoading"),

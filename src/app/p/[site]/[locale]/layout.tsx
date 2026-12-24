@@ -10,7 +10,7 @@ import { getMessages } from "next-intl/server";
 import { pickPublicMessages } from "@/lib/public-site/messages";
 
 export { metadata } from "@/app/_components/document-root";
-export const revalidate = 7200;
+export const revalidate = 604800;
 
 export function generateStaticParams() {
   return locales.map((locale) => ({ site: "primary", locale }));
