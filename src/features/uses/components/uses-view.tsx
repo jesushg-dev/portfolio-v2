@@ -4,7 +4,11 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 
 import { UsesHero } from "./uses-hero";
-import UsesFilterTabs, { USES_FILTER } from "./uses-filter-tabs";
+import UsesFilterTabs, {
+  USES_FILTER,
+  USES_PANEL_ID,
+  getUsesTabId,
+} from "./uses-filter-tabs";
 import type { UsesWorkspacePublicTag } from "./uses-workspace-hotspots";
 
 interface UsesViewProps {
@@ -96,21 +100,29 @@ export function UsesView({
             : { layout: { duration: 0.45, ease: fadeEase } }
         }
       >
-        {shouldReduceMotion ? (
-          sections
-        ) : (
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.div
-              key={tab}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.32, ease: fadeEase }}
-            >
-              {sections}
-            </motion.div>
-          </AnimatePresence>
-        )}
+        <div
+          id={USES_PANEL_ID}
+          role="tabpanel"
+          aria-labelledby={getUsesTabId(tab)}
+          tabIndex={0}
+          className="relative"
+        >
+          {shouldReduceMotion ? (
+            sections
+          ) : (
+            <AnimatePresence mode="popLayout" initial={false}>
+              <motion.div
+                key={tab}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.32, ease: fadeEase }}
+              >
+                {sections}
+              </motion.div>
+            </AnimatePresence>
+          )}
+        </div>
 
         <motion.div
           layout

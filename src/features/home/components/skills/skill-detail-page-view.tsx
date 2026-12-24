@@ -33,7 +33,7 @@ export async function SkillDetailPageView({
   const hasRelated = hasCertificates || hasExperiences || hasProjects;
 
   return (
-    <main className="relative mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:pt-4 lg:py-0">
+    <div className="relative mx-auto w-full max-w-7xl px-4 py-6 md:px-8 md:pt-4 lg:py-0">
       <nav aria-label="Breadcrumb" className="mb-8">
         <ol className="text-primaryText-700 flex items-center gap-1.5 overflow-hidden text-sm">
           <li className="flex min-w-0 shrink-0 items-center gap-1.5">
@@ -176,6 +176,6 @@ export async function SkillDetailPageView({
           ) : null}
         </div>
       )}
-    </main>
+    </div>
   );
 }

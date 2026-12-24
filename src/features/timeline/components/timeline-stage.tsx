@@ -171,9 +171,9 @@ export const TimelineStage: FC<TimelineStageProps> = ({
                   {dateRange}
                   {duration ? ` · ${duration}` : ""}
                 </p>
-                <h3 className="text-foreground mt-1 text-2xl font-black tracking-tight">
+                <h2 className="text-foreground mt-1 text-2xl font-black tracking-tight">
                   {activeItem.organization}
-                </h3>
+                </h2>
                 <p className="text-muted-foreground mt-0.5 line-clamp-1 text-sm font-medium">
                   {activeItem.title}
                 </p>

@@ -12,13 +12,13 @@ import {
 } from "./index";
 
 describe("Showcase Primitives Design System", () => {
-  it("renders ShowcaseShell with default main tag", () => {
+  it("leaves the main landmark to the site layout", () => {
     const { container } = render(
       <ShowcaseShell>
         <div>Content</div>
       </ShowcaseShell>,
     );
-    expect(container.querySelector("main")).toBeInTheDocument();
+    expect(container.querySelector("main")).not.toBeInTheDocument();
     expect(screen.getByText("Content")).toBeInTheDocument();
   });
 

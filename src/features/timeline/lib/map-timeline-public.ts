@@ -61,14 +61,14 @@ export function formatTimelineDate(
   endDate: Date | null,
   current: boolean,
 ): string {
-  const startYear = startDate.getFullYear();
+  const startYear = startDate.getUTCFullYear();
 
   if (current) {
     return `${startYear} - Present`;
   }
 
   if (endDate) {
-    return `${startYear} - ${endDate.getFullYear()}`;
+    return `${startYear} - ${endDate.getUTCFullYear()}`;
   }
 
   return `${startYear}`;
@@ -152,7 +152,7 @@ export function groupTimelineByYear(
   const groups = new Map<number, TimelinePublicItem[]>();
 
   for (const item of items) {
-    const year = new Date(item.startDate).getFullYear();
+    const year = new Date(item.startDate).getUTCFullYear();
     const existing = groups.get(year) ?? [];
     existing.push(item);
     groups.set(year, existing);

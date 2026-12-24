@@ -56,8 +56,6 @@ interface ProcessPageShellProps {
 
 export function ProcessPageShell({ children }: ProcessPageShellProps) {
   return (
-    <main className="bg-background text-foreground min-h-screen">
-      {children}
-    </main>
+    <div className="bg-background text-foreground min-h-screen">{children}</div>
   );
 }

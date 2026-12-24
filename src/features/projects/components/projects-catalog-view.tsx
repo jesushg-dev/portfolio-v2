@@ -33,6 +33,8 @@ import SkillIcon from "@/features/home/components/skills/skill-icon";
 import { ProjectCatalogItem, getProjectInitials } from "./project-catalog-item";
 
 const PAGE_SIZE = 6;
+const CATALOG_TAB_ID = "projects-catalog-tab";
+const CATALOG_PANEL_ID = "projects-catalog-results";
 const TYPES = ["All", "FRONTEND", "BACKEND", "MOBILE", "DESKTOP"] as const;
 
 type ProjectTypeFilter = (typeof TYPES)[number];
@@ -72,32 +74,41 @@ export function TypeSegmentButtons({
   return (
     <div className="flex w-full justify-center px-2 sm:px-4">
       <Tab
-        tabId="projects-catalog-tab"
+        tabId={CATALOG_TAB_ID}
         currentTab={currentIndex}
         setCurrentTab={handleTabChange}
         ariaLabel={ariaLabel}
         className="max-w-full"
       >
-        <TabItem icon={Eye} title={typeLabels.All} count={counts.All} />
+        <TabItem
+          icon={Eye}
+          title={typeLabels.All}
+          count={counts.All}
+          panelId={CATALOG_PANEL_ID}
+        />
         <TabItem
           icon={Monitor}
           title={typeLabels.FRONTEND}
           count={counts.FRONTEND}
+          panelId={CATALOG_PANEL_ID}
         />
         <TabItem
           icon={Server}
           title={typeLabels.BACKEND}
           count={counts.BACKEND}
+          panelId={CATALOG_PANEL_ID}
         />
         <TabItem
           icon={Smartphone}
           title={typeLabels.MOBILE}
           count={counts.MOBILE}
+          panelId={CATALOG_PANEL_ID}
         />
         <TabItem
           icon={Laptop}
           title={typeLabels.DESKTOP}
           count={counts.DESKTOP}
+          panelId={CATALOG_PANEL_ID}
         />
       </Tab>
     </div>
@@ -763,7 +774,13 @@ export function ProjectsCatalogView({
 
       {/* Main Catalog Content */}
       <section className="mx-auto w-full px-4 pb-28 sm:px-6 md:pb-36 lg:container lg:px-20">
-        <div>
+        <div
+          id={CATALOG_PANEL_ID}
+          role="tabpanel"
+          aria-labelledby={`${CATALOG_TAB_ID}-tab-${TYPES.indexOf(selectedType)}`}
+          tabIndex={0}
+        >
+          <h2 className="sr-only">{typeLabels[selectedType]}</h2>
           {/* Status Bar */}
           <div className="text-muted-foreground mt-8 mb-6 flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
             <p role="status" aria-live="polite">

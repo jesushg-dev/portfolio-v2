@@ -318,7 +318,7 @@ const ExpandableSpotifyPlayerContent: FC = () => {
               rel="noopener noreferrer"
               title={playback.subtitle}
               onClick={(event) => event.stopPropagation()}
-              className="relative z-10 mt-0.5 block min-h-5 w-full max-w-full overflow-hidden py-0.5 text-xs text-white/85 hover:text-white hover:underline @2xs:text-sm"
+              className="relative z-10 mt-0.5 block min-h-6 w-full max-w-full overflow-hidden py-0.5 text-xs text-white/85 hover:text-white hover:underline @2xs:text-sm"
               style={{
                 opacity: isExpanded ? 0 : 1,
                 color: "rgba(255, 255, 255, 0.85)",

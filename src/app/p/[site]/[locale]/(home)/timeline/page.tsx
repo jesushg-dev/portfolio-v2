@@ -24,10 +24,10 @@ export default async function TimelinePage({ params }: TimelinePageProps) {
   const items = await api.portfolio.getTimelinePublic({ locale });
 
   return (
-    <main className="bg-background min-h-screen pt-24 pb-20">
+    <div className="bg-background min-h-screen pt-24 pb-20">
       <div className="mx-auto px-4 sm:px-6 lg:container lg:px-8">
         <TimelineView items={items} />
       </div>
-    </main>
+    </div>
   );
 }

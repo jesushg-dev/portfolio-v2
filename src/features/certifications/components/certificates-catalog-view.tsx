@@ -793,6 +793,7 @@ export function CertificatesCatalogView({
           aria-labelledby={`${CATALOG_TAB_ID}-tab-${CERT_TYPES.indexOf(selectedType)}`}
           tabIndex={0}
         >
+          <h2 className="sr-only">{typeLabels[selectedType]}</h2>
           {/* Status Bar */}
           <div className="text-muted-foreground mt-8 mb-6 flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm">
             <p role="status" aria-live="polite">

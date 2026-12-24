@@ -177,14 +177,14 @@ export const TimelineList: FC<TimelineListProps> = ({
       const endDate = parseDate(item.endDate);
       if (!startDate) return t("noStartDate");
 
-      const startYear = startDate.getFullYear();
+      const startYear = startDate.getUTCFullYear();
 
       if (item.current) {
         return `${startYear} - ${t("present")}`;
       }
 
       if (endDate) {
-        return `${startYear} - ${endDate.getFullYear()}`;
+        return `${startYear} - ${endDate.getUTCFullYear()}`;
       }
 
       return `${startYear}`;

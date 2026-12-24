@@ -51,7 +51,7 @@
     "key": "Csharp",
     "title": "C#",
     "type": "BACKEND",
-    "image": "https://cdn.simpleicons.org/csharp",
+    "image": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/csharp/csharp-original.svg",
     "translations": [
       {
         "locale": "es",
@@ -243,7 +243,7 @@
     "key": "SqlServer",
     "title": "SQL Server",
     "type": "DATA",
-    "image": "https://cdn.simpleicons.org/microsoftsqlserver",
+    "image": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/microsoftsqlserver/microsoftsqlserver-original.svg",
     "translations": [
       {
         "locale": "es",
@@ -459,7 +459,7 @@
     "key": "Vscode",
     "title": "VS Code",
     "type": "DEVOPS",
-    "image": "https://cdn.simpleicons.org/visualstudiocode",
+    "image": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/vscode/vscode-original.svg",
     "translations": [
       {
         "locale": "es",
@@ -555,7 +555,7 @@
     "key": "Azure",
     "title": "Azure",
     "type": "DEVOPS",
-    "image": "https://cdn.simpleicons.org/microsoftazure",
+    "image": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/azure/azure-original.svg",
     "translations": [
       {
         "locale": "es",
@@ -987,7 +987,7 @@
     "key": "Windforms",
     "title": "WinForms",
     "type": "DESKTOP",
-    "image": "https://cdn.simpleicons.org/windowsxp",
+    "image": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/windows11/windows11-original.svg",
     "translations": [
       {
         "locale": "es",
@@ -1082,7 +1082,7 @@
     "key": "CleanArchitecture",
     "title": "Clean Architecture",
     "type": "ARCHITECTURE",
-    "image": "https://cdn.simpleicons.org/cleanarchitecture",
+    "image": "/skills/clean-architecture.svg",
     "translations": [
       {
         "locale": "es",
@@ -1105,7 +1105,7 @@
     "key": "Microservices",
     "title": "Microservices",
     "type": "ARCHITECTURE",
-    "image": "https://cdn.simpleicons.org/microservices",
+    "image": "/skills/microservices.svg",
     "translations": [
       {
         "locale": "es",
@@ -1294,7 +1294,7 @@
     "key": "OpenAI",
     "title": "OpenAI",
     "type": "AI",
-    "image": "https://cdn.simpleicons.org/openai",
+    "image": "/skills/openai.svg",
     "featured": true,
     "trend": true,
     "translations": [
@@ -1394,7 +1394,7 @@
     "key": "Cursor",
     "title": "Cursor",
     "type": "AI",
-    "image": "https://cdn.simpleicons.org/visualstudiocode",
+    "image": "https://cdn.simpleicons.org/cursor/a855f7",
     "featured": false,
     "trend": false,
     "translations": [
@@ -1594,7 +1594,7 @@
     "key": "CSS",
     "title": "CSS",
     "type": "FRONTEND",
-    "image": "https://cdn.simpleicons.org/css3",
+    "image": "https://cdn.simpleicons.org/css",
     "featured": false,
     "trend": false,
     "translations": [
@@ -1794,7 +1794,7 @@
     "key": "AWS",
     "title": "AWS",
     "type": "TOOLS",
-    "image": "https://cdn.simpleicons.org/amazonaws",
+    "image": "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/amazonwebservices/amazonwebservices-original.svg",
     "featured": false,
     "trend": false,
     "translations": [

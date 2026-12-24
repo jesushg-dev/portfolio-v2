@@ -31,7 +31,12 @@ export default function NowContribCalendar({
     );
   return (
     <div className="mx-auto w-full max-w-3xl min-w-0 space-y-3">
-      <div className="w-full max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain py-2">
+      <div
+        role="region"
+        aria-label={t("calendar")}
+        tabIndex={0}
+        className="focus-visible:ring-ring w-full max-w-full overflow-x-auto overflow-y-hidden overscroll-x-contain py-2 outline-none focus-visible:ring-2"
+      >
         <div
           className="grid w-full min-w-[42rem] gap-1"
           style={{

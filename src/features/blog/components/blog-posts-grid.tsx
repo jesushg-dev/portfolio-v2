@@ -305,6 +305,7 @@ export function BlogPostsGrid({
 
       {/* 4. Article List / Grid / Empty / Error State */}
       <section aria-label={t("allArticles")} className="w-full">
+        <h2 className="sr-only">{t("allArticles")}</h2>
         {isError ? (
           <div role="alert" className="space-y-3 py-12 text-center">
             <p className="text-muted-foreground">{t("loadError")}</p>

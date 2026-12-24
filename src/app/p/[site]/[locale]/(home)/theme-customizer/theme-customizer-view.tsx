@@ -275,7 +275,7 @@ const ThemeCustomizerView: FC = () => {
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           {/* Controls Panel */}
-          <main className="space-y-8 lg:col-span-5">
+          <div className="space-y-8 lg:col-span-5">
             {/* Presets */}
             <section className="bg-card text-card-foreground border-border rounded-2xl border p-5 shadow-sm">
               <div className="mb-4 flex items-center gap-2">
@@ -553,7 +553,7 @@ const ThemeCustomizerView: FC = () => {
                 </button>
               </div>
             </footer>
-          </main>
+          </div>
 
           {/* Interactive Live Preview */}
           <aside
