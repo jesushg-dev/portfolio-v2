@@ -14,6 +14,7 @@ import {
   PRIMARY_PORTFOLIO_TAG,
   publicPortfolioTag,
 } from "@/lib/public-site/cache-tags";
+import { publishesContent } from "@/lib/public-site/publishes-content";
 
 import { db } from "@/server/db";
 import { auth } from "@/lib/auth";
@@ -147,7 +148,7 @@ export const protectedProcedure = t.procedure
   })
   .use(async ({ ctx, next, type, path }) => {
     const result = await next();
-    if (result.ok && type === "mutation") {
+    if (result.ok && type === "mutation" && publishesContent(path)) {
       revalidateTag(publicPortfolioTag(ctx.user.id), { expire: 0 });
       if (path.startsWith("appLanguagesAdmin.")) {
         revalidateTag(PRIMARY_PORTFOLIO_TAG, { expire: 0 });

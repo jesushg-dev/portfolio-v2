@@ -49,8 +49,6 @@ const FOOTER_ICONS: Record<
   calendly: Calendar,
 };
 
-const PEOPLE_PLEDGE_URL = "https://peoplepledge.org";
-
 function FooterPreviewLink({
   href,
   label,
@@ -146,32 +144,24 @@ const Footer = async ({
               />
               {t("by")} Jesús Hernández
             </p>
-            <a
-              href={PEOPLE_PLEDGE_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={t("peoplePledge")}
-              className="mt-4 inline-flex min-h-11 min-w-11 items-center transition-transform hover:scale-105 active:scale-95"
-            >
-              <Image
-                src="/badges/people-pledge-seal.svg"
-                alt={t("peoplePledge")}
-                width={88}
-                height={31}
-                className="h-8 w-auto rounded-xs shadow-xs"
-              />
-            </a>
+            <Image
+              src="/badges/people-pledge-seal.svg"
+              alt={t("peoplePledge")}
+              width={88}
+              height={31}
+              className="mt-4 h-8 w-auto rounded-xs shadow-xs"
+            />
           </div>
 
           {/* Column 2: Portfolio & Miscellaneous */}
           <div className="space-y-6">
             <nav aria-labelledby="footer-portfolio" className="space-y-3">
-              <h3
+              <h2
                 id="footer-portfolio"
                 className="text-primary-foreground text-base font-bold tracking-tight"
               >
                 {t("titles.portfolio")}
-              </h3>
+              </h2>
               <ul className="space-y-2.5">
                 <li>
                   <LinkPreview
@@ -219,9 +209,9 @@ const Footer = async ({
             </nav>
 
             <div className="space-y-3 pt-2">
-              <h3 className="text-primary-foreground text-base font-bold tracking-tight">
+              <h2 className="text-primary-foreground text-base font-bold tracking-tight">
                 {t("titles.miscellaneous")}
-              </h3>
+              </h2>
               <ul className="space-y-2.5">
                 <li className="flex items-center gap-2">
                   <LinkPreview
@@ -245,12 +235,12 @@ const Footer = async ({
 
           {/* Column 3: Process Pages ("Cómo trabajo") */}
           <div className="space-y-3">
-            <h3
+            <h2
               id="footer-process"
               className="text-primary-foreground text-base font-bold tracking-tight"
             >
               {t("titles.process")}
-            </h3>
+            </h2>
             <ul className="space-y-2.5">
               {processNavPages.map((page) => (
                 <li key={page.id}>
@@ -297,9 +287,9 @@ const Footer = async ({
 
           {/* Column 4: Now Playing / Spotify */}
           <div className="max-w-full min-w-0 space-y-3">
-            <h3 className="text-primary-foreground text-base font-bold tracking-tight">
+            <h2 className="text-primary-foreground text-base font-bold tracking-tight">
               {t("titles.NowPlaying")}
-            </h3>
+            </h2>
             <div className="max-w-full min-w-0 rounded-2xl border border-white/20 bg-white/10 p-3.5 backdrop-blur-md">
               <FooterSpotifySection />
               <a
@@ -379,11 +369,10 @@ const Footer = async ({
             ) : null}
             <a
               href="#top"
-              aria-label="Volver arriba"
+              aria-label={t("backToTop")}
               className="text-primary ml-2 flex size-11 items-center justify-center rounded-full bg-white shadow-md transition-all hover:-translate-y-0.5"
             >
               <ArrowUp className="size-4.5" />
-              <span className="sr-only">Volver arriba</span>
             </a>
           </div>
         </div>

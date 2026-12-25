@@ -1,120 +1,58 @@
-"use client";
-
-import { motion, type HTMLMotionProps } from "motion/react";
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/hooks/use-media-query";
 
-const revealEase = [0.16, 0.8, 0.3, 1] as const;
-const revealTransition = { duration: 0.65, ease: revealEase } as const;
-const revealItemTransition = { duration: 0.55, ease: revealEase } as const;
+// Plain CSS: the text shows even before, or without, any JavaScript.
+const REVEAL_CLASS =
+  "motion-safe:animate-[riseIn_0.55s_cubic-bezier(0.16,0.8,0.3,1)_both]";
+const STAGGER_SECONDS = 0.08;
 
-interface ProcessRevealProps {
-  children: ReactNode;
-  className?: string;
+interface ProcessRevealProps extends ComponentProps<"div"> {
+  /** Seconds. */
   delay?: number;
 }
 
 export function ProcessReveal({
-  children,
   className,
   delay = 0,
+  style,
+  ...props
 }: ProcessRevealProps) {
-  const shouldReduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
-
   return (
-    <motion.div
-      className={className}
-      initial={{ opacity: 0, y: 28 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...revealTransition, delay }}
-    >
-      {children}
-    </motion.div>
+    <div
+      className={cn(REVEAL_CLASS, className)}
+      style={{ ...style, animationDelay: `${delay}s` }}
+      {...props}
+    />
   );
 }
 
-interface ProcessRevealItemProps extends Omit<
-  HTMLMotionProps<"li">,
-  "children"
-> {
-  children: ReactNode;
+interface ProcessRevealItemProps extends ComponentProps<"li"> {
   index?: number;
 }
 
 export function ProcessRevealItem({
-  children,
   className,
   index = 0,
+  style,
   ...props
 }: ProcessRevealItemProps) {
-  const shouldReduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-
-  if (shouldReduceMotion) {
-    return (
-      <motion.li className={className} {...props}>
-        {children}
-      </motion.li>
-    );
-  }
-
   return (
-    <motion.li
-      className={cn(className)}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        ...revealItemTransition,
-        delay: index * 0.08,
-      }}
+    <li
+      className={cn(REVEAL_CLASS, className)}
+      style={{ ...style, animationDelay: `${index * STAGGER_SECONDS}s` }}
       {...props}
-    >
-      {children}
-    </motion.li>
+    />
   );
 }
 
-interface ProcessRevealStaggerItemProps extends Omit<
-  HTMLMotionProps<"div">,
-  "children"
-> {
-  children: ReactNode;
+interface ProcessRevealStaggerItemProps extends ComponentProps<"div"> {
   index?: number;
 }
 
 export function ProcessRevealStaggerItem({
-  children,
-  className,
   index = 0,
   ...props
 }: ProcessRevealStaggerItemProps) {
-  const shouldReduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
-
-  if (shouldReduceMotion) {
-    return (
-      <motion.div className={className} {...props}>
-        {children}
-      </motion.div>
-    );
-  }
-
-  return (
-    <motion.div
-      className={cn(className)}
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{
-        ...revealItemTransition,
-        delay: index * 0.08,
-      }}
-      {...props}
-    >
-      {children}
-    </motion.div>
-  );
+  return <ProcessReveal delay={index * STAGGER_SECONDS} {...props} />;
 }

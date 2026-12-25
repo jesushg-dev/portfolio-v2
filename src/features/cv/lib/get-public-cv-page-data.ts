@@ -68,19 +68,16 @@ function loadCvPageData(userId: string) {
   ]);
 }
 
-export const getPublicCvPageData = cache(
-  async (userId: string, fresh = false) => {
-    if (fresh) return loadCvPageData(userId);
-    const serialized = await unstable_cache(
-      async () => superjson.stringify(await loadCvPageData(userId)),
-      ["public-cv-page-data", userId],
-      {
-        tags: [publicPortfolioTag(userId), PRIMARY_PORTFOLIO_TAG],
-        revalidate: REVALIDATE_TIME,
-      },
-    )();
-    return superjson.parse<Awaited<ReturnType<typeof loadCvPageData>>>(
-      serialized,
-    );
-  },
-);
+export const getPublicCvPageData = cache(async (userId: string) => {
+  const serialized = await unstable_cache(
+    async () => superjson.stringify(await loadCvPageData(userId)),
+    ["public-cv-page-data", userId],
+    {
+      tags: [publicPortfolioTag(userId), PRIMARY_PORTFOLIO_TAG],
+      revalidate: REVALIDATE_TIME,
+    },
+  )();
+  return superjson.parse<Awaited<ReturnType<typeof loadCvPageData>>>(
+    serialized,
+  );
+});

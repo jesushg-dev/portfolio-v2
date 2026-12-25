@@ -4,6 +4,7 @@ import {
   SITE_NAME,
   TWITTER_HANDLE,
 } from "./site";
+import { resolveSocialImage } from "./social-image";
 
 describe("buildSocialMetadata", () => {
   it("builds Open Graph and Twitter cards with defaults", () => {
@@ -19,7 +20,7 @@ describe("buildSocialMetadata", () => {
       url: "https://www.jesushg.com/stats",
       siteName: SITE_NAME,
       type: "website",
-      images: [{ url: DEFAULT_OG_IMAGE, alt: "Stats" }],
+      images: [{ ...resolveSocialImage(DEFAULT_OG_IMAGE), alt: "Stats" }],
     });
     expect(metadata.twitter).toMatchObject({
       card: "summary_large_image",

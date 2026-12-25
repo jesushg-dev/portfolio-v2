@@ -49,6 +49,6 @@ Owners viewing their own site are skipped server-side (`session.user.id === tena
 | Public `/stats` | Aggregates without referrer hosts                                 |
 | Admin dashboard | Full summary including referrers, session-scoped to `ctx.user.id` |
 
-tRPC: `analytics.getPublicSummary`, `analyticsAdmin.*`.
+tRPC: `analyticsAdmin.*`. Public pages read `getAnalyticsSummary` on the server.
 
 Privacy copy on the public privacy page should stay aligned with this file when the beacon fields change.

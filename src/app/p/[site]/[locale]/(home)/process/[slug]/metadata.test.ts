@@ -1,6 +1,5 @@
 import { generateMetadata } from "./metadata";
 import { api } from "@/trpc/server";
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
 import { SITE_URL } from "@/lib/seo/site";
 
 jest.mock("@/trpc/server", () => ({
@@ -11,8 +10,13 @@ jest.mock("@/trpc/server", () => ({
   },
 }));
 
-jest.mock("@/lib/public-site/metadata", () => ({
-  buildPublicAlternates: jest.fn(),
+jest.mock("@/i18n/routing", () => ({
+  getPathname: ({ href }: { href: { params: { slug: string } } }) =>
+    `/process/${href.params.slug}`,
+}));
+
+jest.mock("@/lib/public-site/tenant", () => ({
+  resolvePublicTenant: jest.fn().mockResolvedValue(null),
 }));
 
 jest.mock("@/lib/public-site/locale", () => ({
@@ -20,27 +24,14 @@ jest.mock("@/lib/public-site/locale", () => ({
 }));
 
 describe("process/[slug] generateMetadata", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-    (buildPublicAlternates as jest.Mock).mockResolvedValue({
-      canonical: "https://jesushernandez.dev/process/how-i-use-ai",
-      languages: {
-        en: "https://jesushernandez.dev/process/how-i-use-ai",
-        es: "https://jesushernandez.dev/es/proceso/how-i-use-ai",
-        nl: "https://jesushernandez.dev/nl/proces/how-i-use-ai",
-        "x-default": "https://jesushernandez.dev/process/how-i-use-ai",
-      },
-    });
-  });
-
-  it("returns empty metadata when process page is not found", async () => {
+  it("says so when the process page is not found", async () => {
     (api.processPages.getBySlug as jest.Mock).mockResolvedValue(null);
 
     const meta = await generateMetadata({
       params: Promise.resolve({ locale: "en", slug: "unknown-page" }),
     });
 
-    expect(meta).toEqual({});
+    expect(meta).toEqual({ title: expect.any(String) as string });
   });
 
   it("generates rich metadata with OpenGraph and alternates for how-i-use-ai", async () => {
@@ -57,17 +48,17 @@ describe("process/[slug] generateMetadata", () => {
       params: Promise.resolve({ locale: "en", slug: "how-i-use-ai" }),
     });
 
-    expect(meta.title).toBe("How I Use AI · Process");
+    expect(meta.title).toBe("How I Use AI · Process | Jesús Hernández");
     expect(meta.description).toBe("AI workflow in engineering");
-    expect(meta.alternates?.canonical).toBe(
-      "https://jesushernandez.dev/process/how-i-use-ai",
-    );
+    expect(meta.alternates?.canonical).toBe(`${SITE_URL}/process/how-i-use-ai`);
     const og = meta.openGraph;
     const ogType = og && "type" in og ? og.type : undefined;
     expect(ogType).toBe("article");
     expect(meta.openGraph?.images).toEqual([
       {
         url: `${SITE_URL}/previews/process-how-i-use-ai.webp`,
+        width: expect.any(Number) as number,
+        height: expect.any(Number) as number,
         alt: "How I Use AI · Process",
       },
     ]);

@@ -1,3 +1,4 @@
+import { DEFAULT_PHONE_LABELS, type PhoneLabels } from "./phone-labels";
 import type {
   DevicePalette,
   DrawDeviceScreen,
@@ -386,6 +387,7 @@ function drawWeatherWidget(
   r: number,
   profile: PhoneProfile,
 ) {
+  const labels = profile.labels ?? DEFAULT_PHONE_LABELS;
   const weather = profile.weather ?? {
     city: profile.location?.split(",")[0]?.trim() ?? "Managua",
     temperature: 77,
@@ -481,14 +483,14 @@ function drawWeatherWidget(
   ctx.font =
     "600 25px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui";
   ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
-  ctx.fillText(weather.condition, x + padX, y + 252);
+  ctx.fillText(
+    labels.conditions[weather.condition] ?? weather.condition,
+    x + padX,
+    y + 252,
+  );
 
   // 5. High / Low
-  const isMetricOrLatin =
-    profile.locale?.startsWith("es") || profile.locale?.startsWith("nl");
-  const hlText = isMetricOrLatin
-    ? `Max:${weather.high}°  Min:${weather.low}°`
-    : `H:${weather.high}°  L:${weather.low}°`;
+  const hlText = `${labels.high}:${weather.high}°  ${labels.low}:${weather.low}°`;
 
   ctx.font =
     "500 22px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui";
@@ -509,6 +511,7 @@ function drawPhotoWidget(
   r: number,
   portrait: (x: number, y: number, w: number, h: number, r: number) => void,
   isDark: boolean,
+  caption: string,
 ) {
   // Base background: seamless dark wallpaper squircle gradient (no hard borders)
   ctx.save();
@@ -531,7 +534,7 @@ function drawPhotoWidget(
   portrait(x, y, w, h, r);
   ctx.restore();
 
-  // Subtle bottom caption overlay: "Featured Photo" (Apple Photos widget signature)
+  // Subtle bottom caption overlay (Apple Photos widget signature)
   ctx.save();
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, r);
@@ -548,7 +551,7 @@ function drawPhotoWidget(
   ctx.fillStyle = "rgba(255, 255, 255, 0.9)";
   ctx.font =
     "500 20px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui";
-  ctx.fillText("Featured Photo", x + 24, y + h - 18);
+  ctx.fillText(caption, x + 24, y + h - 18);
   ctx.restore();
 }
 
@@ -850,6 +853,8 @@ function drawProfessionalWidget(
   palette: DevicePalette,
   isDark: boolean,
 ) {
+  const labels = profile?.labels ?? DEFAULT_PHONE_LABELS;
+
   // 1. Frosted widget background - BORDERLESS (no stroke per user requirement)
   ctx.save();
   ctx.beginPath();
@@ -886,15 +891,16 @@ function drawProfessionalWidget(
   ctx.font =
     "bold 22px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui";
   ctx.fillStyle = isDark ? "#38bdf8" : "#0284c7";
-  ctx.fillText("PROFILE HIGHLIGHTS", x + padX, headerY);
+  ctx.fillText(labels.highlights.toLocaleUpperCase(), x + padX, headerY);
 
   ctx.textAlign = "right";
   ctx.font =
     "600 24px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui";
   ctx.fillStyle = palette.secondaryText;
-  const expText = profile?.years
-    ? `${profile.years}+ Years Experience`
-    : "6+ Years Experience";
+  const expText = labels.experience.replace(
+    "{years}",
+    String(profile?.years ?? 6),
+  );
   ctx.fillText(expText, x + w - padX, headerY);
 
   // 3. Hero Statement
@@ -920,16 +926,16 @@ function drawProfessionalWidget(
   ctx.fillText(subtitleText, x + padX, y + 178);
 
   // 5. Tech Stack Capsules / Pills (Row of 3 rounded capsules with auto-fitting)
-  let pills = ["Full-Stack", "React / Next.js", "Cloud Architecture"];
+  let pills = ["Full-Stack", "React / Next.js", labels.cloud];
   const roleText = (
     profile?.subtitle ??
     profile?.focusTitle ??
     ""
   ).toLowerCase();
   if (roleText.includes("backend")) {
-    pills = ["Backend Core", "Node.js / .NET", "Distributed Systems"];
+    pills = ["Backend", "Node.js / .NET", labels.distributed];
   } else if (roleText.includes("frontend")) {
-    pills = ["Frontend Core", "React / Next.js", "Design Systems"];
+    pills = ["Frontend", "React / Next.js", labels.designSystems];
   }
 
   const pillY = y + 242;
@@ -1144,6 +1150,7 @@ function drawSearchPill(
   ctx: CanvasRenderingContext2D,
   palette: DevicePalette,
   isDark: boolean,
+  labels: PhoneLabels,
 ) {
   // Pagination dots: ● ○
   const dotY = 1465;
@@ -1189,7 +1196,7 @@ function drawSearchPill(
   ctx.textBaseline = "middle";
   ctx.font =
     "500 26px -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui";
-  ctx.fillText("Search", mx + 24, my);
+  ctx.fillText(labels.search, mx + 24, my);
 }
 
 /**
@@ -1257,6 +1264,7 @@ export const drawHeroScreen: DrawDeviceScreen = (
   drawWallpaper(ctx, palette, isDark);
 
   // 2. Status Bar and Dynamic Island
+  const labels = profile.labels ?? DEFAULT_PHONE_LABELS;
   const clockTime = formatTimezoneClock(profile.timezone);
   drawStatusBar(ctx, palette, clockTime);
   drawDynamicIsland(ctx);
@@ -1399,15 +1407,11 @@ export const drawHeroScreen: DrawDeviceScreen = (
       58,
       portrait,
       isDark,
+      labels.featuredPhoto,
     );
-    const photosLabel = profile.locale?.startsWith("nl")
-      ? "Foto's"
-      : profile.locale?.startsWith("es")
-        ? "Fotos"
-        : "Photos";
     drawAppLabel(
       ctx,
-      photosLabel,
+      labels.photos,
       64 + widgetSize / 2,
       widgetY + widgetSize + 10,
       palette.foreground,
@@ -1415,14 +1419,9 @@ export const drawHeroScreen: DrawDeviceScreen = (
 
     // Right Widget: Authentic Apple iOS Weather Widget (borderless, with live forecast)
     drawWeatherWidget(ctx, 476, widgetY, widgetSize, widgetSize, 58, profile);
-    const weatherLabel = profile.locale?.startsWith("nl")
-      ? "Weer"
-      : profile.locale?.startsWith("es")
-        ? "Clima"
-        : "Weather";
     drawAppLabel(
       ctx,
-      weatherLabel,
+      labels.weather,
       476 + widgetSize / 2,
       widgetY + widgetSize + 10,
       palette.foreground,
@@ -1456,7 +1455,7 @@ export const drawHeroScreen: DrawDeviceScreen = (
     drawProjectsIcon(ctx, colX[2], r0Y, iconSize);
     drawAppLabel(
       ctx,
-      "Projects",
+      labels.projects,
       colX[2] + iconSize / 2,
       r0Y + iconSize + 10,
       palette.foreground,
@@ -1485,7 +1484,7 @@ export const drawHeroScreen: DrawDeviceScreen = (
     drawCodeIcon(ctx, colX[1], r1Y, iconSize);
     drawAppLabel(
       ctx,
-      "Code",
+      labels.code,
       colX[1] + iconSize / 2,
       r1Y + iconSize + 10,
       palette.foreground,
@@ -1503,7 +1502,7 @@ export const drawHeroScreen: DrawDeviceScreen = (
     drawMailIcon(ctx, colX[3], r1Y, iconSize);
     drawAppLabel(
       ctx,
-      "Mail",
+      labels.mail,
       colX[3] + iconSize / 2,
       r1Y + iconSize + 10,
       palette.foreground,
@@ -1523,7 +1522,7 @@ export const drawHeroScreen: DrawDeviceScreen = (
     );
 
     // 4. Search Pill and Pagination Dots
-    drawSearchPill(ctx, palette, isDark);
+    drawSearchPill(ctx, palette, isDark, labels);
 
     // 5. Frosted Glass Dock with Phone, Safari, Messages, Music
     drawDock(ctx, isDark);

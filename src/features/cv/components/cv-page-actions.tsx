@@ -8,13 +8,20 @@ import { z } from "zod";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Download, Home, Loader2, Mail, Send, X } from "lucide-react";
-import { TRPCClientError } from "@trpc/client";
 import { AnimatePresence, motion } from "motion/react";
 
 import { Link } from "@/i18n/routing";
-import { Form, FormField } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { api } from "@/trpc/react";
+import { isRateLimitError } from "@/lib/trpc/is-rate-limit-error";
 import { cn } from "@/lib/utils";
 
 interface CvPageActionsProps {
@@ -24,23 +31,6 @@ interface CvPageActionsProps {
   downloadFileName: string;
   goBackLabel: string;
   downloadLabel: string;
-  paginatePdfPages?: boolean;
-}
-
-function getTrpcErrorCode(data: unknown): string | null {
-  if (typeof data !== "object" || data === null || !("code" in data)) {
-    return null;
-  }
-
-  const code = data.code;
-  return typeof code === "string" ? code : null;
-}
-
-function isRateLimitTrpcError(error: unknown): boolean {
-  return (
-    error instanceof TRPCClientError &&
-    getTrpcErrorCode(error.data) === "TOO_MANY_REQUESTS"
-  );
 }
 
 export const CvPageActions: FC<CvPageActionsProps> = ({
@@ -50,7 +40,6 @@ export const CvPageActions: FC<CvPageActionsProps> = ({
   downloadFileName,
   goBackLabel,
   downloadLabel,
-  paginatePdfPages = false,
 }) => {
   const locale = useLocale();
   const tPdf = useTranslations("curriculum.pdfDelivery");
@@ -63,6 +52,7 @@ export const CvPageActions: FC<CvPageActionsProps> = ({
       z.object({
         email: z
           .string()
+          .trim()
           .min(1, tPdf("form.email.errors.required"))
           .email(tPdf("form.email.errors.pattern")),
       }),
@@ -96,20 +86,19 @@ export const CvPageActions: FC<CvPageActionsProps> = ({
           await sendPdf.mutateAsync({
             locale,
             email: values.email,
-            paginatePages: paginatePdfPages,
           });
           form.reset();
           setEmailOpen(false);
           toast.success(tPdf("form.success"));
         } catch (error) {
-          const message = isRateLimitTrpcError(error)
+          const message = isRateLimitError(error)
             ? tPdf("form.rateLimited")
             : tPdf("form.error");
           toast.error(message);
         }
       });
     },
-    [form, locale, paginatePdfPages, sendPdf, tPdf],
+    [form, locale, sendPdf, tPdf],
   );
 
   const isSending = isPending || sendPdf.isPending;
@@ -221,48 +210,56 @@ export const CvPageActions: FC<CvPageActionsProps> = ({
                   <Form {...form}>
                     <form
                       onSubmit={(e) => void form.handleSubmit(handleSubmit)(e)}
+                      noValidate
                       className="flex flex-col gap-2"
                     >
                       <FormField
                         control={form.control}
                         name="email"
                         render={({ field }) => (
-                          <div className="bg-background border-border/80 focus-within:border-primary focus-within:ring-primary/20 relative flex items-center rounded-full border p-1 pl-4 shadow-inner transition-all focus-within:ring-2">
-                            <input
-                              {...field}
-                              id="cv-pdf-email"
-                              type="email"
-                              autoComplete="email"
-                              inputMode="email"
-                              autoCapitalize="none"
-                              spellCheck={false}
-                              autoFocus
-                              disabled={isSending}
-                              placeholder={tPdf("form.email.placeholder")}
-                              className="text-foreground placeholder:text-muted-foreground w-full border-none bg-transparent text-sm outline-hidden focus:ring-0 focus:outline-hidden"
-                            />
-                            <Button
-                              type="submit"
-                              disabled={isSending}
-                              size="sm"
-                              className="min-h-9 shrink-0 gap-1.5 rounded-full px-5"
-                              aria-busy={isSending}
-                            >
-                              {isSending ? (
-                                <Loader2
-                                  className="size-3.5 animate-spin"
-                                  aria-hidden
+                          <FormItem id="cv-pdf-email" className="space-y-1.5">
+                            <FormLabel className="sr-only">
+                              {tPdf("form.email.label")}
+                            </FormLabel>
+                            <div className="bg-background border-border/80 focus-within:border-primary focus-within:ring-primary/20 relative flex items-center rounded-full border p-1 pl-4 shadow-inner transition-all focus-within:ring-2">
+                              <FormControl>
+                                <input
+                                  {...field}
+                                  type="email"
+                                  autoComplete="email"
+                                  inputMode="email"
+                                  autoCapitalize="none"
+                                  spellCheck={false}
+                                  autoFocus
+                                  disabled={isSending}
+                                  placeholder={tPdf("form.email.placeholder")}
+                                  className="text-foreground placeholder:text-muted-foreground w-full border-none bg-transparent text-sm outline-hidden focus:ring-0 focus:outline-hidden"
                                 />
-                              ) : (
-                                <Send className="size-3.5" aria-hidden />
-                              )}
-                              <span>
-                                {isSending
-                                  ? tPdf("form.sending")
-                                  : tPdf("form.submit")}
-                              </span>
-                            </Button>
-                          </div>
+                              </FormControl>
+                              <Button
+                                type="submit"
+                                disabled={isSending}
+                                size="sm"
+                                className="min-h-9 shrink-0 gap-1.5 rounded-full px-5"
+                                aria-busy={isSending}
+                              >
+                                {isSending ? (
+                                  <Loader2
+                                    className="size-3.5 animate-spin"
+                                    aria-hidden
+                                  />
+                                ) : (
+                                  <Send className="size-3.5" aria-hidden />
+                                )}
+                                <span>
+                                  {isSending
+                                    ? tPdf("form.sending")
+                                    : tPdf("form.submit")}
+                                </span>
+                              </Button>
+                            </div>
+                            <FormMessage role="alert" className="pl-2" />
+                          </FormItem>
                         )}
                       />
                       <p className="text-muted-foreground pl-2 text-xs">

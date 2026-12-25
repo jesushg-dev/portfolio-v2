@@ -64,16 +64,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image38.png",
-          "alt": "Actualización de paquetes para vsftpd",
-          "title": "Actualización de paquetes para vsftpd"
+          "alt": "Updating packages for vsftpd",
+          "title": "Updating packages for vsftpd"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image39.png",
-          "alt": "Instalación de vsftpd",
-          "title": "Instalación de vsftpd"
+          "alt": "Installing vsftpd",
+          "title": "Installing vsftpd"
         }
       },
       {
@@ -81,7 +81,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Comprobamos el estado del servicio:"
+            "text": "We check the status of the service:"
           }
         ]
       },
@@ -101,8 +101,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image40.png",
-          "alt": "Estado activo de vsftpd",
-          "title": "Estado activo de vsftpd"
+          "alt": "vsftpd in active state",
+          "title": "vsftpd in active state"
         }
       },
       {
@@ -122,7 +122,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Verificamos si el firewall UFW se encuentra activo y habilitamos el tráfico en los puertos de control y datos:"
+            "text": "We check whether the UFW firewall is active and allow traffic on the control and data ports:"
           }
         ]
       },
@@ -142,16 +142,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image41.png",
-          "alt": "Estado de UFW",
-          "title": "Estado de UFW"
+          "alt": "UFW status",
+          "title": "UFW status"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image42.png",
-          "alt": "Reglas de firewall habilitadas",
-          "title": "Reglas de firewall habilitadas"
+          "alt": "Enabled firewall rules",
+          "title": "Enabled firewall rules"
         }
       },
       {
@@ -171,7 +171,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Creamos un usuario dedicado para el servicio FTP:"
+            "text": "We create a dedicated user for the FTP service:"
           }
         ]
       },
@@ -191,8 +191,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image43.png",
-          "alt": "Creación de usuario FTP con adduser",
-          "title": "Creación de usuario FTP con adduser"
+          "alt": "Creating the FTP user with adduser",
+          "title": "Creating the FTP user with adduser"
         }
       },
       {
@@ -200,7 +200,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Para mitigar vectores de ataque, restringimos a este usuario el acceso a terminal remota SSH agregando 'DenyUsers USUARIO' en '/etc/ssh/sshd_config':"
+            "text": "To reduce the attack surface, we deny this user remote SSH access by adding 'DenyUsers USUARIO' to '/etc/ssh/sshd_config':"
           }
         ]
       },
@@ -220,16 +220,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image44.png",
-          "alt": "Edición de sshd_config",
-          "title": "Edición de sshd_config"
+          "alt": "Editing sshd_config",
+          "title": "Editing sshd_config"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image45.png",
-          "alt": "Directiva DenyUsers configurada",
-          "title": "Directiva DenyUsers configurada"
+          "alt": "DenyUsers directive set",
+          "title": "DenyUsers directive set"
         }
       },
       {
@@ -237,7 +237,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reiniciamos el servicio SSH:"
+            "text": "We restart the SSH service:"
           }
         ]
       },
@@ -257,8 +257,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image46.png",
-          "alt": "Reinicio de sshd",
-          "title": "Reinicio de sshd"
+          "alt": "Restarting sshd",
+          "title": "Restarting sshd"
         }
       },
       {
@@ -278,7 +278,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Creamos la raíz de la jaula FTP del usuario:"
+            "text": "We create the root of the user's FTP jail:"
           }
         ]
       },
@@ -298,8 +298,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image47.png",
-          "alt": "Creación de directorio /home/USUARIO/ftp",
-          "title": "Creación de directorio /home/USUARIO/ftp"
+          "alt": "Creating the /home/USUARIO/ftp directory",
+          "title": "Creating the /home/USUARIO/ftp directory"
         }
       },
       {
@@ -307,7 +307,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Asignamos la propiedad a nobody:nogroup y removemos permisos de escritura de la raíz de la jaula (requerido por vsftpd para prevenir escapes chroot):"
+            "text": "We give ownership to nobody:nogroup and remove write permissions from the jail root (vsftpd requires this to prevent chroot escapes):"
           }
         ]
       },
@@ -335,8 +335,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image49.png",
-          "alt": "Chmod a-w en raíz de jaula",
-          "title": "Chmod a-w en raíz de jaula"
+          "alt": "chmod a-w on the jail root",
+          "title": "chmod a-w on the jail root"
         }
       },
       {
@@ -344,7 +344,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Creamos el subdirectorio donde el usuario sí tendrá permisos de lectura y escritura:"
+            "text": "We create the subdirectory where the user does have read and write permissions:"
           }
         ]
       },
@@ -364,16 +364,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image50.png",
-          "alt": "Creación de subdirectorio archivos",
-          "title": "Creación de subdirectorio archivos"
+          "alt": "Creating the archivos subdirectory",
+          "title": "Creating the archivos subdirectory"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image51.png",
-          "alt": "Permisos de usuario sobre subdirectorio",
-          "title": "Permisos de usuario sobre subdirectorio"
+          "alt": "User permissions on the subdirectory",
+          "title": "User permissions on the subdirectory"
         }
       },
       {
@@ -393,7 +393,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Editamos '/etc/vsftpd.conf':"
+            "text": "We edit '/etc/vsftpd.conf':"
           }
         ]
       },
@@ -413,8 +413,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image52.png",
-          "alt": "Edición de vsftpd.conf",
-          "title": "Edición de vsftpd.conf"
+          "alt": "Editing vsftpd.conf",
+          "title": "Editing vsftpd.conf"
         }
       },
       {
@@ -422,7 +422,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Habilitamos escritura con 'write_enable=YES':"
+            "text": "We enable writing with 'write_enable=YES':"
           }
         ]
       },
@@ -439,7 +439,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Enjaulamos usuarios locales con 'chroot_local_user=YES':"
+            "text": "We jail local users with 'chroot_local_user=YES':"
           }
         ]
       },
@@ -456,7 +456,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Definimos la raíz de navegación con 'user_sub_token=$USER' y 'local_root=/home/$USER/ftp':"
+            "text": "We set the browsing root with 'user_sub_token=$USER' and 'local_root=/home/$USER/ftp':"
           }
         ]
       },
@@ -464,8 +464,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image55.png",
-          "alt": "user_sub_token y local_root",
-          "title": "user_sub_token y local_root"
+          "alt": "user_sub_token and local_root",
+          "title": "user_sub_token and local_root"
         }
       },
       {
@@ -473,7 +473,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reiniciamos el servicio vsftpd:"
+            "text": "We restart the vsftpd service:"
           }
         ]
       },
@@ -493,8 +493,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image56.png",
-          "alt": "Reinicio de vsftpd",
-          "title": "Reinicio de vsftpd"
+          "alt": "Restarting vsftpd",
+          "title": "Restarting vsftpd"
         }
       },
       {
@@ -502,7 +502,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Creamos un archivo de prueba para validar la lectura:"
+            "text": "We create a test file to check that reading works:"
           }
         ]
       },
@@ -522,8 +522,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image57.png",
-          "alt": "Archivo de prueba en subdirectorio",
-          "title": "Archivo de prueba en subdirectorio"
+          "alt": "Test file in the subdirectory",
+          "title": "Test file in the subdirectory"
         }
       },
       {
@@ -531,7 +531,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Determinamos la dirección IP privada del servidor con net-tools / ifconfig:"
+            "text": "We find the server's private IP address with net-tools / ifconfig:"
           }
         ]
       },
@@ -551,24 +551,24 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image58.png",
-          "alt": "Instalación de net-tools",
-          "title": "Instalación de net-tools"
+          "alt": "Installing net-tools",
+          "title": "Installing net-tools"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image59.png",
-          "alt": "Comando ifconfig",
-          "title": "Comando ifconfig"
+          "alt": "ifconfig command",
+          "title": "ifconfig command"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image60.png",
-          "alt": "IP privada del servidor",
-          "title": "IP privada del servidor"
+          "alt": "Private IP address of the server",
+          "title": "Private IP address of the server"
         }
       },
       {
@@ -588,7 +588,7 @@
         "content": [
           {
             "type": "text",
-            "text": "En Windows, conectamos mediante FileZilla Client ingresando IP, usuario, contraseña y puerto 21:"
+            "text": "On Windows, we connect with FileZilla Client by entering the IP, username, password and port 21:"
           }
         ]
       },
@@ -596,8 +596,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image61.png",
-          "alt": "Conexión exitosa desde FileZilla en Windows",
-          "title": "Conexión exitosa desde FileZilla en Windows"
+          "alt": "Successful connection from FileZilla on Windows",
+          "title": "Successful connection from FileZilla on Windows"
         }
       },
       {
@@ -605,7 +605,7 @@
         "content": [
           {
             "type": "text",
-            "text": "En Android, abrimos Cx File Explorer, accedemos a Red > '+' > FTP e ingresamos los parámetros del servidor:"
+            "text": "On Android, we open Cx File Explorer, go to Network > '+' > FTP and enter the server details:"
           }
         ]
       },
@@ -613,32 +613,32 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image62.png",
-          "alt": "Cx File Explorer en Android - Selección de red",
-          "title": "Cx File Explorer en Android - Selección de red"
+          "alt": "Cx File Explorer on Android - Network selection",
+          "title": "Cx File Explorer on Android - Network selection"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image63.png",
-          "alt": "Configuración de conexión FTP en Android",
-          "title": "Configuración de conexión FTP en Android"
+          "alt": "FTP connection settings on Android",
+          "title": "FTP connection settings on Android"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image64.png",
-          "alt": "Autenticación del cliente Android",
-          "title": "Autenticación del cliente Android"
+          "alt": "Signing in from the Android client",
+          "title": "Signing in from the Android client"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image65.png",
-          "alt": "Navegación de archivos remotos en Android",
-          "title": "Navegación de archivos remotos en Android"
+          "alt": "Browsing remote files on Android",
+          "title": "Browsing remote files on Android"
         }
       }
     ]

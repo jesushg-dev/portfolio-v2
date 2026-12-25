@@ -12,10 +12,6 @@ export function slugifyHeading(value: string) {
     .replace(/\s+/g, "-");
 }
 
-export function isSeriesTag(tag: string) {
-  return tag.toLowerCase().startsWith("series:");
-}
-
 export function extractWords(serializedContent: string) {
   try {
     const parsed: unknown = JSON.parse(serializedContent);

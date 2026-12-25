@@ -1,3 +1,5 @@
+import { isInternalTag } from "@/lib/blog/internal-tag";
+import { getSiteOwner } from "@/lib/public-site/site-owner";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
@@ -6,15 +8,15 @@ import type { Locale } from "@/i18n/config";
 import { api } from "@/trpc/server";
 import { Link } from "@/i18n/routing";
 import { Badge } from "@/components/ui/badge";
-import { TiptapRenderer } from "@/features/blog/components/tiptap-renderer";
+import { BlogContent } from "@/features/blog/components/blog-content";
 import { BlogTableOfContents } from "@/features/blog/components/blog-table-of-contents";
 import {
   extractHeadings,
   extractWords,
-  isSeriesTag,
 } from "@/features/blog/lib/blog-headings";
 import { formatBlogDate } from "@/features/blog/lib/blog-date";
-import { SITE_URL } from "@/lib/seo/site";
+import { buildPublicAlternates } from "@/lib/public-site/metadata";
+import { resolveSocialImage } from "@/lib/seo/social-image";
 
 export { generateMetadata } from "./metadata";
 export { publicBlogParams as generateStaticParams } from "@/lib/public-site/static-params";
@@ -59,16 +61,31 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     currentIndex >= 0 && currentIndex < seriesPosts.length - 1
       ? seriesPosts[currentIndex + 1]
       : null;
-  const visibleTags = post.tags.filter((tag) => !isSeriesTag(tag));
+  const visibleTags = post.tags.filter((tag) => !isInternalTag(tag));
 
   const words = extractWords(post.content);
   const readingTime = Math.max(1, Math.ceil(words / 220));
   const headings = extractHeadings(post.content);
 
-  const postUrl = `${SITE_URL}/blog/${post.slug}`;
-  const blogUrl = `${SITE_URL}/blog`;
-  const seriesUrl = seriesSlug ? `${SITE_URL}/blog/series/${seriesSlug}` : null;
+  const [tMenu, home, blog, current, series] = await Promise.all([
+    getTranslations({ locale, namespace: "global.header.menu" }),
+    buildPublicAlternates(locale, "/"),
+    buildPublicAlternates(locale, "/blog"),
+    buildPublicAlternates(locale, {
+      pathname: "/blog/[slug]",
+      params: { slug: post.slug },
+    }),
+    seriesSlug
+      ? buildPublicAlternates(locale, {
+          pathname: "/blog/series/[series]",
+          params: { series: seriesSlug },
+        })
+      : null,
+  ]);
+  const postUrl = current.canonical;
+  const seriesUrl = series?.canonical ?? null;
 
+  const owner = await getSiteOwner();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
@@ -77,22 +94,24 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         "@id": `${postUrl}#article`,
         headline: post.title,
         description: post.excerpt,
-        image: post.coverImage ? [post.coverImage] : undefined,
+        image: post.coverImage
+          ? [resolveSocialImage(post.coverImage).url]
+          : undefined,
         datePublished: post.publishedAt,
-        dateModified: post.publishedAt,
+        dateModified: post.updatedAt,
         inLanguage: locale,
         wordCount: words,
         timeRequired: `PT${readingTime}M`,
-        keywords: post.tags.join(", "),
+        keywords: visibleTags.join(", "),
         author: {
           "@type": "Person",
-          name: "Jesús Hernández",
-          url: SITE_URL,
+          name: owner.name,
+          url: owner.url,
         },
         publisher: {
           "@type": "Person",
-          name: "Jesús Hernández",
-          url: SITE_URL,
+          name: owner.name,
+          url: owner.url,
         },
         mainEntityOfPage: {
           "@type": "WebPage",
@@ -100,7 +119,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
         },
         ...(seriesName && seriesUrl
           ? {
-              partOfSeries: {
+              isPartOf: {
                 "@type": "CreativeWorkSeries",
                 name: seriesName,
                 url: seriesUrl,
@@ -116,14 +135,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           {
             "@type": "ListItem",
             position: 1,
-            name: "Home",
-            item: SITE_URL,
+            name: tMenu("home"),
+            item: home.canonical,
           },
           {
             "@type": "ListItem",
             position: 2,
             name: t("title") || "Blog",
-            item: blogUrl,
+            item: blog.canonical,
           },
           ...(seriesName && seriesUrl
             ? [
@@ -213,7 +232,9 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
             <div className="text-muted-foreground mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
               {post.publishedAt ? (
-                <time>{formatBlogDate(post.publishedAt, locale, "long")}</time>
+                <time dateTime={post.publishedAt}>
+                  {formatBlogDate(post.publishedAt, locale, "long")}
+                </time>
               ) : null}
               <span className="bg-border hidden size-1 rounded-full sm:inline-block" />
               <span className="inline-flex items-center gap-1.5">
@@ -223,11 +244,12 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
 
             {visibleTags.length > 0 ? (
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-3 flex flex-wrap gap-x-2">
                 {visibleTags.map((tag) => (
                   <Link
                     key={tag}
                     href={{ pathname: "/blog/tag/[tag]", params: { tag } }}
+                    className="inline-flex min-h-11 items-center"
                   >
                     <Badge variant="secondary">{tag}</Badge>
                   </Link>
@@ -245,7 +267,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
             </div>
           ) : null}
 
-          <TiptapRenderer content={post.content} />
+          <BlogContent content={post.content} />
         </div>
 
         {headings.length > 0 ? (

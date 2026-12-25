@@ -37,6 +37,10 @@ export const DEFAULT_MANAGUA_WEATHER_CELSIUS: WeatherData = {
   ],
 };
 
+function usesCelsius(locale?: string): boolean {
+  return /^(?:es|nl)/i.test(locale ?? "");
+}
+
 export function mapWmoToCondition(code: number, isDay = true): string {
   if (code === 0) return isDay ? "Sunny" : "Clear";
   if (code === 1) return isDay ? "Mostly Sunny" : "Mostly Clear";
@@ -72,7 +76,7 @@ export async function fetchLiveWeather(
   locale?: string,
   city = "Managua",
 ): Promise<WeatherData> {
-  const isCelsius = locale?.toLowerCase().startsWith("es") ?? false;
+  const isCelsius = usesCelsius(locale);
   const unitParam = isCelsius ? "" : "&temperature_unit=fahrenheit";
   const endpoint = `https://api.open-meteo.com/v1/forecast?latitude=12.1364&longitude=-86.2514&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&hourly=temperature_2m,weather_code,is_day${unitParam}&timezone=America%2FManagua`;
 
@@ -158,7 +162,7 @@ export function useLiveWeather(
   city = "Managua",
   queryClient?: QueryClient,
 ): WeatherData {
-  const isCelsius = locale?.toLowerCase().startsWith("es") ?? false;
+  const isCelsius = usesCelsius(locale);
   const fallback = isCelsius
     ? DEFAULT_MANAGUA_WEATHER_CELSIUS
     : DEFAULT_MANAGUA_WEATHER;

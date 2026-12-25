@@ -35,7 +35,8 @@ export function BlogPostThumbnail({
       className={cn(
         "relative block shrink-0 overflow-hidden rounded-xl border",
         "border-border/60 bg-muted/30 transition-all",
-        "group-hover:border-primary/40 focus:outline-hidden",
+        "group-hover:border-primary/40 focus-visible:outline-foreground",
+        "focus-visible:outline-2 focus-visible:outline-offset-2",
         className,
       )}
     >

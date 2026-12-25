@@ -1,6 +1,6 @@
 "use client";
 
-import type { FC } from "react";
+import { useRef, type FC, type RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 
@@ -8,17 +8,20 @@ import { cn } from "@/lib/utils";
 import { NAV_GROUPS } from "./navigation-config";
 import { headerNavTriggerStyles } from "./toolbar-control-styles";
 
+type NavGroupId = (typeof NAV_GROUPS)[number]["id"];
+
 interface DesktopNavProps {
-  activeGroup: (typeof NAV_GROUPS)[number]["id"] | null;
-  onActiveGroupChange: (
-    groupId: (typeof NAV_GROUPS)[number]["id"] | null,
-  ) => void;
+  activeGroup: NavGroupId | null;
+  onActiveGroupChange: (groupId: NavGroupId | null) => void;
+  /** Receives the button of the open group. */
+  activeTriggerRef: RefObject<HTMLButtonElement | null>;
   className?: string;
 }
 
 interface DesktopNavTriggerProps {
   label: string;
   isActive: boolean;
+  activeTriggerRef: RefObject<HTMLButtonElement | null>;
   onClick: () => void;
   onMouseEnter?: () => void;
 }
@@ -26,10 +29,12 @@ interface DesktopNavTriggerProps {
 export const DesktopNavTrigger: FC<DesktopNavTriggerProps> = ({
   label,
   isActive,
+  activeTriggerRef,
   onClick,
   onMouseEnter,
 }) => (
   <button
+    ref={isActive ? activeTriggerRef : undefined}
     type="button"
     aria-expanded={isActive}
     onClick={onClick}
@@ -50,9 +55,25 @@ export const DesktopNavTrigger: FC<DesktopNavTriggerProps> = ({
 export const DesktopNav: FC<DesktopNavProps> = ({
   activeGroup,
   onActiveGroupChange,
+  activeTriggerRef,
   className,
 }) => {
   const tGroups = useTranslations("global.header.nav.groups");
+  const openedByHoverRef = useRef<NavGroupId | null>(null);
+
+  const handleHover = (groupId: NavGroupId) => {
+    if (activeGroup === groupId) return;
+    openedByHoverRef.current = groupId;
+    onActiveGroupChange(groupId);
+  };
+
+  // The pointer has already opened the group: its first click must not close it.
+  const handleClick = (groupId: NavGroupId) => {
+    const wasOpenedByHover = openedByHoverRef.current === groupId;
+    openedByHoverRef.current = null;
+    if (activeGroup === groupId && wasOpenedByHover) return;
+    onActiveGroupChange(activeGroup === groupId ? null : groupId);
+  };
 
   return (
     <div className={cn("hidden items-center gap-1 lg:flex", className)}>
@@ -61,10 +82,9 @@ export const DesktopNav: FC<DesktopNavProps> = ({
           key={group.id}
           label={tGroups(`${group.id}.label`)}
           isActive={activeGroup === group.id}
-          onClick={() =>
-            onActiveGroupChange(activeGroup === group.id ? null : group.id)
-          }
-          onMouseEnter={() => onActiveGroupChange(group.id)}
+          activeTriggerRef={activeTriggerRef}
+          onClick={() => handleClick(group.id)}
+          onMouseEnter={() => handleHover(group.id)}
         />
       ))}
     </div>

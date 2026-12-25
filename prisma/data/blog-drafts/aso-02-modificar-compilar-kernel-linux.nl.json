@@ -51,7 +51,7 @@
         "content": [
           {
             "type": "text",
-            "text": "El núcleo (kernel) de Linux gestiona el acceso al hardware, la asignación de memoria, la planificación de procesos y las llamadas al sistema. Aunque las distribuciones proveen núcleos precompilados, compilar desde las fuentes permite habilitar características experimentales, depurar subsistemas, optimizar para arquitecturas específicas y comprender el flujo de arranque en el anillo de ejecución más privilegiado (Ring 0)."
+            "text": "De Linux-kernel beheert de toegang tot hardware, de geheugentoewijzing, de planning van processen en de systeemaanroepen. Distributies leveren kant-en-klare kernels, maar zelf compileren maakt het mogelijk om experimentele functies in te schakelen, subsystemen te debuggen, voor specifieke architecturen te optimaliseren en het opstartproces te begrijpen in de ring met de meeste rechten (Ring 0)."
           }
         ]
       },
@@ -92,8 +92,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image1.png",
-          "alt": "Actualización de caché APT",
-          "title": "Actualización de caché APT"
+          "alt": "APT-cache bijwerken",
+          "title": "APT-cache bijwerken"
         }
       },
       {
@@ -101,7 +101,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Instalamos las herramientas base: compilador gcc, utilidades de sincronización y calculadora de línea de comandos:"
+            "text": "We installeren de basistools: de gcc-compiler, synchronisatiehulpmiddelen en een rekenmachine voor de opdrachtregel:"
           }
         ]
       },
@@ -121,8 +121,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image2.png",
-          "alt": "Instalación de gcc rsync bc",
-          "title": "Instalación de gcc rsync bc"
+          "alt": "Installatie van gcc, rsync en bc",
+          "title": "Installatie van gcc, rsync en bc"
         }
       },
       {
@@ -130,7 +130,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Instalamos bibliotecas para interfaces TUI basadas en texto y metapaquete build-essential:"
+            "text": "We installeren bibliotheken voor tekstinterfaces (TUI) en het metapakket build-essential:"
           }
         ]
       },
@@ -150,8 +150,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image3.png",
-          "alt": "Instalación de libncurses5-dev y build-essential",
-          "title": "Instalación de libncurses5-dev y build-essential"
+          "alt": "Installatie van libncurses5-dev en build-essential",
+          "title": "Installatie van libncurses5-dev en build-essential"
         }
       },
       {
@@ -159,7 +159,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Instalamos generadores léxicos/sintácticos y cabeceras criptográficas:"
+            "text": "We installeren lexer- en parsergeneratoren en de cryptografische headers:"
           }
         ]
       },
@@ -179,8 +179,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image4.png",
-          "alt": "Instalación de bison flex libssl-dev libelf-dev",
-          "title": "Instalación de bison flex libssl-dev libelf-dev"
+          "alt": "Installatie van bison, flex, libssl-dev en libelf-dev",
+          "title": "Installatie van bison, flex, libssl-dev en libelf-dev"
         }
       },
       {
@@ -188,7 +188,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Opcionalmente instalamos un editor gráfico o empleamos nano/vim en consola:"
+            "text": "Eventueel installeren we een grafische editor, of we gebruiken nano/vim in de console:"
           }
         ]
       },
@@ -208,8 +208,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image5.png",
-          "alt": "Instalación de editor de texto",
-          "title": "Instalación de editor de texto"
+          "alt": "Installatie van een teksteditor",
+          "title": "Installatie van een teksteditor"
         }
       },
       {
@@ -229,7 +229,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Para asegurar que los mensajes de inicio sean visibles, abrimos '/etc/default/grub':"
+            "text": "Om de opstartberichten zichtbaar te maken, openen we '/etc/default/grub':"
           }
         ]
       },
@@ -249,8 +249,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image6.png",
-          "alt": "Apertura del archivo grub",
-          "title": "Apertura del archivo grub"
+          "alt": "Het grub-bestand openen",
+          "title": "Het grub-bestand openen"
         }
       },
       {
@@ -258,7 +258,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Comentamos '#GRUB_TIMEOUT_STYLE=hidden', fijamos 'GRUB_TIMEOUT=10' y aseguramos 'GRUB_CMDLINE_LINUX_DEFAULT=\"splash\"':"
+            "text": "We zetten '#GRUB_TIMEOUT_STYLE=hidden' in commentaar, stellen 'GRUB_TIMEOUT=10' in en controleren 'GRUB_CMDLINE_LINUX_DEFAULT=\"splash\"':"
           }
         ]
       },
@@ -266,8 +266,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image7.png",
-          "alt": "Configuración editada de GRUB",
-          "title": "Configuración editada de GRUB"
+          "alt": "Aangepaste GRUB-configuratie",
+          "title": "Aangepaste GRUB-configuratie"
         }
       },
       {
@@ -275,7 +275,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Actualizamos los cambios en el cargador:"
+            "text": "We voeren de wijzigingen door in de bootloader:"
           }
         ]
       },
@@ -295,8 +295,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image8.png",
-          "alt": "Actualización de GRUB con update-grub",
-          "title": "Actualización de GRUB con update-grub"
+          "alt": "GRUB bijwerken met update-grub",
+          "title": "GRUB bijwerken met update-grub"
         }
       },
       {
@@ -316,7 +316,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Ingresamos a kernel.org para obtener el enlace al tarball del código fuente:"
+            "text": "We gaan naar kernel.org voor de link naar de tarball met de broncode:"
           }
         ]
       },
@@ -324,8 +324,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image9.png",
-          "alt": "Página oficial kernel.org",
-          "title": "Página oficial kernel.org"
+          "alt": "Officiële pagina kernel.org",
+          "title": "Officiële pagina kernel.org"
         }
       },
       {
@@ -333,7 +333,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Nos situamos en la carpeta Descargas y procedemos a la descarga mediante wget:"
+            "text": "We gaan naar de map Downloads en downloaden het bestand met wget:"
           }
         ]
       },
@@ -353,8 +353,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image10.png",
-          "alt": "Directorio de descargas",
-          "title": "Directorio de descargas"
+          "alt": "Map met downloads",
+          "title": "Map met downloads"
         }
       },
       {
@@ -373,8 +373,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image11.png",
-          "alt": "Descarga del tarball del kernel",
-          "title": "Descarga del tarball del kernel"
+          "alt": "De kernel-tarball downloaden",
+          "title": "De kernel-tarball downloaden"
         }
       },
       {
@@ -394,7 +394,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Verificamos la versión actual del kernel con 'uname -r':"
+            "text": "We controleren de huidige kernelversie met 'uname -r':"
           }
         ]
       },
@@ -414,8 +414,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image12.png",
-          "alt": "Versión de kernel inicial",
-          "title": "Versión de kernel inicial"
+          "alt": "Oorspronkelijke kernelversie",
+          "title": "Oorspronkelijke kernelversie"
         }
       },
       {
@@ -423,7 +423,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descomprimimos el tarball y entramos al directorio de fuentes:"
+            "text": "We pakken de tarball uit en gaan naar de map met de broncode:"
           }
         ]
       },
@@ -443,16 +443,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image13.png",
-          "alt": "Descompresión del kernel",
-          "title": "Descompresión del kernel"
+          "alt": "De kernel uitpakken",
+          "title": "De kernel uitpakken"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image14.png",
-          "alt": "Ingreso al directorio de fuentes",
-          "title": "Ingreso al directorio de fuentes"
+          "alt": "De bronmap openen",
+          "title": "De bronmap openen"
         }
       },
       {
@@ -460,7 +460,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Inspeccionamos el tamaño del árbol fuente con 'du -sh':"
+            "text": "We bekijken de grootte van de broncodemap met 'du -sh':"
           }
         ]
       },
@@ -480,8 +480,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image15.png",
-          "alt": "Espacio en disco del kernel descomprimido",
-          "title": "Espacio en disco del kernel descomprimido"
+          "alt": "Schijfruimte van de uitgepakte kernel",
+          "title": "Schijfruimte van de uitgepakte kernel"
         }
       },
       {
@@ -489,7 +489,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Copiamos el archivo de configuración del kernel en ejecución al nuevo árbol:"
+            "text": "We kopiëren het configuratiebestand van de draaiende kernel naar de nieuwe broncodemap:"
           }
         ]
       },
@@ -509,8 +509,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image16.png",
-          "alt": "Copia de .config",
-          "title": "Copia de .config"
+          "alt": ".config kopiëren",
+          "title": ".config kopiëren"
         }
       },
       {
@@ -518,7 +518,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Como alternativa, podemos afinar la configuración según el hardware conectado mediante 'make localmodconfig':"
+            "text": "Als alternatief stemmen we de configuratie af op de aangesloten hardware met 'make localmodconfig':"
           }
         ]
       },
@@ -538,8 +538,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image17.png",
-          "alt": "Configuración asistida con localmodconfig",
-          "title": "Configuración asistida con localmodconfig"
+          "alt": "Configuratie met hulp van localmodconfig",
+          "title": "Configuratie met hulp van localmodconfig"
         }
       },
       {
@@ -559,7 +559,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Accedemos al directorio init e ingresamos al archivo de arranque 'main.c':"
+            "text": "We gaan naar de map init en openen het opstartbestand 'main.c':"
           }
         ]
       },
@@ -579,16 +579,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image18.png",
-          "alt": "Acceso al directorio init",
-          "title": "Acceso al directorio init"
+          "alt": "De map init openen",
+          "title": "De map init openen"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image19.png",
-          "alt": "Apertura de main.c",
-          "title": "Apertura de main.c"
+          "alt": "main.c openen",
+          "title": "main.c openen"
         }
       },
       {
@@ -596,7 +596,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Localizamos la función 'numa_default_policy()' e insertamos nuestro mensaje con printk y un retardo de observación:"
+            "text": "We zoeken de functie 'numa_default_policy()' en voegen ons bericht toe met printk, plus een vertraging om het te kunnen lezen:"
           }
         ]
       },
@@ -616,8 +616,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image20.png",
-          "alt": "Edición de main.c con printk y mdelay",
-          "title": "Edición de main.c con printk y mdelay"
+          "alt": "main.c bewerken met printk en mdelay",
+          "title": "main.c bewerken met printk en mdelay"
         }
       },
       {
@@ -625,7 +625,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Guardamos los cambios y regresamos a la raíz del kernel:"
+            "text": "We slaan de wijzigingen op en gaan terug naar de hoofdmap van de kernel:"
           }
         ]
       },
@@ -645,8 +645,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image21.png",
-          "alt": "Retorno a la carpeta raíz del kernel",
-          "title": "Retorno a la carpeta raíz del kernel"
+          "alt": "Terug naar de hoofdmap van de kernel",
+          "title": "Terug naar de hoofdmap van de kernel"
         }
       },
       {
@@ -666,7 +666,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Iniciamos la compilación con empaquetado nativo para Debian/Ubuntu. Se recomienda usar '-j$(nproc)' para habilitar paralelismo multihilo:"
+            "text": "We starten de compilatie met pakketten voor Debian/Ubuntu. Gebruik bij voorkeur '-j$(nproc)' om op meerdere threads tegelijk te compileren:"
           }
         ]
       },
@@ -686,8 +686,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image22.png",
-          "alt": "Compilación del kernel con make deb-pkg",
-          "title": "Compilación del kernel con make deb-pkg"
+          "alt": "De kernel compileren met make deb-pkg",
+          "title": "De kernel compileren met make deb-pkg"
         }
       },
       {
@@ -695,7 +695,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Una vez concluida, nos desplazamos al directorio superior e instalamos los paquetes .deb generados:"
+            "text": "Als dat klaar is, gaan we naar de bovenliggende map en installeren we de gemaakte .deb-pakketten:"
           }
         ]
       },
@@ -715,16 +715,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image23.png",
-          "alt": "Directorio con paquetes deb compilados",
-          "title": "Directorio con paquetes deb compilados"
+          "alt": "Map met de gecompileerde deb-pakketten",
+          "title": "Map met de gecompileerde deb-pakketten"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image24.png",
-          "alt": "Instalación de paquetes con dpkg",
-          "title": "Instalación de paquetes con dpkg"
+          "alt": "Pakketten installeren met dpkg",
+          "title": "Pakketten installeren met dpkg"
         }
       },
       {
@@ -744,7 +744,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reiniciamos la computadora para iniciar con el nuevo núcleo:"
+            "text": "We herstarten de computer om met de nieuwe kernel op te starten:"
           }
         ]
       },
@@ -764,8 +764,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image25.png",
-          "alt": "Reinicio del sistema",
-          "title": "Reinicio del sistema"
+          "alt": "Het systeem opnieuw opstarten",
+          "title": "Het systeem opnieuw opstarten"
         }
       },
       {
@@ -773,7 +773,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Durante el arranque, se observa en pantalla el mensaje personalizado emitido por printk:"
+            "text": "Tijdens het opstarten verschijnt het eigen bericht van printk op het scherm:"
           }
         ]
       },
@@ -781,8 +781,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image26.png",
-          "alt": "Mensaje de inicio personalizado en pantalla de arranque",
-          "title": "Mensaje de inicio personalizado en pantalla de arranque"
+          "alt": "Eigen bericht op het opstartscherm",
+          "title": "Eigen bericht op het opstartscherm"
         }
       },
       {
@@ -790,7 +790,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Finalmente, ejecutamos 'uname -r' para certificar que el sistema corre sobre la versión de kernel recién compilada:"
+            "text": "Tot slot voeren we 'uname -r' uit om te bevestigen dat het systeem op de zojuist gecompileerde kernelversie draait:"
           }
         ]
       },
@@ -810,16 +810,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image27.png",
-          "alt": "Verificación de versión de kernel actualizada",
-          "title": "Verificación de versión de kernel actualizada"
+          "alt": "De bijgewerkte kernelversie controleren",
+          "title": "De bijgewerkte kernelversie controleren"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image28.png",
-          "alt": "Confirmación en terminal",
-          "title": "Confirmación en terminal"
+          "alt": "Bevestiging in de terminal",
+          "title": "Bevestiging in de terminal"
         }
       }
     ]

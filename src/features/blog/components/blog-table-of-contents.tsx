@@ -38,12 +38,10 @@ export function BlogTableOfContents({
     updateActiveHeading();
     window.addEventListener("scroll", scheduleUpdate, { passive: true });
     window.addEventListener("resize", scheduleUpdate);
-    document.addEventListener("blog-headings-ready", scheduleUpdate);
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
-      document.removeEventListener("blog-headings-ready", scheduleUpdate);
     };
   }, [headings]);
 

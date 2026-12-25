@@ -38,7 +38,8 @@
     "test:e2e:headed": "playwright test --headed",
     "test:e2e:debug": "playwright test --debug",
     "test:e2e:report": "playwright show-report",
-    "update:previews": "node scripts/generate-previews.mjs"
+    "update:previews": "node scripts/generate-previews.mjs",
+    "update:image-sizes": "node scripts/generate-public-image-sizes.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.8.0",

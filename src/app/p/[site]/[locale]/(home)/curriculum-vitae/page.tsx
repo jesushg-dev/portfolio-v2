@@ -1,30 +1,18 @@
 export { generateMetadata } from "./metadata";
 
+import type { Locale } from "@/i18n/config";
+import { resolvePublicTenant } from "@/lib/public-site/tenant";
 import CvPageView from "./cv-page-view";
 
-export const dynamic = "force-dynamic";
-
-interface ICvPageProps {
-  params: Promise<{ locale: string }>;
+interface CvPageProps {
+  params: Promise<{ locale: Locale }>;
 }
 
-interface ICvPageSearchProps extends ICvPageProps {
-  searchParams: Promise<{ pdf?: string; paginate?: string; design?: string }>;
-}
+export default async function CvPage({ params }: CvPageProps) {
+  const [{ locale }, tenant] = await Promise.all([
+    params,
+    resolvePublicTenant(),
+  ]);
 
-export default async function CvPage({
-  params,
-  searchParams,
-}: ICvPageSearchProps) {
-  const { locale } = await params;
-  const { pdf, paginate, design } = await searchParams;
-
-  return (
-    <CvPageView
-      locale={locale}
-      pdfMode={pdf === "1"}
-      paginatePdfPages={paginate === "1"}
-      design={design}
-    />
-  );
+  return <CvPageView locale={locale} tenant={tenant} />;
 }

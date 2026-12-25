@@ -37,12 +37,4 @@ describe("CvPreview", () => {
     renderWithIntl(<CvPreview data={localizedData} aboutMeText={null} />);
     expect(screen.getByText("Jane Doe")).toBeInTheDocument();
   });
-
-  it("renders with pdfMode styling when pdfMode is true", () => {
-    const { container } = renderWithIntl(
-      <CvPreview data={localizedData} aboutMeText={null} pdfMode={true} />,
-    );
-
-    expect(container.querySelector(".px-5.pt-2")).toBeInTheDocument();
-  });
 });

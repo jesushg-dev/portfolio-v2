@@ -64,8 +64,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image75.png",
-          "alt": "Apertura de sshd_config",
-          "title": "Apertura de sshd_config"
+          "alt": "sshd_config openen",
+          "title": "sshd_config openen"
         }
       },
       {
@@ -85,7 +85,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Aplicamos los ajustes de endurecimiento en 'sshd_config':"
+            "text": "We passen de beveiligingsinstellingen toe in 'sshd_config':"
           }
         ]
       },
@@ -114,7 +114,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Ajustar LoginGraceTime a un tiempo prudencial."
+                    "text": "Stel LoginGraceTime in op een redelijke tijd."
                   }
                 ]
               }
@@ -128,7 +128,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar PermitRootLogin y establecerlo en 'no'."
+                    "text": "Haal PermitRootLogin uit het commentaar en stel het in op 'no'."
                   }
                 ]
               }
@@ -142,7 +142,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar StrictModes y fijarlo en 'yes'."
+                    "text": "Haal StrictModes uit het commentaar en stel het in op 'yes'."
                   }
                 ]
               }
@@ -156,7 +156,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Añadir directiva AllowUsers con el nombre del usuario autorizado."
+                    "text": "Voeg de regel AllowUsers toe met de naam van de toegestane gebruiker."
                   }
                 ]
               }
@@ -170,7 +170,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar MaxAuthTries fijándolo en 5 intentos."
+                    "text": "Haal MaxAuthTries uit het commentaar en stel het in op 5 pogingen."
                   }
                 ]
               }
@@ -184,7 +184,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar MaxStartups fijándolo en 5."
+                    "text": "Haal MaxStartups uit het commentaar en stel het in op 5."
                   }
                 ]
               }
@@ -196,8 +196,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image76.png",
-          "alt": "Parámetros defensivos configurados en sshd_config",
-          "title": "Parámetros defensivos configurados en sshd_config"
+          "alt": "Beveiligingsinstellingen in sshd_config",
+          "title": "Beveiligingsinstellingen in sshd_config"
         }
       },
       {
@@ -205,7 +205,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Guardamos los cambios, reiniciamos el servicio y verificamos que esté activo:"
+            "text": "We slaan de wijzigingen op, herstarten de service en controleren of die actief is:"
           }
         ]
       },
@@ -225,8 +225,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image77.png",
-          "alt": "Estado activo de OpenSSH",
-          "title": "Estado activo de OpenSSH"
+          "alt": "OpenSSH met status actief",
+          "title": "OpenSSH met status actief"
         }
       },
       {
@@ -246,7 +246,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descargamos e iniciamos PuTTY en el cliente, introduciendo la dirección IP del servidor y el puerto configurado:"
+            "text": "We downloaden en starten PuTTY op de client en vullen het IP-adres van de server en de ingestelde poort in:"
           }
         ]
       },
@@ -254,8 +254,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image78.png",
-          "alt": "Configuración de sesión en PuTTY",
-          "title": "Configuración de sesión en PuTTY"
+          "alt": "Sessie-instellingen in PuTTY",
+          "title": "Sessie-instellingen in PuTTY"
         }
       },
       {
@@ -263,7 +263,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Iniciamos la sesión e ingresamos las credenciales autorizadas en la consola remota:"
+            "text": "We starten de sessie en voeren de toegestane inloggegevens in op de externe console:"
           }
         ]
       },
@@ -271,8 +271,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image79.png",
-          "alt": "Sesión remota SSH establecida con éxito",
-          "title": "Sesión remota SSH establecida con éxito"
+          "alt": "Externe SSH-sessie tot stand gebracht",
+          "title": "Externe SSH-sessie tot stand gebracht"
         }
       },
       {
@@ -280,7 +280,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Con esto se verifica el canal cifrado remoto, completando la suite de servicios de infraestructura del laboratorio."
+            "text": "Hiermee is bevestigd dat het versleutelde externe kanaal werkt en is de reeks infrastructuurdiensten van het lab compleet."
           }
         ]
       }

@@ -7,6 +7,7 @@ import {
   colophonLinkClassName,
 } from "@/features/colophon/components/colophon-page";
 import { COLOPHON_CARBON } from "@/features/colophon/data";
+import { Toaster } from "@/components/ui/sonner";
 import { ProcessPageShell } from "@/features/process-pages/components/process-section-header";
 import { type Locale as AppLocale, locales } from "@/i18n/config";
 import { ETheme } from "@/utils/constants/theme";
@@ -128,6 +129,7 @@ export default async function ColophonRoute({ params }: ColophonRouteProps) {
           },
         }}
       />
+      <Toaster />
     </ProcessPageShell>
   );
 }

@@ -55,7 +55,6 @@ function getLyricsCacheVersion(): number {
 
 function buildLyricsCacheKey(request: TrackLyricsRequest): string {
   return buildLyricsServerCacheKey({
-    spotifyId: request.contentId,
     artist: request.artist,
     title: request.title,
     album: request.album,
@@ -147,7 +146,6 @@ function buildLyricsUrl(request: TrackLyricsRequest): string {
     title: request.title,
     album: request.album,
     duration: String(Math.round(request.durationMs / 1000)),
-    spotifyId: request.contentId,
   });
 
   return `/api/lyrics?${params.toString()}`;

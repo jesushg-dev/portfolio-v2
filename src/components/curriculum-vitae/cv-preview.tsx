@@ -15,16 +15,10 @@ import type { LocalizedCvData } from "./types";
 interface ICvPreviewProps {
   data: LocalizedCvData;
   aboutMeText: string | null;
-  pdfMode?: boolean;
   locale?: Locale;
 }
 
-const CvPreview: FC<ICvPreviewProps> = ({
-  data,
-  aboutMeText,
-  pdfMode = false,
-  locale,
-}) => {
+const CvPreview: FC<ICvPreviewProps> = ({ data, aboutMeText, locale }) => {
   const t = useTranslations("curriculum");
   const availability = data.additionalInformation?.[0]?.text ?? null;
   const remainingAdditionalInfo =
@@ -40,13 +34,7 @@ const CvPreview: FC<ICvPreviewProps> = ({
         contacts={data.contacts}
         availability={availability}
       />
-      <div
-        className={
-          pdfMode
-            ? "grid grid-cols-1 bg-white px-5 pt-2 md:grid-cols-[1fr_17rem]"
-            : "grid grid-cols-1 bg-white md:grid-cols-[1fr_17rem] md:rounded-b-2xl"
-        }
-      >
+      <div className="grid grid-cols-1 bg-white md:grid-cols-[1fr_17rem] md:rounded-b-2xl">
         <div className="px-6 py-6 md:px-10 md:py-8">
           {aboutMeText ? (
             <section className="mb-7">

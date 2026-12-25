@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft } from "lucide-react";
-import { BlogPostsGrid } from "@/features/blog/components/blog-posts-grid";
+import { isInternalTag } from "@/lib/blog/internal-tag";
+import { BlogPostsExplorer } from "@/features/blog/components/blog-posts-explorer";
 
 export { generateMetadata } from "./metadata";
 export { publicBlogTagParams as generateStaticParams } from "@/lib/public-site/static-params";
@@ -17,6 +18,7 @@ export default async function BlogTagPage({ params }: TagPageProps) {
   const { locale, tag } = await params;
   const t = await getTranslations({ locale, namespace: "main.blog" });
   const decoded = decodeURIComponent(tag);
+  if (isInternalTag(decoded)) notFound();
 
   const [initialData, initialTags] = await Promise.all([
     api.blog.list({
@@ -54,13 +56,13 @@ export default async function BlogTagPage({ params }: TagPageProps) {
             #{decoded}
           </h1>
           <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
-            {t("postsCount", { count: initialData.posts.length })}
+            {t("postsCount", { count: initialData.total })}
           </p>
         </div>
       </section>
 
       <section className="mx-auto w-full px-4 pb-28 sm:px-6 md:pb-36 lg:container lg:px-20">
-        <BlogPostsGrid
+        <BlogPostsExplorer
           locale={locale}
           initialTag={decoded}
           initialPosts={initialData.posts}

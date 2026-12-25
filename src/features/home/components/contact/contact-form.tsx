@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { FormItem, FormRoot } from "@/components/shared/form-root";
 import { TurnstileWidget } from "@/components/shared/turnstile-widget";
 import { env } from "@/env";
+import { isRateLimitError } from "@/lib/trpc/is-rate-limit-error";
 import { api, TRPCReactProvider } from "@/trpc/react";
 import { Toaster } from "@/components/ui/sonner";
 import type { ContactAlternativeLinksProps } from "./contact-alternative-links";
@@ -47,13 +48,15 @@ const ContactForm: FC<ContactFormProps> = ({ responseTime }) => {
   const contactSchema = useMemo(
     () =>
       z.object({
-        name: z.string().min(1, t("form.name.errors.required")),
+        name: z.string().trim().min(1, t("form.name.errors.required")),
         email: z
           .string()
+          .trim()
           .min(1, t("form.email.errors.required"))
           .email(t("form.email.errors.pattern")),
         message: z
           .string()
+          .trim()
           .min(10, t("form.message.errors.minLength"))
           .max(2000, t("form.message.errors.maxLength")),
       }),
@@ -96,12 +99,16 @@ const ContactForm: FC<ContactFormProps> = ({ responseTime }) => {
             window.turnstile.reset(turnstileWidgetId);
           }
           toast.success(t("form.success.description"));
-        } catch {
+        } catch (error) {
           if (turnstileWidgetId && window.turnstile) {
             window.turnstile.reset(turnstileWidgetId);
             setTurnstileToken("");
           }
-          toast.error(t("form.errors.description"));
+          toast.error(
+            isRateLimitError(error)
+              ? t("form.errors.rateLimited")
+              : t("form.errors.description"),
+          );
         }
       });
     },

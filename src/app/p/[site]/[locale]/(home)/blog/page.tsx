@@ -1,7 +1,7 @@
 import type { Locale } from "@/i18n/config";
 import { api } from "@/trpc/server";
 import { Link } from "@/i18n/routing";
-import { BlogPostsGrid } from "@/features/blog/components/blog-posts-grid";
+import { BlogPostsExplorer } from "@/features/blog/components/blog-posts-explorer";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, ArrowRight, Layers } from "lucide-react";
 
@@ -63,7 +63,7 @@ export default async function BlogPage({ params }: BlogPageProps) {
       </section>
 
       <section className="mx-auto w-full px-4 pb-28 sm:px-6 md:pb-36 lg:container lg:px-20">
-        <BlogPostsGrid
+        <BlogPostsExplorer
           locale={locale}
           initialPosts={initialData.posts}
           initialNextCursor={initialData.nextCursor}

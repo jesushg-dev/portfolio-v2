@@ -21,8 +21,14 @@ const TabItem: FC<TabItemProps> = ({
   count,
   panelId,
 }) => {
-  const { currentTab, setCurrentTab, tabId, registerTab, onActivePointerDown } =
-    useTabContext();
+  const {
+    currentTab,
+    setCurrentTab,
+    tabId,
+    registerTab,
+    registerTabButton,
+    onActivePointerDown,
+  } = useTabContext();
 
   const isActive = currentTab === index;
   const tabButtonId = `${tabId}-tab-${index}`;
@@ -38,12 +44,20 @@ const TabItem: FC<TabItemProps> = ({
     [index, registerTab],
   );
 
+  const setButtonNode = useCallback(
+    (node: HTMLButtonElement | null) => {
+      registerTabButton(index, node);
+    },
+    [index, registerTabButton],
+  );
+
   return (
     <div
       ref={setTabNode}
       className="relative isolate z-10 min-w-18 shrink-0 snap-start sm:min-w-0"
     >
       <button
+        ref={setButtonNode}
         type="button"
         role="tab"
         id={tabButtonId}

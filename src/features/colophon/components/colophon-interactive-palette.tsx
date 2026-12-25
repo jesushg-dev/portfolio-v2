@@ -59,7 +59,7 @@ export function ColophonInteractivePalette() {
     if (typeof navigator !== "undefined" && navigator.clipboard) {
       void navigator.clipboard.writeText(hex);
       setCopiedHex(hex);
-      toast.success(`${hex} copied to clipboard`);
+      toast.success(t("colors.copied", { hex }));
       setTimeout(() => setCopiedHex(null), 1800);
     }
   };
@@ -73,7 +73,7 @@ export function ColophonInteractivePalette() {
         <div
           className="bg-muted/60 inline-flex items-center rounded-xl p-1"
           role="group"
-          aria-label="Palette"
+          aria-label={t("colors.paletteLabel")}
         >
           {PALETTE_GROUPS.map((g) => {
             const isSelected = selectedGroup === g.id;
@@ -81,6 +81,7 @@ export function ColophonInteractivePalette() {
               <button
                 key={g.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelectedGroup(g.id)}
                 className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   isSelected
@@ -98,7 +99,7 @@ export function ColophonInteractivePalette() {
         <div
           className="bg-muted/60 inline-flex items-center rounded-xl p-1"
           role="group"
-          aria-label="Mode"
+          aria-label={t("colors.modeLabel")}
         >
           {MODES.map((m) => {
             const isSelected = selectedMode === m.id;
@@ -106,6 +107,7 @@ export function ColophonInteractivePalette() {
               <button
                 key={m.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => setSelectedMode(m.id)}
                 className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
                   isSelected
@@ -130,7 +132,7 @@ export function ColophonInteractivePalette() {
               type="button"
               onClick={() => handleCopy(hex)}
               className="group border-border/60 hover:border-border focus-visible:ring-primary relative flex flex-col items-center gap-2 rounded-xl border p-2 text-center outline-hidden transition-all hover:scale-[1.02] focus-visible:ring-2"
-              title={`Click to copy ${hex}`}
+              title={t("colors.copyHex", { hex })}
             >
               <div
                 className="h-12 w-full rounded-lg shadow-inner transition-transform group-hover:scale-95"

@@ -22,7 +22,6 @@ jobs:
       MONGODB_URI: ${{ secrets.MONGODB_URI }}
       BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
       BETTER_AUTH_URL: http://localhost:3000
-      CV_PDF_GENERATOR_SECRET: ci-build-cv-pdf-generator-secret
       UPLOADTHING_TOKEN: ci-build-uploadthing-token
     steps:
       - uses: actions/checkout@v5
@@ -53,7 +52,6 @@ jobs:
       BETTER_AUTH_URL: http://localhost:3000
       OWNER_USER_EMAIL: ${{ secrets.OWNER_USER_EMAIL }}
       OWNER_USER_PASSWORD: ${{ secrets.OWNER_USER_PASSWORD }}
-      CV_PDF_GENERATOR_SECRET: ${{ secrets.CV_PDF_GENERATOR_SECRET }}
     steps:
       - uses: actions/checkout@v5
 

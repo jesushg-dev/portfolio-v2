@@ -39,7 +39,6 @@ jest.mock("next/server", () => {
 });
 
 import middleware from "./proxy";
-import { TENANT_USERNAME_HEADER } from "@/lib/tenant/headers";
 
 function request(url: string, host = "jesushg.com"): NextRequest {
   const parsed = new URL(url);
@@ -59,21 +58,24 @@ function request(url: string, host = "jesushg.com"): NextRequest {
 }
 
 describe("middleware / proxy", () => {
-  it("forwards tenant username from a subdomain", () => {
+  it("renders each subdomain in its own scope", () => {
     const response = middleware(
       request("https://ada.jesushg.com/en", "ada.jesushg.com"),
     );
-    expect(
-      response.headers.get(`x-middleware-request-${TENANT_USERNAME_HEADER}`),
-    ).toBe("ada");
+    expect(response.headers.get("x-middleware-rewrite")).toMatch(
+      /\/p\/tenant-ada\/en$/,
+    );
   });
 
-  it("routes PDF mode outside the public site shell", () => {
+  it.each([
+    ["ats", "/p/primary/en/curriculum-vitae/ats?design=ats"],
+    ["unknown", "/p/primary/en/curriculum-vitae?design=unknown"],
+  ])("serves the %s CV design from a static page", (design, expected) => {
     const response = middleware(
-      request("https://jesushg.com/curriculum-vitae?pdf=1"),
+      request(`https://jesushg.com/curriculum-vitae?design=${design}`),
     );
-    expect(response.headers.get("x-middleware-rewrite")).toContain(
-      "/p/primary/en/cv-render?pdf=1",
+    expect(response.headers.get("x-middleware-rewrite")).toMatch(
+      new RegExp(`${expected.replace("?", "\\?")}$`),
     );
   });
 });

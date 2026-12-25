@@ -15,6 +15,7 @@ interface ITabContext {
   currentTab: number;
   setCurrentTab: (value: number) => void;
   registerTab: (index: number, node: HTMLElement | null) => void;
+  registerTabButton: (index: number, node: HTMLButtonElement | null) => void;
   onActivePointerDown: (event: PointerEvent<HTMLElement>) => void;
 }
 
@@ -28,6 +29,7 @@ interface ITabContextProviderProps {
   currentTab: number;
   setCurrentTab: (value: number) => void;
   registerTab: (index: number, node: HTMLElement | null) => void;
+  registerTabButton: (index: number, node: HTMLButtonElement | null) => void;
   onActivePointerDown: (event: PointerEvent<HTMLElement>) => void;
 }
 
@@ -39,6 +41,7 @@ const TabContextProvider = ({
   vertical,
   setCurrentTab,
   registerTab,
+  registerTabButton,
   onActivePointerDown,
 }: ITabContextProviderProps) => {
   const contextValue = useMemo(
@@ -49,12 +52,14 @@ const TabContextProvider = ({
       tabId,
       tabCount,
       registerTab,
+      registerTabButton,
       onActivePointerDown,
     }),
     [
       currentTab,
       onActivePointerDown,
       registerTab,
+      registerTabButton,
       setCurrentTab,
       tabId,
       tabCount,

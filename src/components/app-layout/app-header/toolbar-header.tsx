@@ -1,6 +1,6 @@
 "use client";
 
-import type { FC } from "react";
+import type { FC, RefObject } from "react";
 import { useTranslations } from "next-intl";
 import { Menu, Palette, X } from "lucide-react";
 
@@ -12,6 +12,7 @@ interface IToolbarHeaderProps {
   isMenuOpen: boolean;
   isThemeMenuOpen: boolean;
   inverted?: boolean;
+  menuButtonRef: RefObject<HTMLButtonElement | null>;
   toogleMainOpen: () => void;
   toogleThemeOpen: () => void;
 }
@@ -20,6 +21,7 @@ const ToolbarHeader: FC<IToolbarHeaderProps> = ({
   isMenuOpen,
   isThemeMenuOpen,
   inverted = false,
+  menuButtonRef,
   toogleMainOpen,
   toogleThemeOpen,
 }) => {
@@ -40,6 +42,7 @@ const ToolbarHeader: FC<IToolbarHeaderProps> = ({
       </button>
       <LocaleSelector inverted={inverted} />
       <button
+        ref={menuButtonRef}
         type="button"
         onClick={toogleMainOpen}
         aria-expanded={isMenuOpen}

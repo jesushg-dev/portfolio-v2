@@ -2,11 +2,17 @@ import Image, { type ImageProps } from "next/image";
 
 import { classifyMediaSrc } from "@/utils/tools/image";
 
+/** Hosts in `images.remotePatterns` whose files are worth resizing. */
+const OPTIMIZED_HOSTS = new Set([
+  "res.cloudinary.com",
+  "udemy-certificate.s3.amazonaws.com",
+]);
+
 type MediaImageProps = Omit<ImageProps, "loader" | "priority">;
 
 /**
  * next/image wrapper for stored media (local path or absolute URL).
- * Cloudinary images use responsive optimization; other tenant CDNs stay direct.
+ * Known hosts use responsive optimization; other tenant CDNs stay direct.
  */
 export function MediaImage({
   src,
@@ -30,7 +36,7 @@ export function MediaImage({
   }
 
   const remote = classifyMediaSrc(src) === "remote-url";
-  const directRemote = remote && new URL(src).hostname !== "res.cloudinary.com";
+  const directRemote = remote && !OPTIMIZED_HOSTS.has(new URL(src).hostname);
 
   return (
     <Image

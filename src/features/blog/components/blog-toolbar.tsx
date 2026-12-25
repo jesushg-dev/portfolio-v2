@@ -22,7 +22,7 @@ export interface BlogToolbarProps {
   tagsWithCounts: TagCountItem[];
   activeTag: string | null;
   onSelectTag: (tag: string | null) => void;
-  totalPostsCount: number;
+  totalPostsCount?: number;
   locale: string;
 }
 
@@ -109,6 +109,7 @@ export function BlogToolbar({
               "focus:bg-card focus:ring-2 focus:outline-hidden",
               "focus:ring-primary/20 h-10 w-full rounded-xl border",
               "pr-10 pl-9 text-sm transition-colors",
+              "[&::-webkit-search-cancel-button]:appearance-none",
             )}
           />
           {query ? (
@@ -225,7 +226,7 @@ export function BlogToolbar({
             aria-pressed={!activeTag}
             onClick={() => onSelectTag(null)}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border px-3 py-1",
+              "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1",
               "text-sm font-medium transition-colors focus-visible:outline-2",
               "focus-visible:outline-primary",
               !activeTag
@@ -237,16 +238,18 @@ export function BlogToolbar({
             )}
           >
             <span>{t("allTags")}</span>
-            <span
-              className={cn(
-                "text-xs",
-                !activeTag
-                  ? "text-primary-foreground/75"
-                  : "text-muted-foreground",
-              )}
-            >
-              {totalPostsCount}
-            </span>
+            {totalPostsCount === undefined ? null : (
+              <span
+                className={cn(
+                  "text-xs",
+                  !activeTag
+                    ? "text-primary-foreground/75"
+                    : "text-muted-foreground",
+                )}
+              >
+                {totalPostsCount}
+              </span>
+            )}
           </button>
 
           {/* Top Tag Chips */}
@@ -259,7 +262,7 @@ export function BlogToolbar({
                 aria-pressed={isSelected}
                 onClick={() => onSelectTag(isSelected ? null : item.tag)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-full border px-3 py-1",
+                  "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1",
                   "text-sm font-medium transition-colors focus-visible:outline-2",
                   "focus-visible:outline-primary",
                   isSelected
@@ -293,7 +296,7 @@ export function BlogToolbar({
               onClick={() => onSelectTag(null)}
               className={cn(
                 "border-primary bg-primary text-primary-foreground inline-flex",
-                "items-center gap-1.5 rounded-full border px-3 py-1 text-sm",
+                "min-h-9 items-center gap-1.5 rounded-full border px-3 py-1 text-sm",
                 "font-semibold transition-colors focus-visible:outline-2",
                 "focus-visible:outline-primary",
               )}

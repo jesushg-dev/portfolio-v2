@@ -407,7 +407,7 @@ export const SkillsList: FC<SkillsListProps> = ({
             isDeleting={isBulkDeleting}
             clearLabel={t("bulk.clear")}
             deleteLabel={t("bulk.delete")}
-            selectedLabel={t("bulk.selected", { count: selectedCount })}
+            selectedLabel={t("bulk.selected")}
           />
         }
       >

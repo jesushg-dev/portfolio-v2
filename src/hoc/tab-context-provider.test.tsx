@@ -13,6 +13,7 @@ describe("TabContextProvider and useTabContext", () => {
         currentTab={1}
         setCurrentTab={setCurrentTab}
         registerTab={jest.fn()}
+        registerTabButton={jest.fn()}
         onActivePointerDown={jest.fn()}
       >
         {children}

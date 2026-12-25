@@ -87,4 +87,13 @@ describe("useTabsKeyboard", () => {
     result.current(makeKeyEvent("ArrowRight").event);
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it("leaves the browser shortcuts alone", () => {
+    const onChange = jest.fn();
+    const { result } = renderHook(() => useTabsKeyboard(3, 1, onChange));
+    const { event, preventDefault } = makeKeyEvent("ArrowLeft");
+    result.current({ ...event, altKey: true });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(preventDefault).not.toHaveBeenCalled();
+  });
 });

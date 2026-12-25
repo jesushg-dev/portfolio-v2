@@ -2,15 +2,18 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import LocaleSelector from "./locale-selector";
 
-const mockReplace = jest.fn();
-const mockRefresh = jest.fn();
+const mockGetPathname = jest.fn<string, [unknown]>(() => "/es/proyectos/x");
+const mockOpenInLocale = jest.fn();
 
 jest.mock("@/i18n/routing", () => ({
-  useRouter: () => ({
-    replace: mockReplace,
-    refresh: mockRefresh,
-  }),
+  getPathname: (target: unknown) => mockGetPathname(target),
   usePathname: () => "/projects/[slug]",
+}));
+
+jest.mock("@/i18n/open-in-locale", () => ({
+  openInLocale: (url: string, locale: string): void => {
+    mockOpenInLocale(url, locale);
+  },
 }));
 
 jest.mock("next/navigation", () => ({
@@ -33,6 +36,7 @@ jest.mock("next-intl", () => ({
 describe("LocaleSelector", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.history.replaceState(null, "", "/?tech=React");
   });
 
   it("renders trigger with current locale", () => {
@@ -42,7 +46,7 @@ describe("LocaleSelector", () => {
     expect(trigger).toHaveTextContent("English");
   });
 
-  it("calls router.replace with pathname and params when changing locale", async () => {
+  it("loads the same page, with its filters, in the chosen language", async () => {
     const user = userEvent.setup();
     render(<LocaleSelector />);
 
@@ -54,12 +58,47 @@ describe("LocaleSelector", () => {
     });
     await user.click(spanishOption);
 
-    expect(mockReplace).toHaveBeenCalledWith(
-      {
+    expect(mockGetPathname).toHaveBeenCalledWith({
+      href: {
+        pathname: "/projects/[slug]",
+        params: { slug: "walmart-centroamerica", locale: "en" },
+        query: { tech: "React" },
+      },
+      locale: "es",
+    });
+    expect(mockOpenInLocale).toHaveBeenCalledWith("/es/proyectos/x", "es");
+  });
+
+  it("leaves no empty query in the address", async () => {
+    window.history.replaceState(null, "", "/");
+    const user = userEvent.setup();
+    render(<LocaleSelector />);
+
+    await user.click(screen.getByTestId("locale-selector"));
+    await user.click(await screen.findByRole("option", { name: /Español/i }));
+
+    expect(mockGetPathname).toHaveBeenCalledWith({
+      href: {
         pathname: "/projects/[slug]",
         params: { slug: "walmart-centroamerica", locale: "en" },
       },
-      { locale: "es" },
-    );
+      locale: "es",
+    });
+  });
+
+  it("names the highlighted option while the arrows move", async () => {
+    const user = userEvent.setup();
+    render(<LocaleSelector />);
+    const trigger = screen.getByTestId("locale-selector");
+
+    await user.click(trigger);
+    const first = trigger.getAttribute("aria-activedescendant");
+    await user.keyboard("{ArrowDown}");
+    const second = trigger.getAttribute("aria-activedescendant");
+
+    const ids = screen.getAllByRole("option").map((option) => option.id);
+    expect(ids).toContain(first);
+    expect(ids).toContain(second);
+    expect(second).not.toBe(first);
   });
 });

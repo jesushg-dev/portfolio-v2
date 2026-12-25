@@ -17,7 +17,11 @@ export default async function sitemap() {
   if (!profile) return buildPortfolioSitemap(null);
   return unstable_cache(
     () => buildPortfolioSitemap(profile),
-    ["primary-sitemap", profile.userId, profile.updatedAt.toISOString()],
+    [
+      "primary-sitemap-indexable",
+      profile.userId,
+      profile.updatedAt.toISOString(),
+    ],
     {
       tags: [PRIMARY_PORTFOLIO_TAG, publicPortfolioTag(profile.userId)],
       revalidate: REVALIDATE_TIME,

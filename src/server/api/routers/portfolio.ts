@@ -147,7 +147,7 @@ export const portfolioRouter = createTRPCRouter({
   getCertificates: publicProcedure
     .input(
       z.object({
-        limit: z.number(),
+        limit: z.number().int().positive().max(100),
         cursor: z.string().nullish(),
         keyword: z.string().optional(),
         type: z.array(StackType).optional(),
@@ -711,7 +711,7 @@ export const portfolioRouter = createTRPCRouter({
           projectsCount: 0,
           certificationsCount: 0,
           yearsExperience: 0,
-          engineersMentored: 0,
+          engineersMentored: undefined,
         };
 
       const [projectsCount, certificationsCount, experiences] =
@@ -727,9 +727,9 @@ export const portfolioRouter = createTRPCRouter({
       const yearsExperience = calculateCumulativeYearsExperience(experiences);
 
       return {
-        projectsCount: Math.max(19, projectsCount),
+        projectsCount: projectsCount,
         certificationsCount,
-        engineersMentored: 6,
+        engineersMentored: ctx.tenant?.isPrimary ? 6 : undefined,
         yearsExperience,
       };
     }),

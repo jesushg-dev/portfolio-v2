@@ -13,7 +13,7 @@ import "server-only";
 import { SITE_URL } from "@/lib/seo/site";
 
 export async function buildPortfolioSitemap(
-  profile: { userId: string; updatedAt: Date } | null,
+  profile: { userId: string } | null,
   origin = SITE_URL,
 ): Promise<MetadataRoute.Sitemap> {
   const staticEntries = INDEXABLE_SITEMAP_PATHS.flatMap((pathname) =>
@@ -21,7 +21,6 @@ export async function buildPortfolioSitemap(
       origin,
       priority: PUBLIC_SITEMAP_PRIORITIES[pathname],
       changeFrequency: PUBLIC_SITEMAP_CHANGE_FREQUENCY[pathname],
-      lastModified: profile?.updatedAt,
     }),
   );
 
@@ -36,14 +35,21 @@ export async function buildPortfolioSitemap(
           userId: profile.userId,
           caseStudyEnabled: true,
           slug: { not: null },
-          isPrivate: false,
         },
-        select: { slug: true, createdAt: true },
+        select: { slug: true },
         orderBy: [{ order: "asc" }, { createdAt: "desc" }],
       }),
       db.skill.findMany({
-        where: { userId: profile.userId },
-        select: { title: true, createdAt: true },
+        // Skills without any evidence have thin pages, marked as noindex.
+        where: {
+          userId: profile.userId,
+          OR: [
+            { ProjectSkill: { some: {} } },
+            { CvExperienceSkill: { some: {} } },
+            { CertificateSkill: { some: {} } },
+          ],
+        },
+        select: { title: true },
         orderBy: { createdAt: "desc" },
       }),
       db.processPage.findMany({
@@ -87,7 +93,6 @@ export async function buildPortfolioSitemap(
         },
         {
           origin,
-          lastModified: project.createdAt,
           changeFrequency: "monthly",
           priority: 0.7,
         },
@@ -102,7 +107,6 @@ export async function buildPortfolioSitemap(
       },
       {
         origin,
-        lastModified: skill.createdAt,
         changeFrequency: "monthly",
         priority: 0.6,
       },

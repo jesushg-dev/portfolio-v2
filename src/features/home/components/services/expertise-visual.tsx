@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentType, type ReactNode } from "react";
 import { useInView, useReducedMotion } from "motion/react";
 import { MediaImage } from "@/components/shared/media-image";
 import type {
@@ -937,6 +937,24 @@ function AiDiagram({ labels }: DiagramProps) {
   );
 }
 
+const DIAGRAMS: Record<ServiceVisualType, ComponentType<DiagramProps>> = {
+  network: NetworkDiagram,
+  architecture: ArchitectureDiagram,
+  frontend: FrontendDiagram,
+  pipeline: PipelineDiagram,
+  security: SecurityDiagram,
+  mobile: MobileDiagram,
+  ai: AiDiagram,
+};
+
+function Diagram({
+  visualType,
+  labels,
+}: DiagramProps & { visualType: ServiceVisualType }) {
+  const Component = DIAGRAMS[visualType];
+  return <Component labels={labels} />;
+}
+
 export function ExpertiseVisual({
   image,
   visualType,
@@ -946,6 +964,9 @@ export function ExpertiseVisual({
   const ref = useRef<SVGSVGElement>(null);
   const reducedMotion = useReducedMotion();
   const inView = useInView(ref);
+  // SVG animations start as soon as they are parsed, before React can pause them,
+  // so the diagram only mounts once the visitor gets close to it.
+  const near = useInView(ref, { once: true, margin: "320px 0px" });
   const labels = nodes.map((node) => node.label);
   useEffect(() => {
     const svg = ref.current;
@@ -955,7 +976,7 @@ export function ExpertiseVisual({
       svg.pauseAnimations();
     } else if (paused || !inView) svg.pauseAnimations();
     else svg.unpauseAnimations();
-  }, [inView, paused, reducedMotion]);
+  }, [inView, near, paused, reducedMotion]);
   return (
     <div className="relative h-full w-full">
       {image ? (
@@ -974,15 +995,7 @@ export function ExpertiseVisual({
           className="h-full w-full overflow-visible"
           data-visual-type={visualType}
         >
-          {visualType === "network" && <NetworkDiagram labels={labels} />}
-          {visualType === "architecture" && (
-            <ArchitectureDiagram labels={labels} />
-          )}
-          {visualType === "frontend" && <FrontendDiagram labels={labels} />}
-          {visualType === "pipeline" && <PipelineDiagram labels={labels} />}
-          {visualType === "security" && <SecurityDiagram labels={labels} />}
-          {visualType === "mobile" && <MobileDiagram labels={labels} />}
-          {visualType === "ai" && <AiDiagram labels={labels} />}
+          {near ? <Diagram visualType={visualType} labels={labels} /> : null}
         </svg>
       )}
     </div>

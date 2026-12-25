@@ -1,6 +1,6 @@
 import type { FC } from "react";
 import { useMemo } from "react";
-import { Link } from "@/i18n/routing";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import type { ProjectType } from "@/utils/interfaces/types";
 import SkillIcon from "@/features/home/components/skills/skill-icon";
 
@@ -41,7 +41,7 @@ export const PortfolioTopStack: FC<PortfolioTopStackProps> = ({
       </p>
       <div className="flex flex-wrap justify-center gap-2">
         {topTech.map(([techName, data]) => (
-          <Link
+          <HoverPrefetchLink
             key={techName}
             href={{
               pathname: "/projects",
@@ -59,7 +59,7 @@ export const PortfolioTopStack: FC<PortfolioTopStackProps> = ({
             />
             <span>{techName}</span>
             <span className="text-primary font-bold">{data.count}</span>
-          </Link>
+          </HoverPrefetchLink>
         ))}
       </div>
     </div>

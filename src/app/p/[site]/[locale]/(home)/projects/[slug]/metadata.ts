@@ -3,8 +3,10 @@ import { getTranslations } from "next-intl/server";
 
 import { type Locale } from "@/i18n/config";
 import { api } from "@/trpc/server";
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
-import { SITE_NAME, TWITTER_HANDLE } from "@/lib/seo/site";
+import {
+  buildNotFoundMetadata,
+  buildPublicPageMetadata,
+} from "@/lib/public-site/metadata";
 
 interface ProjectMetadataProps {
   params: Promise<{
@@ -20,40 +22,13 @@ export async function generateMetadata({
   const t = await getTranslations({ locale, namespace: "main.portfolio" });
   const project = await api.portfolio.getProjectBySlug({ slug, locale });
 
-  if (!project) {
-    return { title: t("private.title") };
-  }
+  if (!project) return buildNotFoundMetadata(locale);
 
-  const title = project.title?.trim() || t("private.title");
-  const fullTitle = `${title} · ${t("subtitle")}`;
-  const description = project.description || undefined;
-  const alternates = await buildPublicAlternates(locale, {
-    pathname: "/projects/[slug]",
-    params: { slug },
+  return buildPublicPageMetadata({
+    locale,
+    href: { pathname: "/projects/[slug]", params: { slug } },
+    title: project.title?.trim() || t("private.title"),
+    description: project.description,
+    image: project.image,
   });
-
-  const ogImages = project.image
-    ? [{ url: project.image, alt: title }]
-    : undefined;
-
-  return {
-    alternates,
-    title: fullTitle,
-    description,
-    openGraph: {
-      title: fullTitle,
-      description,
-      type: "website",
-      url: alternates.canonical,
-      siteName: SITE_NAME,
-      images: ogImages,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description,
-      site: TWITTER_HANDLE,
-      images: project.image ? [project.image] : undefined,
-    },
-  };
 }

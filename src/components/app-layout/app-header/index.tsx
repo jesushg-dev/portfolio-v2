@@ -1,6 +1,6 @@
 "use client";
 
-import type { FC } from "react";
+import type { FC, FocusEvent } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
@@ -41,6 +41,8 @@ const Header: FC<{ siteBrand: SiteBrand }> = ({ siteBrand }) => {
   const [hasOpenedMegaMenu, setHasOpenedMegaMenu] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
   const headerRef = useRef<HTMLElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const activeTriggerRef = useRef<HTMLButtonElement>(null);
   const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (pathname !== prevPathname) {
@@ -106,7 +108,12 @@ const Header: FC<{ siteBrand: SiteBrand }> = ({ siteBrand }) => {
     };
 
     const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeMenus();
+      if (event.key !== "Escape") return;
+      if (isMenuOpen) menuButtonRef.current?.focus();
+      // The mega menu also opens on hover: leave a focus outside the header.
+      else if (headerRef.current?.contains(event.target as Node))
+        activeTriggerRef.current?.focus();
+      closeMenus();
     };
 
     document.addEventListener("mousedown", handlePointerDown);
@@ -115,12 +122,19 @@ const Header: FC<{ siteBrand: SiteBrand }> = ({ siteBrand }) => {
       document.removeEventListener("mousedown", handlePointerDown);
       document.removeEventListener("keydown", handleEscape);
     };
-  }, [closeMenus]);
+  }, [closeMenus, isMenuOpen]);
+
+  // An open menu covers the page, so it closes when the focus moves on.
+  const handleBlur = (event: FocusEvent<HTMLElement>) => {
+    const next = event.relatedTarget;
+    if (next && !event.currentTarget.contains(next)) closeMenus();
+  };
 
   return (
     <header
       ref={headerRef}
       className="fixed inset-x-0 top-3 z-50 px-3 transition-all duration-500 sm:px-6 lg:px-8 print:hidden"
+      onBlur={handleBlur}
       onMouseEnter={clearCloseTimer}
       onMouseLeave={scheduleMegaMenuClose}
     >
@@ -160,6 +174,7 @@ const Header: FC<{ siteBrand: SiteBrand }> = ({ siteBrand }) => {
             <DesktopNav
               activeGroup={activeGroup}
               onActiveGroupChange={handleActiveGroupChange}
+              activeTriggerRef={activeTriggerRef}
               className="justify-self-center"
             />
 
@@ -169,6 +184,7 @@ const Header: FC<{ siteBrand: SiteBrand }> = ({ siteBrand }) => {
                   isMenuOpen,
                   isThemeMenuOpen,
                   inverted: false,
+                  menuButtonRef,
                   toogleMainOpen,
                   toogleThemeOpen,
                 }}

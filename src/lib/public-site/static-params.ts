@@ -1,5 +1,6 @@
 import "server-only";
 
+import { isInternalTag } from "@/lib/blog/internal-tag";
 import { db } from "@/server/db";
 import { skillSlugFromTitle } from "@/utils/tools/skill-slug";
 import { getPrimaryPublicTenant } from "./tenant";
@@ -11,7 +12,6 @@ export async function publicProjectParams() {
     where: {
       userId: tenant.userId,
       caseStudyEnabled: true,
-      isPrivate: false,
       slug: { not: null },
     },
     select: { slug: true },
@@ -75,7 +75,7 @@ export async function publicBlogTagParams() {
   const tags = new Set<string>();
   for (const post of posts) {
     for (const tag of post.tags) {
-      if (!tag.toLowerCase().startsWith("series:")) {
+      if (!isInternalTag(tag)) {
         tags.add(tag);
       }
     }

@@ -2,24 +2,28 @@
  * Date and text formatting utilities for the public timeline.
  */
 
-const MONTH_NAMES_SHORT = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-] as const;
+function formatMonthYear(date: Date, locale: string): string {
+  return new Intl.DateTimeFormat(locale, {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
+
+function formatUnit(value: number, unit: "year" | "month", locale: string) {
+  return new Intl.NumberFormat(locale, {
+    style: "unit",
+    unit,
+    unitDisplay: "long",
+  }).format(value);
+}
 
 export function getOrganizationInitials(name: string): string {
   if (!name) return "";
-  const cleaned = name.replace(/&.*$/, "").trim();
+  const cleaned = name
+    .replace(/&.*$/, "")
+    .replace(/[^\p{L}\p{N}\s]+/gu, " ")
+    .trim();
   const words = cleaned.split(/\s+/).filter(Boolean);
   if (words.length === 0) return "";
   if (words.length === 1) {
@@ -33,6 +37,7 @@ export function getOrganizationInitials(name: string): string {
  */
 export function formatTimelineMonthYear(
   raw: string | Date | null | undefined,
+  locale = "en",
 ): string {
   if (!raw) return "";
 
@@ -44,10 +49,7 @@ export function formatTimelineMonthYear(
     }
     // Case 2: Year-Month ("2024-11")
     if (/^\d{4}-\d{2}$/.test(trimmed)) {
-      const [yearStr, monthStr] = trimmed.split("-");
-      const monthIdx = Number(monthStr) - 1;
-      const monthName = MONTH_NAMES_SHORT[monthIdx] ?? monthStr;
-      return `${monthName} ${yearStr}`;
+      return formatMonthYear(new Date(`${trimmed}-01T00:00:00.000Z`), locale);
     }
   }
 
@@ -64,8 +66,7 @@ export function formatTimelineMonthYear(
     return `${year}`;
   }
 
-  const monthName = MONTH_NAMES_SHORT[month] ?? "";
-  return `${monthName} ${year}`;
+  return formatMonthYear(d, locale);
 }
 
 export function formatTimelineRange({
@@ -73,13 +74,15 @@ export function formatTimelineRange({
   endDate,
   current,
   presentLabel = "Present",
+  locale = "en",
 }: {
   startDate: string | Date;
   endDate?: string | Date | null;
   current?: boolean;
   presentLabel?: string;
+  locale?: string;
 }): string {
-  const startStr = formatTimelineMonthYear(startDate);
+  const startStr = formatTimelineMonthYear(startDate, locale);
   if (!startStr) return "";
 
   if (current) {
@@ -90,7 +93,7 @@ export function formatTimelineRange({
     return startStr;
   }
 
-  const endStr = formatTimelineMonthYear(endDate);
+  const endStr = formatTimelineMonthYear(endDate, locale);
   if (!endStr || endStr === startStr) {
     return startStr;
   }
@@ -102,6 +105,7 @@ export function calculateTimelineDuration(
   startDate: string | Date,
   endDate?: string | Date | null,
   current?: boolean,
+  locale = "en",
 ): string {
   const start = new Date(startDate);
   const end = current || !endDate ? new Date() : new Date(endDate);
@@ -119,10 +123,10 @@ export function calculateTimelineDuration(
 
   const parts: string[] = [];
   if (years > 0) {
-    parts.push(`${years} ${years === 1 ? "yr" : "yrs"}`);
+    parts.push(formatUnit(years, "year", locale));
   }
   if (remainingMonths > 0) {
-    parts.push(`${remainingMonths} ${remainingMonths === 1 ? "mo" : "mos"}`);
+    parts.push(formatUnit(remainingMonths, "month", locale));
   }
 
   return parts.join(" ");

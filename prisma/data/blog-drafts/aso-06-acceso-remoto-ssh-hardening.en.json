@@ -64,8 +64,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image75.png",
-          "alt": "Apertura de sshd_config",
-          "title": "Apertura de sshd_config"
+          "alt": "Opening sshd_config",
+          "title": "Opening sshd_config"
         }
       },
       {
@@ -85,7 +85,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Aplicamos los ajustes de endurecimiento en 'sshd_config':"
+            "text": "We apply the hardening settings in 'sshd_config':"
           }
         ]
       },
@@ -114,7 +114,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Ajustar LoginGraceTime a un tiempo prudencial."
+                    "text": "Set LoginGraceTime to a sensible time."
                   }
                 ]
               }
@@ -128,7 +128,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar PermitRootLogin y establecerlo en 'no'."
+                    "text": "Uncomment PermitRootLogin and set it to 'no'."
                   }
                 ]
               }
@@ -142,7 +142,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar StrictModes y fijarlo en 'yes'."
+                    "text": "Uncomment StrictModes and set it to 'yes'."
                   }
                 ]
               }
@@ -156,7 +156,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Añadir directiva AllowUsers con el nombre del usuario autorizado."
+                    "text": "Add the AllowUsers directive with the name of the authorized user."
                   }
                 ]
               }
@@ -170,7 +170,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar MaxAuthTries fijándolo en 5 intentos."
+                    "text": "Uncomment MaxAuthTries and set it to 5 attempts."
                   }
                 ]
               }
@@ -184,7 +184,7 @@
                 "content": [
                   {
                     "type": "text",
-                    "text": "Descomentar MaxStartups fijándolo en 5."
+                    "text": "Uncomment MaxStartups and set it to 5."
                   }
                 ]
               }
@@ -196,8 +196,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image76.png",
-          "alt": "Parámetros defensivos configurados en sshd_config",
-          "title": "Parámetros defensivos configurados en sshd_config"
+          "alt": "Hardening settings in sshd_config",
+          "title": "Hardening settings in sshd_config"
         }
       },
       {
@@ -205,7 +205,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Guardamos los cambios, reiniciamos el servicio y verificamos que esté activo:"
+            "text": "We save the changes, restart the service and check that it is active:"
           }
         ]
       },
@@ -225,8 +225,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image77.png",
-          "alt": "Estado activo de OpenSSH",
-          "title": "Estado activo de OpenSSH"
+          "alt": "OpenSSH in active state",
+          "title": "OpenSSH in active state"
         }
       },
       {
@@ -246,7 +246,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descargamos e iniciamos PuTTY en el cliente, introduciendo la dirección IP del servidor y el puerto configurado:"
+            "text": "We download and start PuTTY on the client, entering the server's IP address and the configured port:"
           }
         ]
       },
@@ -254,8 +254,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image78.png",
-          "alt": "Configuración de sesión en PuTTY",
-          "title": "Configuración de sesión en PuTTY"
+          "alt": "Session settings in PuTTY",
+          "title": "Session settings in PuTTY"
         }
       },
       {
@@ -263,7 +263,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Iniciamos la sesión e ingresamos las credenciales autorizadas en la consola remota:"
+            "text": "We open the session and enter the authorized credentials in the remote console:"
           }
         ]
       },
@@ -271,8 +271,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image79.png",
-          "alt": "Sesión remota SSH establecida con éxito",
-          "title": "Sesión remota SSH establecida con éxito"
+          "alt": "Remote SSH session established",
+          "title": "Remote SSH session established"
         }
       },
       {
@@ -280,7 +280,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Con esto se verifica el canal cifrado remoto, completando la suite de servicios de infraestructura del laboratorio."
+            "text": "This confirms that the encrypted remote channel works and completes the lab's set of infrastructure services."
           }
         ]
       }

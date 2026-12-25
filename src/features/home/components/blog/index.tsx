@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 
 import { ShowcaseHeading, ShowcaseSection } from "@/components/shared/showcase";
-import { isSeriesTag } from "@/features/blog/lib/blog-headings";
+import { isInternalTag } from "@/lib/blog/internal-tag";
 import { Link } from "@/i18n/routing";
 import type { Locale } from "@/i18n/config";
 import { cn } from "@/lib/utils";
@@ -47,7 +47,7 @@ const HomeBlog: FC<HomeBlogProps> = async ({ locale }) => {
 
     return {
       ...post,
-      topic: post.seriesName ?? post.tags.find((tag) => !isSeriesTag(tag)),
+      topic: post.seriesName ?? post.tags.find((tag) => !isInternalTag(tag)),
       dateLabel: post.publishedAt
         ? dateFormatter.format(new Date(post.publishedAt))
         : undefined,

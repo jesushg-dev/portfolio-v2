@@ -39,7 +39,7 @@ describe("public blog browsing", () => {
         cursor: { id: "newer-id" },
         skip: 1,
         orderBy: [{ publishedAt: "desc" }, { id: "desc" }],
-        where: { userId: "user-1", status: "PUBLISHED" },
+        where: { userId: "user-1", status: "PUBLISHED", AND: [] },
       }),
     );
   });
@@ -51,25 +51,41 @@ describe("public blog browsing", () => {
       userId: "user-1",
       status: "PUBLISHED",
       tags: { has: "nicaragua" },
-      OR: expect.arrayContaining([
-        expect.objectContaining({
-          translations: {
-            some: {
-              appLanguageId: "lang-es",
-              OR: [
-                { title: { contains: "Gaceta", mode: "insensitive" } },
-                { excerpt: { contains: "Gaceta", mode: "insensitive" } },
-              ],
-            },
-          },
-        }),
-      ]) as unknown,
+      AND: [
+        {
+          OR: expect.arrayContaining([
+            expect.objectContaining({
+              translations: {
+                some: {
+                  appLanguageId: "lang-es",
+                  OR: [
+                    { title: { contains: "Gaceta", mode: "insensitive" } },
+                    { excerpt: { contains: "Gaceta", mode: "insensitive" } },
+                  ],
+                },
+              },
+            }),
+          ]) as unknown,
+        },
+      ],
     });
     expect(db.blogPost.findMany).toHaveBeenCalledWith(
       expect.objectContaining<Record<string, unknown>>({
         where: expectedWhere,
       }),
     );
+  });
+
+  it("searches only inside the chosen series", async () => {
+    const { db, caller } = setup();
+    await caller.list({ locale: "es", search: "Gaceta", seriesSlug: "guide" });
+    const args = db.blogPost.findMany.mock.lastCall as unknown as [
+      { where: { AND: { OR: unknown[] }[] } },
+    ];
+    const [bySeries, bySearch] = args[0].where.AND;
+
+    expect(bySeries?.OR).toContainEqual({ series: { slug: "guide" } });
+    expect(bySearch?.OR).toContainEqual({ tags: { has: "Gaceta" } });
   });
 
   it("loads stable tags across published posts and hides series metadata", async () => {

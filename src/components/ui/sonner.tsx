@@ -1,6 +1,7 @@
 "use client";
 
 import { useThemeContext } from "@/hoc/theme-context-provider";
+import { useTranslations } from "next-intl";
 import { Toaster as Sonner, type ToasterProps } from "sonner";
 import {
   CircleCheckIcon,
@@ -11,12 +12,14 @@ import {
 } from "lucide-react";
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  const t = useTranslations("global");
   const { isDark } = useThemeContext();
   const theme = isDark ? "dark" : "light";
 
   return (
     <Sonner
       theme={theme}
+      containerAriaLabel={t("notifications")}
       className="toaster group"
       icons={{
         success: <CircleCheckIcon className="size-4" />,

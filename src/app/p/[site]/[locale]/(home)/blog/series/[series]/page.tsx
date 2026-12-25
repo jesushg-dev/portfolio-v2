@@ -4,7 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { ArrowLeft } from "lucide-react";
-import { BlogPostsGrid } from "@/features/blog/components/blog-posts-grid";
+import { BlogPostsExplorer } from "@/features/blog/components/blog-posts-explorer";
 
 export { generateMetadata } from "./metadata";
 export { publicBlogSeriesParams as generateStaticParams } from "@/lib/public-site/static-params";
@@ -65,13 +65,13 @@ export default async function BlogSeriesDetailPage({
             </p>
           ) : null}
           <p className="text-muted-foreground mx-auto mt-2 text-sm font-medium">
-            {t("postsCount", { count: initialData.posts.length })}
+            {t("postsCount", { count: initialData.total })}
           </p>
         </div>
       </section>
 
       <section className="mx-auto w-full px-4 pb-28 sm:px-6 md:pb-36 lg:container lg:px-20">
-        <BlogPostsGrid
+        <BlogPostsExplorer
           locale={locale}
           initialSeriesSlug={seriesMeta?.slug ?? decoded}
           initialSeriesName={title}

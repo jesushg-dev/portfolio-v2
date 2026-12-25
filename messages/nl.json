@@ -371,7 +371,10 @@
       "next": "Volgende",
       "copyId": "ID kopiëren",
       "idCopied": "ID gekopieerd!"
-    }
+    },
+    "metaTitle": "Certificaten en cursussen",
+    "categoryMetaTitle": "Certificaten: {category}",
+    "categoryMetaDescription": "Certificaten en afgeronde cursussen in de categorie {category}, met instelling, datum en een link om ze te controleren."
   },
   "curriculum": {
     "title": "Curriculum Vitae",
@@ -458,7 +461,8 @@
         "bodyHtml": "Een bezoeker heeft het cv-PDF aangevraagd via {recipientEmail}.",
         "bodyText": "Een bezoeker heeft het cv-PDF aangevraagd via {recipientEmail}."
       }
-    }
+    },
+    "metaTitle": "{name} | Cv"
   },
   "global": {
     "header": {
@@ -710,7 +714,8 @@
             "cta": "Lees colofon"
           }
         }
-      }
+      },
+      "skipToContent": "Naar de inhoud"
     },
     "footer": {
       "homeLogo": "{brand}, naar startpagina",
@@ -795,10 +800,12 @@
           "totalDuration": "Totale duur",
           "localRange": "Verander huidige voortgang",
           "disabledExteralRange": "Uitgeschakeld vanwege privacyredenen",
-          "tapArtwork": "Tik op het artwork voor meer"
+          "tapArtwork": "Tik op het artwork voor meer",
+          "dismiss": "Deze tip verbergen"
         },
         "poweredBy": "Ontwikkeld met behulp van de Spotify API"
-      }
+      },
+      "backToTop": "Terug naar boven"
     },
     "localeSwitcher": {
       "label": "Taal wijzigen",
@@ -809,18 +816,68 @@
         "title": "Geen resultaten gevonden",
         "description": "Geen resultaten gevonden voor uw zoekopdracht"
       }
-    }
+    },
+    "notFound": {
+      "title": "We konden deze pagina niet vinden",
+      "description": "De link is misschien gewijzigd of het adres bevat een typefout.",
+      "home": "Naar de startpagina",
+      "projects": "Projecten bekijken",
+      "blog": "Lees de blog"
+    },
+    "pageError": {
+      "title": "Er ging iets mis bij het laden van deze pagina",
+      "description": "Dit is meestal tijdelijk. Probeer het over een paar seconden opnieuw.",
+      "retry": "Opnieuw proberen"
+    },
+    "notifications": "Meldingen"
   },
   "main": {
     "meta": {
-      "title": "Jesús Hernández | Senior Software Engineer",
+      "title": "Jesús Hernández | Senior Software Engineer (.NET en React)",
       "description": "Senior Software Engineer met een universitair diploma in Computertechniek en 6+ jaar ervaring in .NET Core, React en SQL Server, moderniseren van legacy systemen en leveren van productieklare software.",
       "keywords": "Senior Software Engineer, Full Stack Developer, C#, .NET Core, React, Next.js, SQL Server, Azure, Gedistribueerde Systemen, Software Architectuur, Jesús Hernández"
     },
     "heroMain": {
       "phone": {
         "rotate": "Draai de telefoon",
-        "add": "Voeg toe aan contacten"
+        "add": "Voeg toe aan contacten",
+        "labels": {
+          "photos": "Foto's",
+          "featuredPhoto": "Uitgelichte foto",
+          "weather": "Weer",
+          "high": "Max",
+          "low": "Min",
+          "projects": "Projecten",
+          "code": "Code",
+          "mail": "Mail",
+          "search": "Zoeken",
+          "highlights": "Profiel in het kort",
+          "experience": "{years}+ jaar ervaring",
+          "cloud": "Cloudarchitectuur",
+          "distributed": "Gedistribueerd",
+          "designSystems": "Designsystemen",
+          "openSpotify": "Spotify openen",
+          "openSkills": "Naar vaardigheden",
+          "openProjects": "Naar projecten",
+          "openCv": "Naar ervaring",
+          "openBlog": "Naar de blog",
+          "openGithub": "GitHub-profiel openen",
+          "openLinkedin": "LinkedIn-profiel openen",
+          "openContact": "Naar contact",
+          "toggleWeatherUnit": "Temperatuureenheid wijzigen",
+          "conditions": {
+            "Sunny": "Zonnig",
+            "Clear": "Helder",
+            "Mostly Sunny": "Overwegend zonnig",
+            "Mostly Clear": "Overwegend helder",
+            "Partly Cloudy": "Halfbewolkt",
+            "Overcast": "Bewolkt",
+            "Foggy": "Mistig",
+            "Rain": "Regen",
+            "Snow": "Sneeuw",
+            "Thunderstorm": "Onweer"
+          }
+        }
       },
       "viewCV": "Bekijk CV",
       "greeting": "Hallo, ik ben",
@@ -873,7 +930,7 @@
       "subtitle": "Een tijdlijn van werk, studie en groei",
       "empty": "Nog geen tijdlijnitems.",
       "emptyFilter": "Geen mijlpalen gevonden voor deze filter.",
-      "metaTitle": "Tijdlijn",
+      "metaTitle": "Loopbaan in de tijd",
       "metaDescription": "Ontdek mijn professionele en academische reis door de tijd.",
       "stats": "Sinds {year} · {milestones} mijlpalen · {workplaces} werkplekken",
       "filters": {
@@ -893,7 +950,9 @@
       "showingAll": "Alle mijlpalen worden weergegeven.",
       "showingFiltered": "{count} mijlpalen weergegeven.",
       "imageOf": "Afbeelding {current} van {total}",
-      "techAria": "Technologieën"
+      "techAria": "Technologieën",
+      "remote": "Op afstand",
+      "online": "Online"
     },
     "about": {
       "title": "Iets over mij",
@@ -1012,7 +1071,8 @@
         }
       },
       "titleLead": "Technische",
-      "titleGradient": "stack."
+      "titleGradient": "stack.",
+      "breadcrumb": "Kruimelpad"
     },
     "portfolio": {
       "subtitle": "Portfolio",
@@ -1198,7 +1258,8 @@
         "role": "ROL",
         "impact": "IMPACT",
         "privateRepo": "Privé repository",
-        "readCaseStudy": "Lees case study"
+        "readCaseStudy": "Lees case study",
+        "metaTitle": "Softwareprojecten en casestudy's"
       },
       "titleLead": "Geselecteerd",
       "titleGradient": "engineeringwerk."
@@ -1286,7 +1347,8 @@
         },
         "errors": {
           "title": "Fout",
-          "description": "Er is een fout opgetreden bij het verzenden van het bericht, probeer het later opnieuw."
+          "description": "Er is een fout opgetreden bij het verzenden van het bericht, probeer het later opnieuw.",
+          "rateLimited": "Je hebt in korte tijd meerdere berichten gestuurd. Probeer het over een uur opnieuw."
         },
         "success": {
           "title": "Succes",
@@ -1313,7 +1375,10 @@
         "calendly": "Inplannen via Calendly"
       },
       "titleLead": "Laten we",
-      "titleGradient": "praten."
+      "titleGradient": "praten.",
+      "schedulePageIntro": "Plan een videogesprek van 30 minuten over een vacature, een project of een technische vraag. Kies een dag en tijd: de agenda toont de uren in je eigen tijdzone en stuurt de vergaderlink per e-mail.",
+      "scheduleClose": "Agenda sluiten",
+      "scheduleLoading": "Agenda laden…"
     },
     "experience": {
       "title": "Professionele Ervaring",
@@ -1714,7 +1779,7 @@
       }
     },
     "uses": {
-      "metaTitle": "Uses",
+      "metaTitle": "Hardware, software en tools die ik gebruik",
       "metaDescription": "De hardware, software en tools die ik elke dag gebruik — van mijn bureau tot de browsertabs die nooit dichtgaan.",
       "hero": {
         "eyebrow": "// uses",
@@ -1763,7 +1828,7 @@
       }
     },
     "now": {
-      "metaTitle": "Now",
+      "metaTitle": "Waar ik nu mee bezig ben",
       "metaDescription": "Een snapshot van waar ik me op focus, wat ik lees en wat ik ship — bijgewerkt wanneer ik eraan denk.",
       "hero": {
         "eyebrow": "Nu",
@@ -1893,7 +1958,7 @@
       }
     },
     "colophon": {
-      "metaTitle": "Colofon",
+      "metaTitle": "Colofon: hoe deze site is gemaakt",
       "metaDescription": "De stack, typografie, kleuren en voetafdruk achter jesushg.com.",
       "hero": {
         "eyebrow": "Colofon",
@@ -1926,7 +1991,11 @@
         "body": "Kleuren draaien op Tailwind CSS custom properties, geschakeld via een <code>data-theme</code>-attribuut — drie paletten (Main, Orange, Christmas), elk met een lichte en donkere variant, zes in totaal.",
         "currentBadge": "actueel",
         "viewing": "Weergave:",
-        "clickToCopy": "Klik op een kleurstaal om HEX te kopiëren"
+        "clickToCopy": "Klik op een kleurstaal om HEX te kopiëren",
+        "paletteLabel": "Palet",
+        "modeLabel": "Lichte of donkere modus",
+        "copied": "{hex} gekopieerd",
+        "copyHex": "{hex} kopiëren"
       },
       "palettes": {
         "orangeLight": "Orange · Light",
@@ -1959,7 +2028,7 @@
       }
     },
     "stats": {
-      "metaTitle": "Stats",
+      "metaTitle": "Portfoliostatistieken",
       "metaDescription": "Anonieme bezoekersstats en portfolio-highlights — geen cookies, unieke ID's of IP-adressen.",
       "eyebrow": "Publieke stats",
       "title": "Hoe deze site wordt gebruikt",
@@ -1993,6 +2062,7 @@
       "eyebrow": "Technische artikelen en tutorials",
       "title": "Blog",
       "subtitle": "Gedachten, tutorials en technische analyses.",
+      "metaDescription": "Artikelen, tutorials en series over softwareontwikkeling, Linux, netwerken en beveiliging, met stapsgewijze uitleg en praktische voorbeelden.",
       "backToHome": "Terug naar portfolio",
       "empty": "Nog geen berichten gepubliceerd.",
       "emptyState": {
@@ -2058,7 +2128,11 @@
       "showMoreCount": "Toon nog {count}",
       "copyCode": "Kopiëren",
       "copiedCode": "Gekopieerd!",
-      "copyCodeAria": "Code naar klembord kopiëren"
+      "copyCodeAria": "Code naar klembord kopiëren",
+      "metaTitle": "Blog over softwareontwikkeling",
+      "seriesMetaTitle": "Blogseries en leerroutes",
+      "tagMetaTitle": "Artikelen over {tag}",
+      "tagMetaDescription": "Artikelen en tutorials over {tag}, met stapsgewijze uitleg en praktische voorbeelden."
     }
   },
   "admin": {
@@ -3874,7 +3948,7 @@
       },
       "columnLanguages": "Talen",
       "bulk": {
-        "selected": "{count} geselecteerd",
+        "selected": "geselecteerd",
         "clear": "Selectie wissen",
         "delete": "Geselecteerde verwijderen",
         "deleteConfirm": "Weet u zeker dat u {count} geselecteerde vaardigheden wilt verwijderen?",
@@ -3919,7 +3993,7 @@
       },
       "columnLanguages": "Talen",
       "bulk": {
-        "selected": "{count} geselecteerd",
+        "selected": "geselecteerd",
         "clear": "Selectie wissen",
         "delete": "Geselecteerde verwijderen",
         "deleteConfirm": "Weet u zeker dat u {count} geselecteerde projecten wilt verwijderen?",
@@ -3967,7 +4041,7 @@
       },
       "columnLanguages": "Talen",
       "bulk": {
-        "selected": "{count} geselecteerd",
+        "selected": "geselecteerd",
         "clear": "Selectie wissen",
         "delete": "Geselecteerde verwijderen",
         "deleteConfirm": "Weet u zeker dat u {count} geselecteerde diensten wilt verwijderen?",
@@ -4011,7 +4085,7 @@
       },
       "columnLanguages": "Talen",
       "bulk": {
-        "selected": "{count} geselecteerd",
+        "selected": "geselecteerd",
         "clear": "Selectie wissen",
         "delete": "Geselecteerde verwijderen",
         "deleteConfirm": "Weet u zeker dat u {count} geselecteerde certificeringen wilt verwijderen?",
@@ -4098,7 +4172,7 @@
       "columnActions": "Acties",
       "columnLanguages": "Talen",
       "bulk": {
-        "selected": "{count} geselecteerd",
+        "selected": "geselecteerd",
         "clear": "Selectie wissen",
         "delete": "Geselecteerde verwijderen",
         "deleteConfirm": "Weet u zeker dat u {count} geselecteerde soft skills wilt verwijderen?",

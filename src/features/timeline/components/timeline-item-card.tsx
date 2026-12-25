@@ -4,6 +4,7 @@ import { useRef, useEffect, type FC } from "react";
 import { Calendar, Globe, MapPin } from "lucide-react";
 import type { TimelineCategory } from "@prisma/client";
 import { motion, useReducedMotion } from "motion/react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { MediaImage } from "@/components/shared/media-image";
 import SkillIcon from "@/features/home/components/skills/skill-icon";
@@ -43,6 +44,8 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
 }) => {
   const itemRef = useRef<HTMLLIElement>(null);
   const shouldReduceMotion = useReducedMotion();
+  const locale = useLocale();
+  const t = useTranslations("main.timeline");
 
   useEffect(() => {
     const el = itemRef.current;
@@ -68,16 +71,21 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
 
   const initials = getOrganizationInitials(item.organization);
   const isRemoteOrOnline = /remote|online/i.test(item.location ?? "");
+  const locationLabel = /^(remote|online)$/i.test(item.location ?? "")
+    ? t(/^remote$/i.test(item.location ?? "") ? "remote" : "online")
+    : item.location;
   const dateRange = formatTimelineRange({
     startDate: item.startDate,
     endDate: item.endDate,
     current: item.current,
     presentLabel,
+    locale,
   });
   const duration = calculateTimelineDuration(
     item.startDate,
     item.endDate,
     item.current,
+    locale,
   );
 
   const skillsList =
@@ -90,7 +98,7 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
       ref={itemRef}
       data-index={index}
       data-active={isActive}
-      initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
       transition={{
@@ -114,7 +122,7 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
         aria-hidden="true"
       >
         {/* Radar Pulse when active */}
-        {isActive && !shouldReduceMotion ? (
+        {isActive ? (
           <motion.span
             initial={{ scale: 0.8, opacity: 0.8 }}
             animate={{ scale: 2.4, opacity: 0 }}
@@ -123,7 +131,7 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
               repeat: Infinity,
               ease: "easeOut",
             }}
-            className="bg-primary/50 absolute -inset-0.5 rounded-full"
+            className="bg-primary/50 absolute -inset-0.5 rounded-full motion-reduce:hidden"
             aria-hidden="true"
           />
         ) : null}
@@ -214,7 +222,7 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
               ) : (
                 <MapPin className="text-primary size-4" aria-hidden="true" />
               )}
-              <span>{item.location}</span>
+              <span>{locationLabel}</span>
             </li>
           ) : null}
         </ul>
@@ -227,9 +235,9 @@ export const TimelineItemCard: FC<TimelineItemCardProps> = ({
             </p>
             <ol className="border-border/80 space-y-2 border-l-2 pl-4">
               {item.roles.map((r) => {
-                const start = formatTimelineMonthYear(r.startDate);
+                const start = formatTimelineMonthYear(r.startDate, locale);
                 const end = r.endDate
-                  ? formatTimelineMonthYear(r.endDate)
+                  ? formatTimelineMonthYear(r.endDate, locale)
                   : presentLabel;
                 const dateSpan = end ? `${start} – ${end}` : start;
                 return (

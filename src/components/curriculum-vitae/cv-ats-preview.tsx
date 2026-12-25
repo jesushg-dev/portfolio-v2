@@ -14,7 +14,6 @@ interface CvAtsPreviewProps {
   data: LocalizedCvData;
   locale?: Locale;
   aboutMeText: string | null;
-  pdfMode?: boolean;
 }
 
 type CvExperience = LocalizedCvData["experiences"][number];
@@ -163,7 +162,7 @@ const CvAtsPreview: FC<CvAtsPreviewProps> = ({
 
               return (
                 <div key={`${group.company}-${group.roles[0]?.id ?? "group"}`}>
-                  <div className="flex items-baseline justify-between gap-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-4 sm:flex-nowrap print:flex-nowrap">
                     <h3 className="text-xs font-bold tracking-tight text-blue-800 uppercase">
                       {group.company}
                     </h3>

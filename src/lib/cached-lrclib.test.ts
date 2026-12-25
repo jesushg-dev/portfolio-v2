@@ -16,19 +16,7 @@ jest.mock("@/lib/lrclib", () => {
 });
 
 describe("buildLyricsServerCacheKey", () => {
-  it("prefers spotify track id when available", () => {
-    expect(
-      buildLyricsServerCacheKey({
-        spotifyId: "track-123",
-        artist: "Artist",
-        title: "Song",
-        album: "Album",
-        durationSeconds: 200,
-      }),
-    ).toBe("spotify:track-123");
-  });
-
-  it("falls back to artist title album duration signature", () => {
+  it("uses the artist, title, album and duration", () => {
     expect(
       buildLyricsServerCacheKey({
         artist: "Daft Punk",

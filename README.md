@@ -141,7 +141,6 @@ Copy [`.env.example`](./.env.example). Schema: `src/env.ts`.
 | `BETTER_AUTH_URL`                  | Canonical origin (emails, PDF base URL)                         |
 | `RESEND_*`                         | **System** mail only (password reset, 2FA OTP)                  |
 | `PRIMARY_DOMAIN` / `NEXT_PUBLIC_*` | Tenant host parsing                                             |
-| `CV_PDF_GENERATOR_SECRET`          | Required in production for `/api/internal/cv/generate-pdf`      |
 | `INTEGRATION_ENCRYPTION_KEY`       | Optional AES key for tenant secrets (else `BETTER_AUTH_SECRET`) |
 | `GOOGLE_*` / `GITHUB_*`            | Optional social login                                           |
 

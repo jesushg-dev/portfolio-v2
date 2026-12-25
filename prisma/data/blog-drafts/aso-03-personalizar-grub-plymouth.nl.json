@@ -51,7 +51,7 @@
         "content": [
           {
             "type": "text",
-            "text": "El fondo del menú de GRUB admite formatos PNG, JPG (de 8 bits/256 colores) o TGA. Se recomienda formato PNG para evitar distorsiones de color. Abrimos el archivo de configuración:"
+            "text": "De achtergrond van het GRUB-menu ondersteunt PNG, JPG (8 bits/256 kleuren) en TGA. PNG wordt aanbevolen om kleurvervorming te voorkomen. We openen het configuratiebestand:"
           }
         ]
       },
@@ -71,8 +71,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image29.png",
-          "alt": "Edición de /etc/default/grub",
-          "title": "Edición de /etc/default/grub"
+          "alt": "/etc/default/grub bewerken",
+          "title": "/etc/default/grub bewerken"
         }
       },
       {
@@ -80,7 +80,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descomentamos GRUB_GFXMODE e ingresamos la resolución soportada por nuestro monitor (consultada con 'xrandr'):"
+            "text": "We halen GRUB_GFXMODE uit het commentaar en vullen de resolutie in die ons beeldscherm ondersteunt (op te vragen met 'xrandr'):"
           }
         ]
       },
@@ -88,8 +88,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image30.png",
-          "alt": "Configuración de GRUB_GFXMODE",
-          "title": "Configuración de GRUB_GFXMODE"
+          "alt": "GRUB_GFXMODE instellen",
+          "title": "GRUB_GFXMODE instellen"
         }
       },
       {
@@ -97,7 +97,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Añadimos la directiva GRUB_BACKGROUND indicando la ruta absoluta de la imagen PNG:"
+            "text": "We voegen de regel GRUB_BACKGROUND toe met het absolute pad naar de PNG-afbeelding:"
           }
         ]
       },
@@ -117,8 +117,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image31.png",
-          "alt": "Directiva GRUB_BACKGROUND configurada",
-          "title": "Directiva GRUB_BACKGROUND configurada"
+          "alt": "Ingestelde GRUB_BACKGROUND-regel",
+          "title": "Ingestelde GRUB_BACKGROUND-regel"
         }
       },
       {
@@ -126,7 +126,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Regeneramos la configuración activa con update-grub:"
+            "text": "We genereren de actieve configuratie opnieuw met update-grub:"
           }
         ]
       },
@@ -146,8 +146,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image32.png",
-          "alt": "Regeneración de GRUB",
-          "title": "Regeneración de GRUB"
+          "alt": "GRUB opnieuw genereren",
+          "title": "GRUB opnieuw genereren"
         }
       },
       {
@@ -167,7 +167,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Accedemos al directorio donde se ubica nuestra nueva imagen PNG:"
+            "text": "We gaan naar de map met onze nieuwe PNG-afbeelding:"
           }
         ]
       },
@@ -175,8 +175,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image33.png",
-          "alt": "Ubicación de imagen de logo",
-          "title": "Ubicación de imagen de logo"
+          "alt": "Locatie van de logo-afbeelding",
+          "title": "Locatie van de logo-afbeelding"
         }
       },
       {
@@ -184,7 +184,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reemplazamos las imágenes de los temas oficiales de Plymouth en el sistema:"
+            "text": "We vervangen de afbeeldingen van de officiële Plymouth-thema's op het systeem:"
           }
         ]
       },
@@ -204,8 +204,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image34.png",
-          "alt": "Copia de logotipos en tema Plymouth",
-          "title": "Copia de logotipos en tema Plymouth"
+          "alt": "Logo's kopiëren naar het Plymouth-thema",
+          "title": "Logo's kopiëren naar het Plymouth-thema"
         }
       },
       {
@@ -213,7 +213,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Actualizamos el sistema de archivos en memoria (initramfs) para empacar la nueva imagen:"
+            "text": "We werken het bestandssysteem in het geheugen (initramfs) bij om de nieuwe afbeelding op te nemen:"
           }
         ]
       },
@@ -233,8 +233,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image35.png",
-          "alt": "Actualización de initramfs",
-          "title": "Actualización de initramfs"
+          "alt": "initramfs bijwerken",
+          "title": "initramfs bijwerken"
         }
       },
       {
@@ -254,7 +254,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reiniciamos el sistema con 'sudo reboot'. Al encender, observamos el menú de GRUB con la imagen de fondo personalizada:"
+            "text": "We herstarten het systeem met 'sudo reboot'. Bij het opstarten toont het GRUB-menu de eigen achtergrondafbeelding:"
           }
         ]
       },
@@ -262,8 +262,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image36.png",
-          "alt": "Menú GRUB personalizado",
-          "title": "Menú GRUB personalizado"
+          "alt": "Aangepast GRUB-menu",
+          "title": "Aangepast GRUB-menu"
         }
       },
       {
@@ -271,7 +271,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Posteriormente, durante la transición de carga del sistema operativo, se aprecia el nuevo logo en Plymouth:"
+            "text": "Daarna, terwijl het besturingssysteem laadt, verschijnt het nieuwe logo in Plymouth:"
           }
         ]
       },
@@ -279,8 +279,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image37.png",
-          "alt": "Logo de Plymouth en pantalla de arranque",
-          "title": "Logo de Plymouth en pantalla de arranque"
+          "alt": "Plymouth-logo op het opstartscherm",
+          "title": "Plymouth-logo op het opstartscherm"
         }
       }
     ]

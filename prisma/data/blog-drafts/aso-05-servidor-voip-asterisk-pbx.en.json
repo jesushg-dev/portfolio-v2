@@ -44,7 +44,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Actualizamos repositorios e instalamos Asterisk junto con los paquetes de sonido en español:"
+            "text": "We update the repositories and install Asterisk with the Spanish sound packages:"
           }
         ]
       },
@@ -65,7 +65,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Respaldamos y ajustamos la configuración de radiusclient en 'cel.conf':"
+            "text": "We back up and adjust the radiusclient configuration in 'cel.conf':"
           }
         ]
       },
@@ -85,8 +85,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image66.png",
-          "alt": "Ajuste en cel.conf",
-          "title": "Ajuste en cel.conf"
+          "alt": "Change in cel.conf",
+          "title": "Change in cel.conf"
         }
       },
       {
@@ -94,7 +94,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Repetimos en 'cdr.conf' descomentando la línea requerida y reiniciamos el servicio:"
+            "text": "We do the same in 'cdr.conf', uncommenting the required line, and restart the service:"
           }
         ]
       },
@@ -114,8 +114,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image67.png",
-          "alt": "Ajuste en cdr.conf",
-          "title": "Ajuste en cdr.conf"
+          "alt": "Change in cdr.conf",
+          "title": "Change in cdr.conf"
         }
       },
       {
@@ -135,7 +135,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Respaldamos 'sip.conf', limpiamos comentarios y creamos la plantilla de usuario y las extensiones 2001 y 2002:"
+            "text": "We back up 'sip.conf', clean up the comments and create the user template and extensions 2001 and 2002:"
           }
         ]
       },
@@ -168,7 +168,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Definimos el contexto de llamada en '/etc/asterisk/extensions.conf':"
+            "text": "We define the call context in '/etc/asterisk/extensions.conf':"
           }
         ]
       },
@@ -188,8 +188,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image68.png",
-          "alt": "Configuración de extensions.conf",
-          "title": "Configuración de extensions.conf"
+          "alt": "extensions.conf configuration",
+          "title": "extensions.conf configuration"
         }
       },
       {
@@ -197,7 +197,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Recargamos el servicio:"
+            "text": "We reload the service:"
           }
         ]
       },
@@ -230,7 +230,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descargamos e instalamos Zoiper en el equipo cliente y configuramos la cuenta con usuario, IP y clave:"
+            "text": "We download and install Zoiper on the client computer and set up the account with the username, IP and password:"
           }
         ]
       },
@@ -238,24 +238,24 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image69.png",
-          "alt": "Zoiper - Ingreso de credenciales SIP",
-          "title": "Zoiper - Ingreso de credenciales SIP"
+          "alt": "Zoiper - Entering the SIP credentials",
+          "title": "Zoiper - Entering the SIP credentials"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image70.png",
-          "alt": "Zoiper - Validación de host y nombre de usuario",
-          "title": "Zoiper - Validación de host y nombre de usuario"
+          "alt": "Zoiper - Checking the host and user name",
+          "title": "Zoiper - Checking the host and user name"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image71.png",
-          "alt": "Zoiper - Protocolo SIP UDP detectado",
-          "title": "Zoiper - Protocolo SIP UDP detectado"
+          "alt": "Zoiper - SIP UDP protocol detected",
+          "title": "Zoiper - SIP UDP protocol detected"
         }
       },
       {
@@ -263,7 +263,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Marcamos la extensión remota desde el softphone y verificamos el enlace de voz activo:"
+            "text": "We dial the remote extension from the softphone and check that the voice call is active:"
           }
         ]
       },
@@ -271,24 +271,24 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image72.png",
-          "alt": "Marcado de extensión en dialpad",
-          "title": "Marcado de extensión en dialpad"
+          "alt": "Dialing the extension on the dialpad",
+          "title": "Dialing the extension on the dialpad"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image73.png",
-          "alt": "Recepción de llamada entrante",
-          "title": "Recepción de llamada entrante"
+          "alt": "Receiving an incoming call",
+          "title": "Receiving an incoming call"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image74.png",
-          "alt": "Comunicación de voz establecida",
-          "title": "Comunicación de voz establecida"
+          "alt": "Voice call established",
+          "title": "Voice call established"
         }
       }
     ]

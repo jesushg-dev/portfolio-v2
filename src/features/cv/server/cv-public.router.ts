@@ -10,10 +10,9 @@ import {
 } from "@/lib/email/resend";
 import { resolveCvPdfAsset } from "@/features/cv/lib/resolve-cv-pdf-asset";
 import {
-  assertCvEmailRateLimit,
+  reserveCvEmail,
   getClientIpFromHeaders,
   hashClientIp,
-  logCvEmailRequest,
 } from "@/features/cv/lib/rate-limit-cv-email";
 import { loadCvStructuredDraft } from "@/features/cv/lib/load-cv-structured-draft";
 import { isPublicCvVisible } from "@/lib/tenant/public-cv";
@@ -54,7 +53,6 @@ export const cvPublicRouter = createTRPCRouter({
       z.object({
         email: z.string().trim().email().max(120),
         locale: localeSchema,
-        paginatePages: z.boolean().optional(),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -96,12 +94,7 @@ export const cvPublicRouter = createTRPCRouter({
       const ipHash = hashClientIp(ip);
       const recipientEmail = input.email.toLowerCase();
 
-      await assertCvEmailRateLimit(
-        ctx.db,
-        ctx.tenant.userId,
-        ipHash,
-        recipientEmail,
-      );
+      await reserveCvEmail(ctx.db, ctx.tenant.userId, ipHash, recipientEmail);
 
       const pdfAsset = await resolveCvPdfAsset(
         ctx.tenant.userId,
@@ -109,7 +102,6 @@ export const cvPublicRouter = createTRPCRouter({
         locale,
         ctx.tenant.defaultLocale,
         {
-          paginatePages: input.paginatePages ?? false,
           includeBuffer: true,
         },
       );
@@ -203,13 +195,6 @@ export const cvPublicRouter = createTRPCRouter({
           message: cvError.message || "Failed to send CV email",
         });
       }
-
-      await logCvEmailRequest(ctx.db, {
-        userId: ctx.tenant.userId,
-        ipHash,
-        recipientEmail,
-        locale,
-      });
 
       // --- Owner notification (in the owner's default locale) ---
       if (owner?.email) {

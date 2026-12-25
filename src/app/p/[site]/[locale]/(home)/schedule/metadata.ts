@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
 
-import { createPublicTranslatedMetadata as createTranslatedMetadata } from "@/lib/public-site/metadata";
+import { createPublicTranslatedMetadata } from "@/lib/public-site/metadata";
 
-export async function generateMetadata({
+export function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  return createTranslatedMetadata(params, {
+  return createPublicTranslatedMetadata(params, {
     namespace: "main.contact",
     titleKey: "schedulePageTitle",
-    pathname: "/schedule",
+    descriptionKey: "schedulePageIntro",
+    href: "/schedule",
   });
 }

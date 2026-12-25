@@ -1,3 +1,4 @@
+import { isInternalTag } from "@/lib/blog/internal-tag";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
@@ -49,11 +50,7 @@ export const blogPublicRouter = createTRPCRouter({
         select: { tags: true },
       });
       return [...new Set(posts.flatMap((post) => post.tags))]
-        .filter(
-          (tag) =>
-            !tag.toLowerCase().startsWith("series:") &&
-            !tag.toLowerCase().startsWith("archivo-"),
-        )
+        .filter((tag) => !isInternalTag(tag))
         .sort((a, b) => a.localeCompare(b));
     }),
 
@@ -89,10 +86,7 @@ export const blogPublicRouter = createTRPCRouter({
       const counts: Record<string, number> = {};
       posts.forEach((post) => {
         post.tags.forEach((tag) => {
-          if (
-            !tag.toLowerCase().startsWith("series:") &&
-            !tag.toLowerCase().startsWith("archivo-")
-          ) {
+          if (!isInternalTag(tag)) {
             counts[tag] = (counts[tag] || 0) + 1;
           }
         });
@@ -237,47 +231,56 @@ export const blogPublicRouter = createTRPCRouter({
         userId: tenantUserId,
         status: "PUBLISHED" as const,
         ...(input.tag ? { tags: { has: input.tag } } : {}),
-        ...(seriesFilter
-          ? {
-              OR: [
-                { series: { slug: seriesFilter } },
+        // Both filters are an OR, so they need an AND to apply together.
+        AND: [
+          ...(seriesFilter
+            ? [
                 {
-                  series: {
-                    translations: { some: { title: seriesFilter } },
-                  },
-                },
-                { tags: { has: `series:${seriesFilter}` } },
-              ],
-            }
-          : {}),
-        ...(input.search
-          ? {
-              OR: [
-                { tags: { has: input.search } },
-                {
-                  translations: {
-                    some: {
-                      ...(appLanguage ? { appLanguageId: appLanguage.id } : {}),
-                      OR: [
-                        {
-                          title: {
-                            contains: input.search,
-                            mode: "insensitive" as const,
-                          },
-                        },
-                        {
-                          excerpt: {
-                            contains: input.search,
-                            mode: "insensitive" as const,
-                          },
-                        },
-                      ],
+                  OR: [
+                    { series: { slug: seriesFilter } },
+                    {
+                      series: {
+                        translations: { some: { title: seriesFilter } },
+                      },
                     },
-                  },
+                    { tags: { has: `series:${seriesFilter}` } },
+                  ],
                 },
-              ],
-            }
-          : {}),
+              ]
+            : []),
+          ...(input.search
+            ? [
+                {
+                  OR: [
+                    { tags: { has: input.search } },
+                    {
+                      translations: {
+                        some: {
+                          ...(appLanguage
+                            ? { appLanguageId: appLanguage.id }
+                            : {}),
+                          OR: [
+                            {
+                              title: {
+                                contains: input.search,
+                                mode: "insensitive" as const,
+                              },
+                            },
+                            {
+                              excerpt: {
+                                contains: input.search,
+                                mode: "insensitive" as const,
+                              },
+                            },
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                },
+              ]
+            : []),
+        ],
       };
 
       const orderBy =
@@ -303,7 +306,12 @@ export const blogPublicRouter = createTRPCRouter({
                 },
               },
             },
+            // The body is only read for its length, so skip the languages that
+            // `pickLocalized` would not choose.
             translations: {
+              where: {
+                language: { code: { in: [input.locale, "en", "es"] } },
+              },
               include: { language: { select: { code: true } } },
             },
           },
@@ -396,6 +404,7 @@ export const blogPublicRouter = createTRPCRouter({
         seriesDescription: seriesTrans?.description ?? null,
         seriesOrder: post.seriesOrder ?? null,
         publishedAt: post.publishedAt?.toISOString() ?? null,
+        updatedAt: post.updatedAt.toISOString(),
         title: t?.title ?? "",
         excerpt: t?.excerpt ?? "",
         content: t?.content ?? "",

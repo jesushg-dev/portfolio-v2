@@ -39,26 +39,33 @@ export async function GET(req: NextRequest) {
   const state = req.nextUrl.searchParams.get("state");
   const spotifyError = req.nextUrl.searchParams.get("error");
 
-  if (spotifyError) {
-    return adminRedirect("en", { spotify_error: spotifyError });
-  }
+  const oauthState = state
+    ? await db.spotifyOAuthState.findUnique({ where: { state } })
+    : null;
 
-  if (!code || !state) {
-    return adminRedirect("en", { spotify_error: "missing_params" });
-  }
-
-  const oauthState = await db.spotifyOAuthState.findUnique({
-    where: { state },
-  });
-
-  if (!oauthState || oauthState.expiresAt < new Date()) {
-    await db.spotifyOAuthState
-      .deleteMany({ where: { state } })
-      .catch(() => undefined);
-    return adminRedirect("en", { spotify_error: "invalid_state" });
+  if (!state || !oauthState || oauthState.expiresAt < new Date()) {
+    if (state) {
+      await db.spotifyOAuthState
+        .deleteMany({ where: { state } })
+        .catch(() => undefined);
+    }
+    return adminRedirect("en", {
+      spotify_error:
+        spotifyError ?? (code && state ? "invalid_state" : "missing_params"),
+    });
   }
 
   const locale = oauthState.locale;
+
+  // The person pressed "Cancel", or the provider refused.
+  if (spotifyError || !code) {
+    await db.spotifyOAuthState
+      .deleteMany({ where: { state } })
+      .catch(() => undefined);
+    return adminRedirect(locale, {
+      spotify_error: spotifyError ?? "missing_params",
+    });
+  }
 
   try {
     const clientSecret = decryptSecret(oauthState.clientSecretEnc);

@@ -986,13 +986,10 @@ Env validation lives in `src/env.js` (`@t3-oss/env-nextjs`). **`next build` fail
 
 These break core portfolio integrity if absent: auth URLs, CV PDF generation, and cached uploads.
 
-| Variable                  | Min / format    | Purpose                                                                 |
-| ------------------------- | --------------- | ----------------------------------------------------------------------- |
-| `BETTER_AUTH_URL`         | Valid HTTPS URL | Public site URL for auth, OAuth, Playwright CV preview                  |
-| `CV_PDF_GENERATOR_SECRET` | ≥ 16 chars      | Bearer secret between public routes and `/api/internal/cv/generate-pdf` |
-| `UPLOADTHING_TOKEN`       | Non-empty       | CV PDF CDN cache, resume/admin file uploads                             |
-
-Generate `CV_PDF_GENERATOR_SECRET` once (e.g. `openssl rand -base64 32`) and set the **same value** in Vercel for all environments that share the PDF pipeline.
+| Variable            | Min / format    | Purpose                                                |
+| ------------------- | --------------- | ------------------------------------------------------ |
+| `BETTER_AUTH_URL`   | Valid HTTPS URL | Public site URL for auth, OAuth, Playwright CV preview |
+| `UPLOADTHING_TOKEN` | Non-empty       | CV PDF CDN cache, resume/admin file uploads            |
 
 ### Optional (feature-specific)
 

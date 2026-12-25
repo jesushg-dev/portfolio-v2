@@ -1,22 +1,12 @@
 import { buildLyricsServerCacheKey } from "./lyrics-cache-key";
 
 describe("buildLyricsServerCacheKey", () => {
-  it("returns spotify prefix key when spotifyId is provided", () => {
-    const key = buildLyricsServerCacheKey({
-      spotifyId: "track123",
-      artist: "Coldplay",
-      title: "Yellow",
-      album: "Parachutes",
-    });
-    expect(key).toBe("spotify:track123");
-  });
-
-  it("builds fallback composite key when spotifyId is missing", () => {
+  it("builds the key from everything that decides the lyrics", () => {
     const key = buildLyricsServerCacheKey({
       artist: "Coldplay",
       title: "Yellow",
       album: "Parachutes",
-      durationSeconds: 268,
+      durationSeconds: 267.6,
     });
     expect(key).toBe("coldplay|yellow|parachutes|268");
   });

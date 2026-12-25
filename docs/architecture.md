@@ -32,8 +32,8 @@ flowchart LR
   TRPC --> DB
 ```
 
-- **`src/proxy.ts`** (Next middleware): next-intl routing, legacy process-page redirects, `x-tenant-username` from **Host** for document requests. Matcher **excludes** `/api/*`.
-- **Tenant identity:** `src/lib/tenant/parse-host.ts` + `resolve-identity.ts`. Subdomain → that profile. Apex → primary owner. Client `x-tenant-username` is ignored unless PDF generation sends a HMAC (`docs/cv-pdf.md`, `docs/security.md`).
+- **`src/proxy.ts`** (Next middleware): next-intl routing, legacy process-page redirects, public pages rewritten to a scope chosen from **Host**. Matcher **excludes** `/api/*`.
+- **Tenant identity:** `src/lib/tenant/parse-host.ts`. Subdomain → that profile. Apex → primary owner. No request header can select a tenant.
 - **Admin:** `src/app/[locale]/(admin)/admin/layout.tsx` requires a session; tRPC mutations use `protectedProcedure` and `ctx.user.id`.
 - **Public CMS data:** `publicProcedure` / `tenantProcedure` scoped to `ctx.tenant.userId` from Host.
 
@@ -69,5 +69,5 @@ Deeper guides: [`admin-cms.md`](./admin-cms.md), [`job-tracker.md`](./job-tracke
 
 ## Hosting notes
 
-- Vercel serverless. Playwright CV PDF is isolated in `/api/internal/cv/generate-pdf` so the rest of the app does not trace Chromium (`next.config.ts` `outputFileTracingIncludes`).
+- Vercel serverless. CV PDFs are converted by each tenant's own provider (`docs/cv-pdf.md`).
 - Images: stored values must be local `/` paths or absolute HTTPS URLs (`docs/media.md`). `next/image` allows `https://**` for tenant CDNs.

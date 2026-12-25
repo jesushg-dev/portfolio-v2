@@ -4,6 +4,10 @@ import { NextResponse } from "next/server";
 import { buildLyricsServerCacheKey } from "@/lib/lyrics-cache-key";
 import { getCachedLrclibLyrics } from "@/lib/cached-lrclib";
 import { LrclibUpstreamError } from "@/lib/lrclib";
+import { isRequestAllowed } from "@/lib/rate-limit/is-request-allowed";
+
+const MAX_PARAM_LENGTH = 300;
+const MAX_DURATION_SECONDS = 24 * 60 * 60;
 
 const LYRICS_CACHE_CONTROL =
   "public, s-maxage=604800, stale-while-revalidate=86400";
@@ -12,7 +16,6 @@ export async function GET(req: NextRequest) {
   const artist = req.nextUrl.searchParams.get("artist")?.trim() ?? "";
   const title = req.nextUrl.searchParams.get("title")?.trim() ?? "";
   const album = req.nextUrl.searchParams.get("album")?.trim() ?? "";
-  const spotifyId = req.nextUrl.searchParams.get("spotifyId")?.trim() ?? "";
   const durationParam = req.nextUrl.searchParams.get("duration");
 
   if (!artist || !title) {
@@ -22,20 +25,36 @@ export async function GET(req: NextRequest) {
     );
   }
 
+  if ([artist, title, album].some((value) => value.length > MAX_PARAM_LENGTH)) {
+    return NextResponse.json({ error: "Query is too long" }, { status: 400 });
+  }
+
+  const durationValue = Number(durationParam);
   const durationSeconds =
-    durationParam != null && durationParam !== ""
-      ? Number(durationParam)
+    durationValue > 0 && durationValue <= MAX_DURATION_SECONDS
+      ? durationValue
       : undefined;
 
+  const allowed = await isRequestAllowed(req.headers, {
+    scope: "lyrics",
+    windowMs: 60_000,
+    max: 30,
+  });
+  if (!allowed) {
+    return NextResponse.json(
+      { error: "Too many requests" },
+      {
+        status: 429,
+        headers: { "Cache-Control": "no-store", "Retry-After": "60" },
+      },
+    );
+  }
+
   const cacheKey = buildLyricsServerCacheKey({
-    spotifyId: spotifyId || undefined,
     artist,
     title,
     album,
-    durationSeconds:
-      durationSeconds != null && Number.isFinite(durationSeconds)
-        ? durationSeconds
-        : undefined,
+    durationSeconds,
   });
 
   try {
@@ -44,10 +63,7 @@ export async function GET(req: NextRequest) {
       artistName: artist,
       trackName: title,
       albumName: album || undefined,
-      durationSeconds:
-        durationSeconds != null && Number.isFinite(durationSeconds)
-          ? durationSeconds
-          : undefined,
+      durationSeconds,
     });
 
     if (!lyrics) {

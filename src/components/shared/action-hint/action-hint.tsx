@@ -57,6 +57,8 @@ export interface ActionHintProps {
   delay?: number;
   /** Callout text. */
   label?: string;
+  /** Name of the button that hides the hint. */
+  dismissLabel?: string;
   /** Custom localStorage key for persisting dismissal state. */
   storageKey?: string;
   /** Remember dismissal in localStorage so returning visitors don't see it again. */
@@ -79,6 +81,7 @@ export function ActionHint({
   children,
   delay = 700,
   label = "Tap to view details",
+  dismissLabel = "Dismiss hint",
   storageKey = ACTION_HINT_STORAGE_KEY,
   persistDismissal = true,
   hidden = false,
@@ -233,7 +236,7 @@ export function ActionHint({
               <span className="pr-1 font-medium">{label}</span>
               <button
                 type="button"
-                aria-label="Dismiss hint"
+                aria-label={dismissLabel}
                 onClick={dismiss}
                 onPointerDown={dismiss}
                 className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring absolute top-1/2 right-1.5 flex size-7 -translate-y-1/2 items-center justify-center rounded-lg transition-colors focus-visible:ring-1 focus-visible:outline-none sm:size-6"

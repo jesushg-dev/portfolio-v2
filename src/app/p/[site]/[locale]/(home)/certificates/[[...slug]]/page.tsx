@@ -1,34 +1,33 @@
-import type { FC } from "react";
+import { notFound } from "next/navigation";
 
-import type { Locale } from "next-intl";
+import {
+  CERTIFICATE_CATEGORIES,
+  findCertificateCategory,
+} from "@/features/certifications/lib/certificate-categories";
 
 export { generateMetadata } from "./metadata";
 
-import Certification from "@/features/certifications/components/certification";
-import type { stackTypes } from "@/utils/constants/certificates-type";
-
 export function generateStaticParams() {
   return [
-    [],
-    ["frontend"],
-    ["backend"],
-    ["cybersecurity"],
-    ["devops"],
-    ["softskills"],
-  ].map((slug) => ({ slug }));
+    { slug: [] },
+    ...CERTIFICATE_CATEGORIES.map(({ slug }) => ({ slug: [slug] })),
+  ];
 }
 
-interface ICvPageProps {
-  params: Promise<{
-    locale: Locale;
-    slug?: [(typeof stackTypes)[number]];
-  }>;
+interface CertificatesPageProps {
+  params: Promise<{ slug?: string[] }>;
 }
 
-const CvPage: FC<ICvPageProps> = async ({ params }) => {
-  const { slug } = await params;
+/**
+ * Decides which categories exist; the layout shows the catalog. The empty
+ * block marks the top of the page, where a link to a category must scroll.
+ */
+export default async function CertificatesPage({
+  params,
+}: CertificatesPageProps) {
+  const { slug = [] } = await params;
+  if (slug.length > 1 || (slug[0] && !findCertificateCategory(slug[0])))
+    notFound();
 
-  return <Certification slug={slug} />;
-};
-
-export default CvPage;
+  return <div />;
+}

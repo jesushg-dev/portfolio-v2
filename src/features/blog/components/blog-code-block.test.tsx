@@ -1,4 +1,3 @@
-import type { ComponentProps, ReactNode } from "react";
 import {
   render,
   screen,
@@ -6,7 +5,6 @@ import {
   waitFor,
   act,
 } from "@testing-library/react";
-import type { ReactNodeViewProps } from "@tiptap/react";
 import { BlogCodeBlock } from "./blog-code-block";
 
 // Mock next-intl
@@ -21,34 +19,6 @@ jest.mock("next-intl", () => ({
   },
 }));
 
-// Mock @tiptap/react NodeViewWrapper and NodeViewContent
-jest.mock("@tiptap/react", () => {
-  const actual =
-    jest.requireActual<typeof import("@tiptap/react")>("@tiptap/react");
-  return {
-    ...actual,
-    NodeViewWrapper: ({
-      children,
-      className,
-      ...props
-    }: ComponentProps<"div"> & { children?: ReactNode }) => (
-      <div className={className} data-testid="node-view-wrapper" {...props}>
-        {children}
-      </div>
-    ),
-    NodeViewContent: ({ className, ...props }: ComponentProps<"code">) => (
-      <code className={className} data-testid="node-view-content" {...props} />
-    ),
-  };
-});
-
-function createMockNode(attrs: { language: string }, textContent: string) {
-  return {
-    attrs,
-    textContent,
-  } as unknown as ReactNodeViewProps["node"];
-}
-
 describe("BlogCodeBlock", () => {
   beforeEach(() => {
     jest.clearAllMocks();
@@ -60,12 +30,13 @@ describe("BlogCodeBlock", () => {
   });
 
   it("renders code block with language label and copy button", () => {
-    const node = createMockNode(
-      { language: "typescript" },
-      "const hello = 'world';",
-    );
+    const code = "const hello = 'world';";
 
-    render(<BlogCodeBlock node={node} />);
+    render(
+      <BlogCodeBlock code={code} language="typescript">
+        {code}
+      </BlogCodeBlock>,
+    );
 
     expect(screen.getByText("typescript")).toBeInTheDocument();
     expect(
@@ -75,9 +46,11 @@ describe("BlogCodeBlock", () => {
   });
 
   it("falls back to 'code' when language is not specified", () => {
-    const node = createMockNode({ language: "" }, ".title-monitor-state/");
-
-    render(<BlogCodeBlock node={node} />);
+    render(
+      <BlogCodeBlock code=".title-monitor-state/" language="">
+        .title-monitor-state/
+      </BlogCodeBlock>,
+    );
 
     expect(screen.getByText("code")).toBeInTheDocument();
   });
@@ -90,9 +63,11 @@ describe("BlogCodeBlock", () => {
       },
     });
 
-    const node = createMockNode({ language: "bash" }, "pnpm install");
-
-    render(<BlogCodeBlock node={node} />);
+    render(
+      <BlogCodeBlock code="pnpm install" language="bash">
+        pnpm install
+      </BlogCodeBlock>,
+    );
 
     const button = screen.getByRole("button", {
       name: "Copy code to clipboard",
@@ -123,9 +98,11 @@ describe("BlogCodeBlock", () => {
       },
     });
 
-    const node = createMockNode({ language: "bash" }, "");
-
-    render(<BlogCodeBlock node={node} />);
+    render(
+      <BlogCodeBlock code="" language="bash">
+        {null}
+      </BlogCodeBlock>,
+    );
 
     const button = screen.getByRole("button", {
       name: "Copy code to clipboard",

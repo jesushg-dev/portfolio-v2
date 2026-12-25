@@ -31,7 +31,7 @@ export default function CaseStudySidebar({
               }
               className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${activeSection === section.key ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}
             >
-              <span className="font-mono text-xs opacity-60">
+              <span className="font-mono text-xs">
                 {String(navIndex + 1).padStart(2, "0")}
               </span>
               {section.navTitle}

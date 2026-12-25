@@ -51,7 +51,7 @@
         "content": [
           {
             "type": "text",
-            "text": "El núcleo (kernel) de Linux gestiona el acceso al hardware, la asignación de memoria, la planificación de procesos y las llamadas al sistema. Aunque las distribuciones proveen núcleos precompilados, compilar desde las fuentes permite habilitar características experimentales, depurar subsistemas, optimizar para arquitecturas específicas y comprender el flujo de arranque en el anillo de ejecución más privilegiado (Ring 0)."
+            "text": "The Linux kernel manages hardware access, memory allocation, process scheduling and system calls. Distributions ship precompiled kernels, but building from source lets you enable experimental features, debug subsystems, optimize for specific architectures and understand the boot flow in the most privileged execution ring (Ring 0)."
           }
         ]
       },
@@ -92,8 +92,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image1.png",
-          "alt": "Actualización de caché APT",
-          "title": "Actualización de caché APT"
+          "alt": "APT cache update",
+          "title": "APT cache update"
         }
       },
       {
@@ -101,7 +101,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Instalamos las herramientas base: compilador gcc, utilidades de sincronización y calculadora de línea de comandos:"
+            "text": "We install the base tools: the gcc compiler, synchronization utilities and a command-line calculator:"
           }
         ]
       },
@@ -121,8 +121,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image2.png",
-          "alt": "Instalación de gcc rsync bc",
-          "title": "Instalación de gcc rsync bc"
+          "alt": "Installing gcc, rsync and bc",
+          "title": "Installing gcc, rsync and bc"
         }
       },
       {
@@ -130,7 +130,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Instalamos bibliotecas para interfaces TUI basadas en texto y metapaquete build-essential:"
+            "text": "We install libraries for text-based user interfaces (TUI) and the build-essential metapackage:"
           }
         ]
       },
@@ -150,8 +150,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image3.png",
-          "alt": "Instalación de libncurses5-dev y build-essential",
-          "title": "Instalación de libncurses5-dev y build-essential"
+          "alt": "Installing libncurses5-dev and build-essential",
+          "title": "Installing libncurses5-dev and build-essential"
         }
       },
       {
@@ -159,7 +159,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Instalamos generadores léxicos/sintácticos y cabeceras criptográficas:"
+            "text": "We install lexer and parser generators and the cryptographic headers:"
           }
         ]
       },
@@ -179,8 +179,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image4.png",
-          "alt": "Instalación de bison flex libssl-dev libelf-dev",
-          "title": "Instalación de bison flex libssl-dev libelf-dev"
+          "alt": "Installing bison, flex, libssl-dev and libelf-dev",
+          "title": "Installing bison, flex, libssl-dev and libelf-dev"
         }
       },
       {
@@ -188,7 +188,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Opcionalmente instalamos un editor gráfico o empleamos nano/vim en consola:"
+            "text": "Optionally, we install a graphical editor or use nano/vim in the console:"
           }
         ]
       },
@@ -208,8 +208,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image5.png",
-          "alt": "Instalación de editor de texto",
-          "title": "Instalación de editor de texto"
+          "alt": "Installing a text editor",
+          "title": "Installing a text editor"
         }
       },
       {
@@ -229,7 +229,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Para asegurar que los mensajes de inicio sean visibles, abrimos '/etc/default/grub':"
+            "text": "To make sure the boot messages are visible, we open '/etc/default/grub':"
           }
         ]
       },
@@ -249,8 +249,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image6.png",
-          "alt": "Apertura del archivo grub",
-          "title": "Apertura del archivo grub"
+          "alt": "Opening the grub file",
+          "title": "Opening the grub file"
         }
       },
       {
@@ -258,7 +258,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Comentamos '#GRUB_TIMEOUT_STYLE=hidden', fijamos 'GRUB_TIMEOUT=10' y aseguramos 'GRUB_CMDLINE_LINUX_DEFAULT=\"splash\"':"
+            "text": "We comment out '#GRUB_TIMEOUT_STYLE=hidden', set 'GRUB_TIMEOUT=10' and make sure of 'GRUB_CMDLINE_LINUX_DEFAULT=\"splash\"':"
           }
         ]
       },
@@ -266,8 +266,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image7.png",
-          "alt": "Configuración editada de GRUB",
-          "title": "Configuración editada de GRUB"
+          "alt": "Edited GRUB configuration",
+          "title": "Edited GRUB configuration"
         }
       },
       {
@@ -275,7 +275,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Actualizamos los cambios en el cargador:"
+            "text": "We apply the changes to the boot loader:"
           }
         ]
       },
@@ -295,8 +295,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image8.png",
-          "alt": "Actualización de GRUB con update-grub",
-          "title": "Actualización de GRUB con update-grub"
+          "alt": "Updating GRUB with update-grub",
+          "title": "Updating GRUB with update-grub"
         }
       },
       {
@@ -316,7 +316,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Ingresamos a kernel.org para obtener el enlace al tarball del código fuente:"
+            "text": "We go to kernel.org to get the link to the source code tarball:"
           }
         ]
       },
@@ -324,8 +324,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image9.png",
-          "alt": "Página oficial kernel.org",
-          "title": "Página oficial kernel.org"
+          "alt": "Official kernel.org page",
+          "title": "Official kernel.org page"
         }
       },
       {
@@ -333,7 +333,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Nos situamos en la carpeta Descargas y procedemos a la descarga mediante wget:"
+            "text": "We move to the Downloads folder and download it with wget:"
           }
         ]
       },
@@ -353,8 +353,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image10.png",
-          "alt": "Directorio de descargas",
-          "title": "Directorio de descargas"
+          "alt": "Downloads directory",
+          "title": "Downloads directory"
         }
       },
       {
@@ -373,8 +373,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image11.png",
-          "alt": "Descarga del tarball del kernel",
-          "title": "Descarga del tarball del kernel"
+          "alt": "Downloading the kernel tarball",
+          "title": "Downloading the kernel tarball"
         }
       },
       {
@@ -394,7 +394,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Verificamos la versión actual del kernel con 'uname -r':"
+            "text": "We check the current kernel version with 'uname -r':"
           }
         ]
       },
@@ -414,8 +414,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image12.png",
-          "alt": "Versión de kernel inicial",
-          "title": "Versión de kernel inicial"
+          "alt": "Initial kernel version",
+          "title": "Initial kernel version"
         }
       },
       {
@@ -423,7 +423,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descomprimimos el tarball y entramos al directorio de fuentes:"
+            "text": "We extract the tarball and enter the source directory:"
           }
         ]
       },
@@ -443,16 +443,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image13.png",
-          "alt": "Descompresión del kernel",
-          "title": "Descompresión del kernel"
+          "alt": "Extracting the kernel",
+          "title": "Extracting the kernel"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image14.png",
-          "alt": "Ingreso al directorio de fuentes",
-          "title": "Ingreso al directorio de fuentes"
+          "alt": "Entering the source directory",
+          "title": "Entering the source directory"
         }
       },
       {
@@ -460,7 +460,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Inspeccionamos el tamaño del árbol fuente con 'du -sh':"
+            "text": "We check the size of the source tree with 'du -sh':"
           }
         ]
       },
@@ -480,8 +480,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image15.png",
-          "alt": "Espacio en disco del kernel descomprimido",
-          "title": "Espacio en disco del kernel descomprimido"
+          "alt": "Disk space used by the extracted kernel",
+          "title": "Disk space used by the extracted kernel"
         }
       },
       {
@@ -489,7 +489,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Copiamos el archivo de configuración del kernel en ejecución al nuevo árbol:"
+            "text": "We copy the configuration file of the running kernel to the new tree:"
           }
         ]
       },
@@ -509,8 +509,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image16.png",
-          "alt": "Copia de .config",
-          "title": "Copia de .config"
+          "alt": "Copying .config",
+          "title": "Copying .config"
         }
       },
       {
@@ -518,7 +518,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Como alternativa, podemos afinar la configuración según el hardware conectado mediante 'make localmodconfig':"
+            "text": "Alternatively, we can tailor the configuration to the connected hardware with 'make localmodconfig':"
           }
         ]
       },
@@ -538,8 +538,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image17.png",
-          "alt": "Configuración asistida con localmodconfig",
-          "title": "Configuración asistida con localmodconfig"
+          "alt": "Assisted configuration with localmodconfig",
+          "title": "Assisted configuration with localmodconfig"
         }
       },
       {
@@ -559,7 +559,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Accedemos al directorio init e ingresamos al archivo de arranque 'main.c':"
+            "text": "We go to the init directory and open the boot file 'main.c':"
           }
         ]
       },
@@ -579,16 +579,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image18.png",
-          "alt": "Acceso al directorio init",
-          "title": "Acceso al directorio init"
+          "alt": "Entering the init directory",
+          "title": "Entering the init directory"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image19.png",
-          "alt": "Apertura de main.c",
-          "title": "Apertura de main.c"
+          "alt": "Opening main.c",
+          "title": "Opening main.c"
         }
       },
       {
@@ -596,7 +596,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Localizamos la función 'numa_default_policy()' e insertamos nuestro mensaje con printk y un retardo de observación:"
+            "text": "We find the 'numa_default_policy()' function and insert our message with printk and a delay to have time to read it:"
           }
         ]
       },
@@ -616,8 +616,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image20.png",
-          "alt": "Edición de main.c con printk y mdelay",
-          "title": "Edición de main.c con printk y mdelay"
+          "alt": "Editing main.c with printk and mdelay",
+          "title": "Editing main.c with printk and mdelay"
         }
       },
       {
@@ -625,7 +625,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Guardamos los cambios y regresamos a la raíz del kernel:"
+            "text": "We save the changes and go back to the kernel root:"
           }
         ]
       },
@@ -645,8 +645,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image21.png",
-          "alt": "Retorno a la carpeta raíz del kernel",
-          "title": "Retorno a la carpeta raíz del kernel"
+          "alt": "Back to the kernel root folder",
+          "title": "Back to the kernel root folder"
         }
       },
       {
@@ -666,7 +666,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Iniciamos la compilación con empaquetado nativo para Debian/Ubuntu. Se recomienda usar '-j$(nproc)' para habilitar paralelismo multihilo:"
+            "text": "We start the build with native packaging for Debian/Ubuntu. Using '-j$(nproc)' is recommended to build on several threads in parallel:"
           }
         ]
       },
@@ -686,8 +686,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image22.png",
-          "alt": "Compilación del kernel con make deb-pkg",
-          "title": "Compilación del kernel con make deb-pkg"
+          "alt": "Compiling the kernel with make deb-pkg",
+          "title": "Compiling the kernel with make deb-pkg"
         }
       },
       {
@@ -695,7 +695,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Una vez concluida, nos desplazamos al directorio superior e instalamos los paquetes .deb generados:"
+            "text": "Once it finishes, we move to the parent directory and install the generated .deb packages:"
           }
         ]
       },
@@ -715,16 +715,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image23.png",
-          "alt": "Directorio con paquetes deb compilados",
-          "title": "Directorio con paquetes deb compilados"
+          "alt": "Directory with the compiled deb packages",
+          "title": "Directory with the compiled deb packages"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image24.png",
-          "alt": "Instalación de paquetes con dpkg",
-          "title": "Instalación de paquetes con dpkg"
+          "alt": "Installing the packages with dpkg",
+          "title": "Installing the packages with dpkg"
         }
       },
       {
@@ -744,7 +744,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reiniciamos la computadora para iniciar con el nuevo núcleo:"
+            "text": "We restart the computer to boot the new kernel:"
           }
         ]
       },
@@ -764,8 +764,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image25.png",
-          "alt": "Reinicio del sistema",
-          "title": "Reinicio del sistema"
+          "alt": "Restarting the system",
+          "title": "Restarting the system"
         }
       },
       {
@@ -773,7 +773,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Durante el arranque, se observa en pantalla el mensaje personalizado emitido por printk:"
+            "text": "During boot, the custom message emitted by printk appears on screen:"
           }
         ]
       },
@@ -781,8 +781,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image26.png",
-          "alt": "Mensaje de inicio personalizado en pantalla de arranque",
-          "title": "Mensaje de inicio personalizado en pantalla de arranque"
+          "alt": "Custom message on the boot screen",
+          "title": "Custom message on the boot screen"
         }
       },
       {
@@ -790,7 +790,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Finalmente, ejecutamos 'uname -r' para certificar que el sistema corre sobre la versión de kernel recién compilada:"
+            "text": "Finally, we run 'uname -r' to confirm that the system is running the newly built kernel version:"
           }
         ]
       },
@@ -810,16 +810,16 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image27.png",
-          "alt": "Verificación de versión de kernel actualizada",
-          "title": "Verificación de versión de kernel actualizada"
+          "alt": "Checking the updated kernel version",
+          "title": "Checking the updated kernel version"
         }
       },
       {
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image28.png",
-          "alt": "Confirmación en terminal",
-          "title": "Confirmación en terminal"
+          "alt": "Confirmation in the terminal",
+          "title": "Confirmation in the terminal"
         }
       }
     ]

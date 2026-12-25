@@ -1,3 +1,4 @@
+import type { PhoneLabels } from "@/components/shared/ios-device/phone-labels";
 import { getPublicLocale } from "@/lib/public-site/locale";
 import type { FC } from "react";
 import { getTranslations } from "next-intl/server";
@@ -84,6 +85,7 @@ const Hero: FC<HeroProps> = async ({ stats }) => {
         <IOSHeroDevice
           rotateLabel={t("phone.rotate")}
           profile={{
+            labels: t.raw("phone.labels" as never) as PhoneLabels,
             name: fullName,
             subtitle: heroSubtitle,
             photo: photoUrl,

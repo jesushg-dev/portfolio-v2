@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useCallback,
   useMemo,
   useEffect,
   useState,
@@ -52,10 +53,26 @@ const Tab: FC<ITabProps> = ({
     setCurrentTab(value);
   };
 
+  const tabButtonsRef = useRef(new Map<number, HTMLButtonElement>());
+
+  const registerTabButton = useCallback(
+    (index: number, node: HTMLButtonElement | null) => {
+      if (node) tabButtonsRef.current.set(index, node);
+      else tabButtonsRef.current.delete(index);
+    },
+    [],
+  );
+
+  // Only the chosen tab can be reached with Tab, so the focus follows it.
+  const handleKeyboardChange = (index: number) => {
+    handleTabChange(index);
+    tabButtonsRef.current.get(index)?.focus({ preventScroll: true });
+  };
+
   const handleKeyDown = useTabsKeyboard(
     tabItems.length,
     currentTab,
-    handleTabChange,
+    handleKeyboardChange,
   );
 
   const {
@@ -274,6 +291,7 @@ const Tab: FC<ITabProps> = ({
       currentTab={currentTab}
       setCurrentTab={handleTabChange}
       registerTab={registerTab}
+      registerTabButton={registerTabButton}
       onActivePointerDown={onActivePointerDown}
     >
       <div className={cn("relative max-w-full", isDragging && "z-20")}>

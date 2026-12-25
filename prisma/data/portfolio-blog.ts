@@ -297,7 +297,7 @@ export const portfolioBlog: LocalizedBlogSeed = {
       excerpt: t(
         "No quería un sitio “en inglés con un toggle”. Quería poder escribir el about en el idioma en el que pienso, y mandar el CV en el idioma en el que me lo piden.",
         "I did not want a site “in English with a toggle”. I wanted to write the about in the language I think in, and send the CV in the language they ask for.",
-        "Ik wilde geen site “in het Engels met een toggle”. Ik wilde the about schrijven in de taal waarin ik denk, en het CV sturen in de taal die ze vragen.",
+        "Ik wilde geen site “in het Engels met een toggle”. Ik wilde de about schrijven in de taal waarin ik denk, en het CV sturen in de taal die ze vragen.",
       ),
       blocks: [
         {
@@ -322,7 +322,7 @@ export const portfolioBlog: LocalizedBlogSeed = {
           text: t(
             "Al principio metí de todo en los JSON de next-intl. Botones, párrafos del about, títulos de proyectos. Un infierno: para cambiar una frase del CV necesitabas un deploy, y un tenant nuevo no podía tener su propio texto. Ahí partí el mundo en dos.",
             "At first I stuffed everything into next-intl JSON. Buttons, about paragraphs, project titles. A nightmare: changing a sentence on the CV needed a deploy, and a new tenant could not have their own copy. That is when I split the world in two.",
-            "Eerst proppte ik alles in next-intl-JSON. Knoppen, about-alinea's, projecttitels. Een nachtmerrie: een zin op het CV wijzigen was een deploy, en een nieuwe tenant kon geen eigen tekst hebben. Toen spleet ik de wereld in tweeën.",
+            "Eerst propte ik alles in next-intl-JSON. Knoppen, about-alinea's, projecttitels. Een nachtmerrie: een zin op het CV wijzigen was een deploy, en een nieuwe tenant kon geen eigen tekst hebben. Toen spleet ik de wereld in tweeën.",
           ),
         },
         {

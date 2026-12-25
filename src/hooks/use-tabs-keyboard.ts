@@ -8,6 +8,8 @@ export function useTabsKeyboard(
   return useCallback(
     (event: KeyboardEvent<HTMLElement>) => {
       if (tabCount <= 0) return;
+      // Alt+Left and the like belong to the browser.
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
 
       let nextIndex: number | null = null;
 

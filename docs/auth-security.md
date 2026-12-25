@@ -49,8 +49,7 @@ Password-reset tokens and 2FA OTP codes are written to stdout **only when
 `NODE_ENV !== production`**.
 
 Tenant identity on API routes is the request **Host**, not a client
-`x-tenant-username` header. PDF generation may send that header with an HMAC
-proof; details in [`security.md`](./security.md) and [`cv-pdf.md`](./cv-pdf.md).
+`x-tenant-username` header.
 
 ## Breached-password check
 

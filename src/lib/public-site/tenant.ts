@@ -3,12 +3,13 @@ import "server-only";
 import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { site } from "next/root-params";
-import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { db } from "@/server/db";
 import { profileToTenant } from "@/lib/tenant/profile-to-tenant";
 import { PRIMARY_PORTFOLIO_TAG, publicPortfolioTag } from "./cache-tags";
 import { REVALIDATE_TIME } from "@/utils/constants";
+
+const TENANT_NAME_REVALIDATE_SECONDS = 3600;
 
 const getPrimaryUserId = unstable_cache(
   async () => {
@@ -36,6 +37,11 @@ export async function getPrimaryPublicTenant() {
 
   if (!userId) return null;
 
+  return getPublicTenantByUserId(userId);
+}
+
+/** The cache tags make every page that uses the tenant refresh with it. */
+async function getPublicTenantByUserId(userId: string) {
   const cachedProfile = await unstable_cache(
     () => db.profile.findUnique({ where: { userId } }),
     ["public-portfolio-profile", userId],
@@ -48,13 +54,23 @@ export async function getPrimaryPublicTenant() {
   return profile ? profileToTenant(profile) : null;
 }
 
+/** Whose portfolio a subdomain shows. Short lived: names can be claimed. */
+const getTenantUserId = unstable_cache(
+  async (username: string) => {
+    const profile = await db.profile.findUnique({
+      where: { username },
+      select: { userId: true },
+    });
+    return profile?.userId ?? null;
+  },
+  ["public-tenant-user"],
+  { revalidate: TENANT_NAME_REVALIDATE_SECONDS },
+);
+
 export const resolvePublicTenant = cache(async () => {
   const scope = await site();
   if (scope === "primary") return getPrimaryPublicTenant();
   if (!scope?.startsWith("tenant-")) notFound();
-  await connection();
-  const profile = await db.profile.findUnique({
-    where: { username: scope.slice("tenant-".length) },
-  });
-  return profile ? profileToTenant(profile) : null;
+  const userId = await getTenantUserId(scope.slice("tenant-".length));
+  return userId ? getPublicTenantByUserId(userId) : null;
 });

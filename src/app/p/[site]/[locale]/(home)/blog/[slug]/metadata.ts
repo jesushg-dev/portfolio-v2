@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { type Locale } from "@/i18n/config";
 import { api } from "@/trpc/server";
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
-import { SITE_NAME, TWITTER_HANDLE } from "@/lib/seo/site";
+import {
+  buildNotFoundMetadata,
+  buildPublicPageMetadata,
+} from "@/lib/public-site/metadata";
 
 interface BlogPostMetadataProps {
   params: Promise<{
@@ -15,47 +17,20 @@ export async function generateMetadata({
   params,
 }: BlogPostMetadataProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  const post = await api.blog.getBySlug({
-    slug,
+  const post = await api.blog.getBySlug({ slug, locale });
+
+  if (!post) return buildNotFoundMetadata(locale);
+
+  return buildPublicPageMetadata({
     locale,
-  });
-
-  if (!post) {
-    return { title: "Article Not Found" };
-  }
-
-  const title = post.title;
-  const description = post.excerpt || undefined;
-  const alternates = await buildPublicAlternates(locale, {
-    pathname: "/blog/[slug]",
-    params: { slug },
-  });
-
-  const ogImages = post.coverImage
-    ? [{ url: post.coverImage, alt: title }]
-    : undefined;
-
-  return {
-    title,
-    description,
-    alternates,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: alternates.canonical,
-      siteName: SITE_NAME,
-      publishedTime: post.publishedAt ?? undefined,
-      authors: ["Jesús Hernández"],
+    href: { pathname: "/blog/[slug]", params: { slug } },
+    title: post.title,
+    description: post.excerpt,
+    image: post.coverImage,
+    article: {
+      publishedTime: post.publishedAt,
+      modifiedTime: post.updatedAt,
       tags: post.tags,
-      images: ogImages,
     },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: TWITTER_HANDLE,
-      images: post.coverImage ? [post.coverImage] : undefined,
-    },
-  };
+  });
 }

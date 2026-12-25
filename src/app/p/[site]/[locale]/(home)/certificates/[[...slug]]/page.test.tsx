@@ -1,11 +1,10 @@
-import { render, screen } from "@testing-library/react";
-
 import CertificatesPage, { generateMetadata } from "./page";
 
 jest.mock("next-intl/server", () => {
   const createMockTranslator = () => {
     const labels: Record<string, string> = {
-      title: "Certificates",
+      metaTitle: "Certificates",
+      categoryMetaTitle: "Category certificates",
       description: "Empowering projects",
     };
     const t = (key: string) => labels[key] ?? key;
@@ -21,40 +20,41 @@ jest.mock("next-intl/server", () => {
   };
 });
 
-jest.mock("@/features/certifications/components/certification", () => ({
-  __esModule: true,
-  default: ({ slug }: { slug?: string[] }) => (
-    <div data-testid="certification" data-slug={JSON.stringify(slug ?? null)} />
-  ),
+jest.mock("@/lib/public-site/tenant", () => ({
+  resolvePublicTenant: jest.fn().mockResolvedValue(null),
 }));
 
 describe("CertificatesPage", () => {
-  it("passes slug to Certification component", async () => {
-    const ui = await CertificatesPage({
-      params: Promise.resolve({ locale: "en", slug: ["FRONTEND"] }),
-    });
-    render(ui);
-
-    const el = screen.getByTestId("certification");
-    expect(el).toHaveAttribute("data-slug", JSON.stringify(["FRONTEND"]));
+  it.each([[undefined], [["frontend"]]])("exists for %j", async (slug) => {
+    await expect(
+      CertificatesPage({ params: Promise.resolve({ slug }) }),
+    ).resolves.toBeTruthy();
   });
 
-  it("renders when slug is omitted", async () => {
-    const ui = await CertificatesPage({
-      params: Promise.resolve({ locale: "en" }),
-    });
-    render(ui);
-
-    const el = screen.getByTestId("certification");
-    expect(el).toHaveAttribute("data-slug", JSON.stringify(null));
-  });
+  it.each([[["unknown"]], [["frontend", "anything"]]])(
+    "does not exist for %j",
+    async (slug) => {
+      await expect(
+        CertificatesPage({ params: Promise.resolve({ slug }) }),
+      ).rejects.toThrow();
+    },
+  );
 
   it("produces translated metadata for canonical certificates index", async () => {
     const meta = await generateMetadata({
       params: Promise.resolve({ locale: "en" }),
     });
 
-    expect(meta.title).toBe("Certificates");
+    expect(meta.title).toBe("Certificates | Jesús Hernández");
     expect(meta.description).toBe("Empowering projects");
+  });
+
+  it("gives each category its own title and address", async () => {
+    const meta = await generateMetadata({
+      params: Promise.resolve({ locale: "en", slug: ["frontend"] }),
+    });
+
+    expect(meta.title).toBe("Category certificates | Jesús Hernández");
+    expect(meta.alternates?.canonical).toMatch(/\/certificates\/frontend$/);
   });
 });

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  memo,
+  useDeferredValue,
   useState,
   useMemo,
   useEffect,
@@ -11,7 +13,6 @@ import {
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
-  ArrowRight,
   Search,
   X,
   Eye,
@@ -27,9 +28,11 @@ import { Link } from "@/i18n/routing";
 import type { ProjectType } from "@/utils/interfaces/types";
 import Tab from "@/components/custom-ui/custom-tab";
 import TabItem from "@/components/custom-ui/custom-tab/tab-item";
+import { CatalogPreviewDialog } from "@/components/shared/catalog-preview-dialog";
 import { MediaImage } from "@/components/shared/media-image";
 import { GithubIcon } from "@/components/shared/brand-icons";
 import SkillIcon from "@/features/home/components/skills/skill-icon";
+import { useSearchChangedOutside } from "@/hooks/use-search-changed-outside";
 import { ProjectCatalogItem, getProjectInitials } from "./project-catalog-item";
 
 const PAGE_SIZE = 6;
@@ -38,12 +41,12 @@ const CATALOG_PANEL_ID = "projects-catalog-results";
 const TYPES = ["All", "FRONTEND", "BACKEND", "MOBILE", "DESKTOP"] as const;
 
 type ProjectTypeFilter = (typeof TYPES)[number];
-type ProjectKindFilter = "ALL" | "PROFESSIONAL" | "PERSONAL" | "LEARNING";
-type SortOption = "default" | "name" | "cs";
+type ProjectKindFilter = (typeof KIND_FILTERS)[number];
+type SortOption = (typeof SORT_OPTIONS)[number];
 
 interface ProjectsCatalogViewProps {
   initialProjects: ProjectType[];
-  initialSearchParams?: Record<string, string | string[] | undefined>;
+  initialSearchParams?: Record<string, string>;
 }
 
 interface TypeSegmentButtonsProps {
@@ -116,6 +119,7 @@ export function TypeSegmentButtons({
 }
 
 interface KindChipsProps {
+  ariaLabel: string;
   currentKind: ProjectKindFilter;
   onSelect: (kind: ProjectKindFilter) => void;
   kindLabels: Record<ProjectKindFilter, string>;
@@ -125,6 +129,7 @@ export function KindChips({
   currentKind,
   onSelect,
   kindLabels,
+  ariaLabel,
 }: KindChipsProps) {
   const kinds: ProjectKindFilter[] = [
     "ALL",
@@ -136,7 +141,7 @@ export function KindChips({
   return (
     <div
       role="group"
-      aria-label="Filter by category"
+      aria-label={ariaLabel}
       className="flex flex-wrap justify-center gap-2"
     >
       {kinds.map((k) => {
@@ -165,13 +170,19 @@ interface TechChipsProps {
   topTech: { name: string; count: number; image?: string | null }[];
   selectedTech: Set<string>;
   onToggle: (tech: string) => void;
+  ariaLabel: string;
 }
 
-export function TechChips({ topTech, selectedTech, onToggle }: TechChipsProps) {
+export function TechChips({
+  topTech,
+  selectedTech,
+  onToggle,
+  ariaLabel,
+}: TechChipsProps) {
   return (
     <div
       role="group"
-      aria-label="Filter by technology"
+      aria-label={ariaLabel}
       className="flex flex-wrap justify-center gap-2"
     >
       {topTech.map(({ name, count, image }) => {
@@ -244,16 +255,24 @@ function normalizeSearch(text: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-function getInitialUrlParam(
-  key: string,
-  initialSearchParams?: Record<string, string | string[] | undefined>,
-): string | null {
-  if (initialSearchParams) {
-    const val = initialSearchParams[key];
-    if (Array.isArray(val)) return val[0] ?? null;
-    return typeof val === "string" ? val : null;
-  }
-  return null;
+const SORT_OPTIONS = ["default", "name", "cs"] as const;
+const KIND_FILTERS = ["ALL", "PROFESSIONAL", "PERSONAL", "LEARNING"] as const;
+
+/** The filters in the address; an unknown value counts as no filter. */
+function readProjectFilters(search: Record<string, string> = {}) {
+  return {
+    query: search.q ?? "",
+    type: TYPES.find((type) => type === search.type) ?? "All",
+    kind: KIND_FILTERS.find((kind) => kind === search.kind) ?? "ALL",
+    tech: new Set(
+      (search.tech ?? "")
+        .split(",")
+        .map((tech) => tech.trim())
+        .filter(Boolean),
+    ),
+    csOnly: search.cs === "1",
+    sort: SORT_OPTIONS.find((sort) => sort === search.sort) ?? "default",
+  };
 }
 
 const KIND_KEYS = ["PROFESSIONAL", "PERSONAL", "LEARNING"] as const;
@@ -265,6 +284,39 @@ const STATUS_KEYS = ["IN_PRODUCTION", "MAINTENANCE", "ARCHIVED"] as const;
 type PortfolioStatusKey = (typeof STATUS_KEYS)[number];
 const isPortfolioStatusKey = (s: unknown): s is PortfolioStatusKey =>
   typeof s === "string" && STATUS_KEYS.includes(s as PortfolioStatusKey);
+
+interface ProjectsGridProps {
+  projects: ProjectType[];
+  readCaseStudyLabel: string;
+  getKindLabel: (project: ProjectType) => string;
+  getMetaText: (project: ProjectType) => string;
+  onPreview: (project: ProjectType) => void;
+}
+
+/** Memoized so that the filters respond before the cards are drawn again. */
+const ProjectsGrid = memo(function ProjectsGrid({
+  projects,
+  readCaseStudyLabel,
+  getKindLabel,
+  getMetaText,
+  onPreview,
+}: ProjectsGridProps) {
+  return (
+    <ul className="grid list-none grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {projects.map((project) => (
+        <li key={project.id} className="flex justify-center">
+          <ProjectCatalogItem
+            project={project}
+            onPreview={onPreview}
+            readCaseStudyLabel={readCaseStudyLabel}
+            kindLabel={getKindLabel(project)}
+            metaText={getMetaText(project)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+});
 
 export function ProjectsCatalogView({
   initialProjects,
@@ -278,47 +330,18 @@ export function ProjectsCatalogView({
     null,
   );
 
-  // Filter and sort states initialized lazily from initialSearchParams or URL
-  const [query, setQuery] = useState(
-    () => getInitialUrlParam("q", initialSearchParams) ?? "",
+  const [initialFilters] = useState(() =>
+    readProjectFilters(initialSearchParams),
   );
-  const [selectedType, setSelectedType] = useState<ProjectTypeFilter>(() => {
-    const typeParam = getInitialUrlParam("type", initialSearchParams);
-    return typeParam && (TYPES as readonly string[]).includes(typeParam)
-      ? (typeParam as ProjectTypeFilter)
-      : "All";
-  });
-  const [selectedKind, setSelectedKind] = useState<ProjectKindFilter>(() => {
-    const kindParam = getInitialUrlParam("kind", initialSearchParams);
-    return kindParam &&
-      ["ALL", "PROFESSIONAL", "PERSONAL", "LEARNING"].includes(kindParam)
-      ? (kindParam as ProjectKindFilter)
-      : "ALL";
-  });
-  const [selectedTech, setSelectedTech] = useState<Set<string>>(() => {
-    const techParam = getInitialUrlParam("tech", initialSearchParams);
-    if (!techParam) return new Set();
-    return new Set(
-      techParam
-        .split(",")
-        .map((t) => t.trim())
-        .filter(Boolean),
-    );
-  });
-  const [csOnly, setCsOnly] = useState(
-    () => getInitialUrlParam("cs", initialSearchParams) === "1",
-  );
-  const [sort, setSort] = useState<SortOption>(() => {
-    const sortParam = getInitialUrlParam("sort", initialSearchParams);
-    return sortParam && ["default", "name", "cs"].includes(sortParam)
-      ? (sortParam as SortOption)
-      : "default";
-  });
+  const [query, setQuery] = useState(initialFilters.query);
+  const [selectedType, setSelectedType] = useState(initialFilters.type);
+  const [selectedKind, setSelectedKind] = useState(initialFilters.kind);
+  const [selectedTech, setSelectedTech] = useState(initialFilters.tech);
+  const [csOnly, setCsOnly] = useState(initialFilters.csOnly);
+  const [sort, setSort] = useState(initialFilters.sort);
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
 
-  // Update URL search params when state changes
-  useEffect(() => {
-    if (typeof window === "undefined") return;
+  const ownSearch = useMemo(() => {
     const urlParams = new URLSearchParams();
     if (query) urlParams.set("q", query);
     if (selectedType !== "All") urlParams.set("type", selectedType);
@@ -327,14 +350,34 @@ export function ProjectsCatalogView({
       urlParams.set("tech", Array.from(selectedTech).join(","));
     if (csOnly) urlParams.set("cs", "1");
     if (sort !== "default") urlParams.set("sort", sort);
-
-    const searchString = urlParams.toString();
-    const newUrl = searchString
-      ? `${window.location.pathname}?${searchString}`
-      : window.location.pathname;
-
-    window.history.replaceState(null, "", newUrl);
+    return urlParams.toString();
   }, [query, selectedType, selectedKind, selectedTech, csOnly, sort]);
+
+  // Keep the filters in the address
+  useEffect(() => {
+    window.history.replaceState(
+      null,
+      "",
+      ownSearch
+        ? `${window.location.pathname}?${ownSearch}`
+        : window.location.pathname,
+    );
+  }, [ownSearch]);
+
+  useSearchChangedOutside(
+    new URLSearchParams(initialSearchParams).toString(),
+    ownSearch,
+    (search) => {
+      const filters = readProjectFilters(Object.fromEntries(search));
+      setQuery(filters.query);
+      setSelectedType(filters.type);
+      setSelectedKind(filters.kind);
+      setSelectedTech(filters.tech);
+      setCsOnly(filters.csOnly);
+      setSort(filters.sort);
+      setShownCount(PAGE_SIZE);
+    },
+  );
 
   // Keyboard shortcut '/' to search
   useEffect(() => {
@@ -597,6 +640,30 @@ export function ProjectsCatalogView({
     [t],
   );
 
+  const getKindLabel = useCallback(
+    (project: ProjectType) =>
+      project.kind && isPortfolioKindKey(project.kind)
+        ? t(`kind.${project.kind}`)
+        : (project.kind ?? ""),
+    [t],
+  );
+
+  const getRolePeriod = useCallback(
+    (project: ProjectType) => {
+      const { teamSize, startedAt, endedAt } = project;
+      const parts: string[] = [];
+      if (teamSize === 1) parts.push(t("meta.solo"));
+      else if (typeof teamSize === "number" && teamSize > 1)
+        parts.push(t("meta.team", { count: teamSize }));
+      if (startedAt)
+        parts.push(
+          `${startedAt.slice(0, 4)}–${endedAt ? endedAt.slice(0, 4) : t("meta.now")}`,
+        );
+      return parts.join(" · ");
+    },
+    [t],
+  );
+
   const getImpactText = useCallback(
     (project: ProjectType) => {
       const parts: string[] = [];
@@ -617,6 +684,15 @@ export function ProjectsCatalogView({
   const visibleProjects = useMemo(() => {
     return filteredProjects.slice(0, shownCount);
   }, [filteredProjects, shownCount]);
+  const gridProjects = useDeferredValue(visibleProjects);
+
+  const handlePreview = useCallback(
+    (project: ProjectType) => {
+      const index = filteredProjects.findIndex(({ id }) => id === project.id);
+      setActivePreviewIndex(index >= 0 ? index : null);
+    },
+    [filteredProjects],
+  );
 
   const remainingCount = filteredProjects.length - visibleProjects.length;
 
@@ -624,6 +700,7 @@ export function ProjectsCatalogView({
     activePreviewIndex !== null
       ? (filteredProjects[activePreviewIndex] ?? null)
       : null;
+  const rolePeriod = activeProject ? getRolePeriod(activeProject) : "";
 
   const handlePrev = useCallback(() => {
     setActivePreviewIndex((prev) => {
@@ -642,24 +719,6 @@ export function ProjectsCatalogView({
   const handleClose = useCallback(() => {
     setActivePreviewIndex(null);
   }, []);
-
-  // Keyboard navigation when modal is open
-  useEffect(() => {
-    if (activePreviewIndex === null) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        handleClose();
-      } else if (e.key === "ArrowLeft") {
-        handlePrev();
-      } else if (e.key === "ArrowRight") {
-        handleNext();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePreviewIndex, handleClose, handleNext, handlePrev]);
 
   return (
     <div className="bg-background text-foreground min-h-screen">
@@ -754,6 +813,7 @@ export function ProjectsCatalogView({
                   currentKind={selectedKind}
                   onSelect={handleKindSelect}
                   kindLabels={kindLabels}
+                  ariaLabel={t("catalog.kindLabel")}
                 />
               </div>
 
@@ -765,6 +825,7 @@ export function ProjectsCatalogView({
                   topTech={topTech}
                   selectedTech={selectedTech}
                   onToggle={handleToggleTech}
+                  ariaLabel={t("catalog.techLabel")}
                 />
               </div>
             </div>
@@ -835,23 +896,13 @@ export function ProjectsCatalogView({
               onClear={handleClearFilters}
             />
           ) : (
-            <ul className="grid list-none grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleProjects.map((project, idx) => (
-                <li key={project.id} className="flex justify-center">
-                  <ProjectCatalogItem
-                    project={project}
-                    onPreview={() => setActivePreviewIndex(idx)}
-                    readCaseStudyLabel={t("catalog.readCaseStudy")}
-                    kindLabel={
-                      project.kind && isPortfolioKindKey(project.kind)
-                        ? t(`kind.${project.kind}`)
-                        : project.kind || ""
-                    }
-                    metaText={getProjectMetaText(project)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <ProjectsGrid
+              projects={gridProjects}
+              readCaseStudyLabel={t("catalog.readCaseStudy")}
+              getKindLabel={getKindLabel}
+              getMetaText={getProjectMetaText}
+              onPreview={handlePreview}
+            />
           )}
 
           {/* Pagination Load More */}
@@ -871,189 +922,145 @@ export function ProjectsCatalogView({
 
       {/* Modal Dialog (from Prototype) */}
       {activeProject !== null ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeProject.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
-          onClick={handleClose}
+        <CatalogPreviewDialog
+          title={activeProject.title}
+          index={activePreviewIndex ?? 0}
+          total={filteredProjects.length}
+          labels={{
+            previous: t("catalog.previous"),
+            next: t("catalog.next"),
+            close: t("catalog.closeModal"),
+          }}
+          onPrevious={handlePrev}
+          onNext={handleNext}
+          onClose={handleClose}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-background border-border/80 text-foreground relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border p-6 shadow-2xl sm:p-8"
-          >
-            {/* Top Header Bar (.dh) */}
-            <div className="border-border/60 flex items-center justify-between border-b pb-4">
-              <span className="text-muted-foreground font-mono text-xs sm:text-sm">
-                {(activePreviewIndex ?? 0) + 1} / {filteredProjects.length}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label={t("catalog.previous")}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label={t("catalog.next")}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors"
-                >
-                  <ArrowRight className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  aria-label={t("catalog.closeModal")}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 ml-1 inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
+          {/* Two-Column Detail View (.dmw) */}
+          <div className="mt-6 grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[1.3fr_1fr]">
+            {/* Left: Project Preview (.dp.p) */}
+            <div className="border-border/80 bg-card relative aspect-video w-full overflow-hidden rounded-2xl border shadow-xl">
+              {activeProject.image ? (
+                <MediaImage
+                  src={activeProject.image}
+                  alt={activeProject.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover"
+                />
+              ) : (
+                <div className="from-primary/30 via-primary/10 to-card relative flex h-full w-full items-center justify-center bg-linear-to-br">
+                  <div className="size-3/5 rounded-xl bg-white/10 shadow-inner backdrop-blur-xs" />
+                  <span className="font-heading text-foreground absolute text-4xl font-bold tracking-wider sm:text-5xl">
+                    {getProjectInitials(activeProject.title)}
+                  </span>
+                </div>
+              )}
             </div>
 
-            {/* Two-Column Detail View (.dmw) */}
-            <div className="mt-6 grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[1.3fr_1fr]">
-              {/* Left: Project Preview (.dp.p) */}
-              <div className="border-border/80 bg-card relative aspect-video w-full overflow-hidden rounded-2xl border shadow-xl">
-                {activeProject.image ? (
-                  <MediaImage
-                    src={activeProject.image}
-                    alt={activeProject.title}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="from-primary/30 via-primary/10 to-card relative flex h-full w-full items-center justify-center bg-linear-to-br">
-                    <div className="size-3/5 rounded-xl bg-white/10 shadow-inner backdrop-blur-xs" />
-                    <span className="font-heading text-foreground absolute text-4xl font-bold tracking-wider sm:text-5xl">
-                      {getProjectInitials(activeProject.title)}
-                    </span>
-                  </div>
-                )}
-              </div>
+            {/* Right: Project Information (.di) */}
+            <div>
+              <p className="text-muted-foreground text-xs font-normal sm:text-sm">
+                {getProjectMetaText(activeProject)}
+              </p>
 
-              {/* Right: Project Information (.di) */}
-              <div>
-                <p className="text-muted-foreground text-xs font-normal sm:text-sm">
-                  {getProjectMetaText(activeProject)}
-                </p>
+              <h2 className="text-foreground mt-1.5 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
+                {activeProject.title}
+              </h2>
 
-                <h2 className="text-foreground mt-1.5 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
-                  {activeProject.title}
-                </h2>
+              <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
+                {activeProject.description}
+              </p>
 
-                <p className="text-muted-foreground mt-3 text-sm leading-relaxed sm:text-base">
-                  {activeProject.description}
-                </p>
-
-                {/* Role & Period */}
+              {/* Role & Period */}
+              {rolePeriod ? (
                 <div className="mt-5">
                   <p className="text-muted-foreground mb-1 text-xs font-semibold tracking-wider uppercase">
                     {activeProject.startedAt
                       ? t("catalog.roleAndPeriod")
                       : t("catalog.role")}
                   </p>
+                  <p className="text-foreground text-sm">{rolePeriod}</p>
+                </div>
+              ) : null}
+
+              {/* Impact (if decisions/metrics exist) */}
+              {getImpactText(activeProject) ? (
+                <div className="mt-4">
+                  <p className="text-muted-foreground mb-1 text-xs font-semibold tracking-wider uppercase">
+                    {t("catalog.impact")}
+                  </p>
                   <p className="text-foreground text-sm">
-                    {activeProject.teamSize === 1
-                      ? t("meta.solo")
-                      : typeof activeProject.teamSize === "number" &&
-                          activeProject.teamSize > 1
-                        ? t("meta.team", { count: activeProject.teamSize })
-                        : "Full-stack Developer"}
-                    {activeProject.startedAt
-                      ? ` · ${activeProject.startedAt.slice(0, 4)}${
-                          activeProject.endedAt
-                            ? `–${activeProject.endedAt.slice(0, 4)}`
-                            : `–${t("meta.now")}`
-                        }`
-                      : ""}
+                    {getImpactText(activeProject)}
                   </p>
                 </div>
+              ) : null}
 
-                {/* Impact (if decisions/metrics exist) */}
-                {getImpactText(activeProject) ? (
-                  <div className="mt-4">
-                    <p className="text-muted-foreground mb-1 text-xs font-semibold tracking-wider uppercase">
-                      {t("catalog.impact")}
-                    </p>
-                    <p className="text-foreground text-sm">
-                      {getImpactText(activeProject)}
-                    </p>
-                  </div>
-                ) : null}
-
-                {/* Technology chips with SkillIcon */}
-                {activeProject.skills && activeProject.skills.length > 0 ? (
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {activeProject.skills.map((skill) => (
-                      <span
-                        key={skill.id}
-                        className="border-border/80 bg-muted/40 text-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs"
-                      >
-                        <SkillIcon
-                          image={skill.image}
-                          title={skill.title}
-                          tile
-                          size="sm"
-                          className="size-4 rounded-xs text-[0.625rem]"
-                        />
-                        <span>{skill.title}</span>
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
-
-                {/* Action Buttons (.da) */}
-                <div className="mt-7 flex flex-wrap items-center gap-3">
-                  {activeProject.caseStudyEnabled && activeProject.slug ? (
-                    <Link
-                      href={{
-                        pathname: "/projects/[slug]",
-                        params: { slug: activeProject.slug },
-                      }}
-                      className="bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition-all hover:brightness-110"
+              {/* Technology chips with SkillIcon */}
+              {activeProject.skills && activeProject.skills.length > 0 ? (
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {activeProject.skills.map((skill) => (
+                    <span
+                      key={skill.id}
+                      className="border-border/80 bg-muted/40 text-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs"
                     >
-                      <span>{t("catalog.readCaseStudy")}</span>
-                    </Link>
-                  ) : null}
-
-                  {activeProject.websiteUrl ? (
-                    <a
-                      href={activeProject.websiteUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="border-border/80 hover:bg-muted/40 text-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all"
-                    >
-                      <span>{t("actions.view")}</span>
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </a>
-                  ) : null}
-
-                  {activeProject.githubUrl ? (
-                    <a
-                      href={activeProject.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="border-border/80 hover:bg-muted/40 text-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all"
-                    >
-                      <GithubIcon className="size-4" aria-hidden="true" />
-                      <span>{t("actions.source")}</span>
-                    </a>
-                  ) : (
-                    <span className="text-muted-foreground px-2 py-1 text-xs font-medium">
-                      {t("catalog.privateRepo")}
+                      <SkillIcon
+                        image={skill.image}
+                        title={skill.title}
+                        tile
+                        size="sm"
+                        className="size-4 rounded-xs text-[0.625rem]"
+                      />
+                      <span>{skill.title}</span>
                     </span>
-                  )}
+                  ))}
                 </div>
+              ) : null}
+
+              {/* Action Buttons (.da) */}
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                {activeProject.caseStudyEnabled && activeProject.slug ? (
+                  <Link
+                    href={{
+                      pathname: "/projects/[slug]",
+                      params: { slug: activeProject.slug },
+                    }}
+                    className="bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition-all hover:brightness-110"
+                  >
+                    <span>{t("catalog.readCaseStudy")}</span>
+                  </Link>
+                ) : null}
+
+                {activeProject.websiteUrl ? (
+                  <a
+                    href={activeProject.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-border/80 hover:bg-muted/40 text-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all"
+                  >
+                    <span>{t("actions.view")}</span>
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  </a>
+                ) : null}
+
+                {activeProject.githubUrl ? (
+                  <a
+                    href={activeProject.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="border-border/80 hover:bg-muted/40 text-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all"
+                  >
+                    <GithubIcon className="size-4" aria-hidden="true" />
+                    <span>{t("actions.source")}</span>
+                  </a>
+                ) : (
+                  <span className="text-muted-foreground px-2 py-1 text-xs font-medium">
+                    {t("catalog.privateRepo")}
+                  </span>
+                )}
               </div>
             </div>
           </div>
-        </div>
+        </CatalogPreviewDialog>
       ) : null}
     </div>
   );

@@ -12,45 +12,56 @@ import HomeSection from "@/features/home/components/home-section";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 import { pickPublicRouteMessages } from "@/lib/public-site/messages";
+import { getCachedHeroPublic } from "@/lib/hero/get-cached-hero-public";
+import { getSiteOwner } from "@/lib/public-site/site-owner";
 import { getCachedSoftSkillsPublic } from "@/lib/soft-skills/get-cached-soft-skills-public";
-import { SITE_URL } from "@/lib/seo/site";
+import {
+  GITHUB_PROFILE_URL,
+  LINKEDIN_PROFILE_URL,
+  SITE_NAME,
+  TWITTER_PROFILE_URL,
+} from "@/lib/seo/site";
 
 export { generateMetadata } from "./metadata";
 
 export default async function Home() {
   const locale = await getPublicLocale();
-  const [stats, testimonials, messages, skills, softSkills] = await Promise.all(
-    [
+  const [stats, testimonials, messages, skills, softSkills, owner, hero] =
+    await Promise.all([
       api.portfolio.getStatsPublic({ locale }),
       api.portfolio.getTestimonialsPublic({ locale, limit: 3 }),
       getMessages({ locale }),
       api.portfolio.getSkills({ locale }),
       getCachedSoftSkillsPublic(locale),
-    ],
-  );
+      getSiteOwner(),
+      getCachedHeroPublic(locale),
+    ]);
 
   const personJsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
         "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
-        url: SITE_URL,
-        name: "Jesús Hernández Portfolio",
-        description: "Full-Stack Software Engineer & Solutions Architect",
+        "@id": `${owner.url}/#website`,
+        url: owner.url,
+        name: owner.isPrimary ? SITE_NAME : owner.name,
         inLanguage: locale,
       },
       {
         "@type": "Person",
-        "@id": `${SITE_URL}/#person`,
-        name: "Jesús Hernández",
-        url: SITE_URL,
-        jobTitle: "Full-Stack Software Engineer",
-        sameAs: [
-          "https://github.com/jesushg",
-          "https://linkedin.com/in/jesushg",
-          "https://twitter.com/jesus_hg",
-        ],
+        "@id": `${owner.url}/#person`,
+        name: owner.name,
+        url: owner.url,
+        jobTitle: hero?.heroSubtitle ?? undefined,
+        ...(owner.isPrimary
+          ? {
+              sameAs: [
+                GITHUB_PROFILE_URL,
+                LINKEDIN_PROFILE_URL,
+                TWITTER_PROFILE_URL,
+              ],
+            }
+          : {}),
         knowsAbout: skills.map((s) => s.title),
       },
     ],

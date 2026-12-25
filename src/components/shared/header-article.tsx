@@ -2,6 +2,8 @@ import type { FC } from "react";
 
 interface IHeaderArticleProps {
   title: string;
+  /** Use h1 when the header names the whole page. */
+  headingLevel?: "h1" | "h2";
   subtitle?: string;
   description?: string;
   className?: string;
@@ -14,6 +16,7 @@ interface IHeaderArticleProps {
 
 const HeaderArticle: FC<IHeaderArticleProps> = ({
   title,
+  headingLevel: Heading = "h2",
   subtitle = "",
   description = "",
   className = "",
@@ -28,11 +31,11 @@ const HeaderArticle: FC<IHeaderArticleProps> = ({
   >
     {subtitle ? <span className={subtitleClassName}>{subtitle}</span> : null}
     <div className="relative">
-      <h2
+      <Heading
         className={`text-3xl font-bold sm:text-4xl md:text-[40px] ${titleClassName}`}
       >
         {title}
-      </h2>
+      </Heading>
       {showIcon ? (
         <div
           className="absolute -inset-e-14 -top-14 hidden translate-x-20 -translate-y-14 md:block"

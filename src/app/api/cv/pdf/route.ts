@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 
 import { locales, type Locale } from "@/i18n/config";
+import { isValidCvDesign } from "@/features/cv/lib/cv-design";
+import { limitCvFileRequests } from "@/features/cv/lib/cv-file-rate-limit";
 import { getCvPdfDownload } from "@/features/cv/lib/get-cv-pdf-download";
 import { resolveTenant } from "@/lib/tenant/resolve";
 import { isPublicCvVisible } from "@/lib/tenant/public-cv";
@@ -19,13 +21,17 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
 
+  const limited = await limitCvFileRequests(request.headers);
+  if (limited) return limited;
+
   const { searchParams } = new URL(request.url);
   const localeParam = searchParams.get("locale");
   const locale: Locale = isLocale(localeParam)
     ? localeParam
     : tenant.defaultLocale;
   const paginatePages = searchParams.get("paginate") === "1";
-  const design = searchParams.get("design") ?? undefined;
+  const designParam = searchParams.get("design");
+  const design = isValidCvDesign(designParam) ? designParam : undefined;
 
   try {
     const result = await getCvPdfDownload(

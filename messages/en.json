@@ -371,7 +371,10 @@
       "next": "Next",
       "copyId": "Copy ID",
       "idCopied": "ID copied!"
-    }
+    },
+    "metaTitle": "Certificates and courses",
+    "categoryMetaTitle": "{category} certificates",
+    "categoryMetaDescription": "{category} certificates and completed courses, with the issuer, the date and a link to verify each one."
   },
   "curriculum": {
     "title": "Curriculum Vitae",
@@ -458,7 +461,8 @@
         "bodyHtml": "A visitor requested the CV PDF at {recipientEmail}.",
         "bodyText": "A visitor requested the CV PDF at {recipientEmail}."
       }
-    }
+    },
+    "metaTitle": "{name} | Resume (CV)"
   },
   "global": {
     "header": {
@@ -715,7 +719,8 @@
             "cta": "Read colophon"
           }
         }
-      }
+      },
+      "skipToContent": "Skip to content"
     },
     "footer": {
       "homeLogo": "{brand}, go to homepage",
@@ -800,10 +805,12 @@
           "totalDuration": "Total duration",
           "localRange": "Change current progress",
           "disabledExteralRange": "Disabled due privacy reasons",
-          "tapArtwork": "Tap the artwork to see more"
+          "tapArtwork": "Tap the artwork to see more",
+          "dismiss": "Hide this hint"
         },
         "poweredBy": "Powered by"
-      }
+      },
+      "backToTop": "Back to top"
     },
     "localeSwitcher": {
       "label": "Change language",
@@ -814,18 +821,68 @@
         "title": "No results",
         "description": "No results found for your search"
       }
-    }
+    },
+    "notFound": {
+      "title": "We couldn't find this page",
+      "description": "The link may have changed, or the address may have a typo.",
+      "home": "Go home",
+      "projects": "See projects",
+      "blog": "Read the blog"
+    },
+    "pageError": {
+      "title": "Something went wrong loading this page",
+      "description": "This is usually temporary. Try again in a few seconds.",
+      "retry": "Try again"
+    },
+    "notifications": "Notifications"
   },
   "main": {
     "meta": {
-      "title": "Jesús Hernández | Senior Software Engineer",
+      "title": "Jesús Hernández | Senior Software Engineer (.NET & React)",
       "description": "Senior Software Engineer with a degree in Computer Engineering and 6+ years across .NET Core, React, and SQL Server, modernizing legacy systems and shipping production software in high-compliance environments.",
       "keywords": "Senior Software Engineer, Full Stack Developer, C#, .NET Core, React, Next.js, SQL Server, Azure, Distributed Systems, Software Architecture, Jesús Hernández"
     },
     "heroMain": {
       "phone": {
         "rotate": "Rotate the phone",
-        "add": "Add to contacts"
+        "add": "Add to contacts",
+        "labels": {
+          "photos": "Photos",
+          "featuredPhoto": "Featured photo",
+          "weather": "Weather",
+          "high": "H",
+          "low": "L",
+          "projects": "Projects",
+          "code": "Code",
+          "mail": "Mail",
+          "search": "Search",
+          "highlights": "Profile highlights",
+          "experience": "{years}+ years of experience",
+          "cloud": "Cloud architecture",
+          "distributed": "Distributed systems",
+          "designSystems": "Design systems",
+          "openSpotify": "Open Spotify",
+          "openSkills": "Go to skills",
+          "openProjects": "Go to projects",
+          "openCv": "Go to experience",
+          "openBlog": "Go to the blog",
+          "openGithub": "Open the GitHub profile",
+          "openLinkedin": "Open the LinkedIn profile",
+          "openContact": "Go to contact",
+          "toggleWeatherUnit": "Change the temperature unit",
+          "conditions": {
+            "Sunny": "Sunny",
+            "Clear": "Clear",
+            "Mostly Sunny": "Mostly Sunny",
+            "Mostly Clear": "Mostly Clear",
+            "Partly Cloudy": "Partly Cloudy",
+            "Overcast": "Overcast",
+            "Foggy": "Foggy",
+            "Rain": "Rain",
+            "Snow": "Snow",
+            "Thunderstorm": "Thunderstorm"
+          }
+        }
       },
       "viewCV": "View CV",
       "greeting": "Hello, I'm",
@@ -878,7 +935,7 @@
       "subtitle": "A timeline of work, study, and growth",
       "empty": "No timeline entries yet.",
       "emptyFilter": "No milestones match this filter.",
-      "metaTitle": "Timeline",
+      "metaTitle": "Professional timeline",
       "metaDescription": "Explore my professional and academic journey over time.",
       "stats": "Since {year} · {milestones} milestones · {workplaces} workplaces",
       "filters": {
@@ -898,7 +955,9 @@
       "showingAll": "Showing every milestone.",
       "showingFiltered": "Showing {count} milestones.",
       "imageOf": "Image {current} of {total}",
-      "techAria": "Technologies"
+      "techAria": "Technologies",
+      "remote": "Remote",
+      "online": "Online"
     },
     "about": {
       "subtitle": "About me",
@@ -1017,7 +1076,8 @@
         }
       },
       "titleLead": "Technical",
-      "titleGradient": "stack."
+      "titleGradient": "stack.",
+      "breadcrumb": "Breadcrumb"
     },
     "portfolio": {
       "subtitle": "Portfolio",
@@ -1203,7 +1263,8 @@
         "role": "ROLE",
         "impact": "IMPACT",
         "privateRepo": "Private repository",
-        "readCaseStudy": "Read case study"
+        "readCaseStudy": "Read case study",
+        "metaTitle": "Software projects and case studies"
       },
       "titleLead": "Selected engineering",
       "titleGradient": "work."
@@ -1291,7 +1352,8 @@
         },
         "errors": {
           "title": "Error",
-          "description": "An error has occurred while sending the message, please try again later."
+          "description": "An error has occurred while sending the message, please try again later.",
+          "rateLimited": "You have sent several messages in a short time. Please try again in an hour."
         },
         "success": {
           "title": "Success",
@@ -1318,7 +1380,10 @@
         "calendly": "Schedule on Calendly"
       },
       "titleLead": "Let’s",
-      "titleGradient": "talk."
+      "titleGradient": "talk.",
+      "schedulePageIntro": "Book a 30-minute video call to talk about a job opportunity, a project or a technical question. Pick a day and time: the calendar shows the hours in your own time zone and sends the meeting link by email.",
+      "scheduleClose": "Close calendar",
+      "scheduleLoading": "Loading calendar…"
     },
     "experience": {
       "title": "Professional Experience",
@@ -1719,7 +1784,7 @@
       }
     },
     "uses": {
-      "metaTitle": "Uses",
+      "metaTitle": "Hardware, software and tools I use",
       "metaDescription": "The hardware, software, and tools I reach for every day — from my desk setup to the browser tabs I never close.",
       "hero": {
         "eyebrow": "// uses",
@@ -1768,7 +1833,7 @@
       }
     },
     "now": {
-      "metaTitle": "Now",
+      "metaTitle": "What I'm doing now",
       "metaDescription": "A snapshot of what I'm focused on, reading, and shipping at the moment — updated whenever I remember to.",
       "hero": {
         "eyebrow": "Now",
@@ -1898,7 +1963,7 @@
       }
     },
     "colophon": {
-      "metaTitle": "Colophon",
+      "metaTitle": "Colophon: how this site is built",
       "metaDescription": "The stack, type, colors, and footprint behind jesushg.com.",
       "hero": {
         "eyebrow": "Colophon",
@@ -1931,7 +1996,11 @@
         "body": "Colors run on Tailwind CSS custom properties, switched through a <code>data-theme</code> attribute — three palettes (Main, Orange, Christmas), each with a light and dark variant, six in total.",
         "currentBadge": "current",
         "viewing": "Viewing:",
-        "clickToCopy": "Click any swatch to copy HEX"
+        "clickToCopy": "Click any swatch to copy HEX",
+        "paletteLabel": "Palette",
+        "modeLabel": "Light or dark mode",
+        "copied": "{hex} copied",
+        "copyHex": "Copy {hex}"
       },
       "palettes": {
         "orangeLight": "Orange · Light",
@@ -1964,7 +2033,7 @@
       }
     },
     "stats": {
-      "metaTitle": "Stats",
+      "metaTitle": "Portfolio statistics",
       "metaDescription": "Anonymous visitor stats and portfolio highlights — no cookies, unique IDs, or IP addresses.",
       "eyebrow": "Public stats",
       "title": "How this site is used",
@@ -1998,6 +2067,7 @@
       "eyebrow": "Engineering Journal & Tutorials",
       "title": "Blog",
       "subtitle": "Thoughts, tutorials, and technical deep-dives.",
+      "metaDescription": "Articles, tutorials and series on software development, Linux, networking and security, with step-by-step explanations and practical examples.",
       "backToHome": "Back to portfolio",
       "empty": "No posts published yet.",
       "emptyState": {
@@ -2063,7 +2133,11 @@
       "showMoreCount": "Show {count} more",
       "copyCode": "Copy",
       "copiedCode": "Copied!",
-      "copyCodeAria": "Copy code to clipboard"
+      "copyCodeAria": "Copy code to clipboard",
+      "metaTitle": "Software development blog",
+      "seriesMetaTitle": "Blog series and learning paths",
+      "tagMetaTitle": "Articles about {tag}",
+      "tagMetaDescription": "Articles and tutorials about {tag}, with step-by-step explanations and practical examples."
     }
   },
   "admin": {
@@ -3879,7 +3953,7 @@
       },
       "columnLanguages": "Languages",
       "bulk": {
-        "selected": "{count} selected",
+        "selected": "selected",
         "clear": "Clear selection",
         "delete": "Delete selected",
         "deleteConfirm": "Are you sure you want to delete {count} selected skills?",
@@ -4010,7 +4084,7 @@
       },
       "columnLanguages": "Languages",
       "bulk": {
-        "selected": "{count} selected",
+        "selected": "selected",
         "clear": "Clear selection",
         "delete": "Delete selected",
         "deleteConfirm": "Are you sure you want to delete {count} selected projects?",
@@ -4058,7 +4132,7 @@
       },
       "columnLanguages": "Languages",
       "bulk": {
-        "selected": "{count} selected",
+        "selected": "selected",
         "clear": "Clear selection",
         "delete": "Delete selected",
         "deleteConfirm": "Are you sure you want to delete {count} selected services?",
@@ -4102,7 +4176,7 @@
       },
       "columnLanguages": "Languages",
       "bulk": {
-        "selected": "{count} selected",
+        "selected": "selected",
         "clear": "Clear selection",
         "delete": "Delete selected",
         "deleteConfirm": "Are you sure you want to delete {count} selected certifications?",
@@ -4189,7 +4263,7 @@
       "columnActions": "Actions",
       "columnLanguages": "Languages",
       "bulk": {
-        "selected": "{count} selected",
+        "selected": "selected",
         "clear": "Clear selection",
         "delete": "Delete selected",
         "deleteConfirm": "Are you sure you want to delete {count} selected soft skills?",

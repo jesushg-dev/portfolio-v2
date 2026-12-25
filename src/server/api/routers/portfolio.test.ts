@@ -304,7 +304,7 @@ describe("portfolioRouter", () => {
       projectsCount: 0,
       certificationsCount: 0,
       yearsExperience: 0,
-      engineersMentored: 0,
+      engineersMentored: undefined,
     });
   });
 
@@ -393,7 +393,7 @@ describe("portfolioRouter", () => {
     expect(hero?.availabilityBadge).toBe("Open to work");
 
     const stats = await caller.getStatsPublic({ locale: "en" });
-    expect(stats.projectsCount).toBe(19);
+    expect(stats.projectsCount).toBe(3);
     expect(stats.certificationsCount).toBe(8);
     expect(stats.engineersMentored).toBe(6);
     expect(stats.yearsExperience).toBeGreaterThanOrEqual(5);

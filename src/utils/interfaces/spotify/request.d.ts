@@ -1,20 +1,9 @@
 import type { Episode, Track } from "./entities";
-import type { SpotifyEntity } from "./entity";
 
 export interface PlayHistoryObject {
   track: Track;
   played_at?: string;
   context?: SpotifyPlaybackContext | null;
-}
-
-export interface SpotifyResponse<T extends SpotifyEntity | PlayHistoryObject> {
-  href: string;
-  next?: string | null;
-  previous?: string | null;
-  limit: number;
-  offset: number;
-  total: number;
-  items: T[];
 }
 
 export interface RecentlyPlayedCursors {

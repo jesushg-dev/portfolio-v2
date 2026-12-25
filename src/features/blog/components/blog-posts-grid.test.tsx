@@ -173,6 +173,10 @@ jest.mock("@/trpc/react", () => ({
 }));
 
 describe("BlogPostsGrid", () => {
+  beforeEach(() => {
+    window.history.replaceState(null, "", "/blog");
+  });
+
   it("renders the sticky toolbar with search, series, sort, and views", () => {
     render(
       <BlogPostsGrid
@@ -268,5 +272,26 @@ describe("BlogPostsGrid", () => {
     expect(
       screen.getByRole("link", { name: "Series page" }),
     ).toBeInTheDocument();
+  });
+
+  it("restores the filters in the address and keeps them there", () => {
+    render(
+      <BlogPostsGrid
+        locale="en"
+        initialPosts={mockPosts}
+        initialNextCursor={null}
+        seriesList={mockSeriesList}
+        urlFilters={new URLSearchParams("q=gaceta&sort=old")}
+      />,
+    );
+
+    expect(screen.getByRole("searchbox")).toHaveValue("gaceta");
+    expect(screen.getByRole("combobox")).toHaveValue("old");
+    expect(window.location.search).toBe("?q=gaceta&sort=old");
+
+    fireEvent.change(screen.getByRole("combobox"), {
+      target: { value: "new" },
+    });
+    expect(window.location.search).toBe("?q=gaceta");
   });
 });

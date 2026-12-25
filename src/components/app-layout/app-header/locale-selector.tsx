@@ -8,14 +8,14 @@ import {
   useMemo,
   useRef,
   useState,
-  useTransition,
 } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 import { Check, ChevronDown, Globe } from "lucide-react";
 
-import { usePathname, useRouter } from "@/i18n/routing";
+import { getPathname, usePathname } from "@/i18n/routing";
 import { appLocales, type Locale } from "@/i18n/config";
+import { openInLocale } from "@/i18n/open-in-locale";
 import { cn } from "@/lib/utils";
 import {
   headerLabelTextStyles,
@@ -53,11 +53,9 @@ function LocaleMenuLabel({
 
 const LocaleSelector: FC<LocaleSelectorProps> = ({ inverted = false }) => {
   const locale = useLocale();
-  const router = useRouter();
   const pathname = usePathname();
   const params = useParams();
   const t = useTranslations("global.header");
-  const [isPending, startTransition] = useTransition();
 
   const [isOpen, setIsOpen] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState(-1);
@@ -78,21 +76,32 @@ const LocaleSelector: FC<LocaleSelectorProps> = ({ inverted = false }) => {
     [locale],
   );
 
+  // The focus stays on the button, which names the highlighted option.
+  const focusedLocale = sortedLocales[focusedIndex]?.value;
+
   const triggerLabel = currentLocale?.label ?? t("menu.language");
   const triggerAriaLabel = currentLocale
     ? `${t("menu.language")}: ${triggerLabel}`
     : t("menu.language");
 
   const onChangeHandler = useCallback(
-    (nextLocale: string | null) => {
+    (nextLocale: Locale) => {
       setIsOpen(false);
-      if (!nextLocale || nextLocale === locale) return;
-      startTransition(() => {
+      if (nextLocale === locale) return;
+      const query = Object.fromEntries(
+        new URLSearchParams(window.location.search),
+      );
+      const url = getPathname({
+        // An empty query would leave a "?" at the end of the address.
         // @ts-expect-error - Next-Intl typing for dynamic routes returned by usePathname
-        router.replace({ pathname, params }, { locale: nextLocale });
+        href: window.location.search
+          ? { pathname, params, query }
+          : { pathname, params },
+        locale: nextLocale,
       });
+      openInLocale(url, nextLocale);
     },
-    [locale, pathname, params, router, startTransition],
+    [locale, pathname, params],
   );
 
   // Close on outside click
@@ -110,7 +119,6 @@ const LocaleSelector: FC<LocaleSelectorProps> = ({ inverted = false }) => {
   }, [isOpen]);
 
   const handleTriggerClick = () => {
-    if (isPending) return;
     setIsOpen((prev) => {
       const next = !prev;
       if (next) {
@@ -171,20 +179,23 @@ const LocaleSelector: FC<LocaleSelectorProps> = ({ inverted = false }) => {
       <button
         ref={triggerRef}
         type="button"
+        role="combobox"
         data-testid="locale-selector"
         aria-label={triggerAriaLabel}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
         aria-controls={isOpen ? listboxId : undefined}
-        aria-busy={isPending}
-        disabled={isPending}
+        aria-activedescendant={
+          isOpen && focusedLocale
+            ? `${listboxId}-option-${focusedLocale}`
+            : undefined
+        }
         onClick={handleTriggerClick}
         className={cn(
           headerPillControlStyles(inverted, { active: isOpen }),
           "gap-1 py-0! pr-1.5 pl-2",
           "h-11! min-h-11! text-sm!",
           "[&>svg:last-child]:size-3 [&>svg:last-child]:opacity-60",
-          isPending && "opacity-70",
         )}
       >
         <Globe aria-hidden className="size-3.5 shrink-0 opacity-80" />

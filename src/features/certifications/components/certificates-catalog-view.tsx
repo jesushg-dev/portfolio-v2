@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  memo,
+  useDeferredValue,
   useState,
   useMemo,
   useEffect,
@@ -11,7 +13,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import {
   ArrowLeft,
-  ArrowRight,
   Search,
   X,
   Eye,
@@ -29,8 +30,10 @@ import { Link, useRouter } from "@/i18n/routing";
 import type { CertificateType } from "@/utils/interfaces/types";
 import Tab from "@/components/custom-ui/custom-tab";
 import TabItem from "@/components/custom-ui/custom-tab/tab-item";
+import { CatalogPreviewDialog } from "@/components/shared/catalog-preview-dialog";
 import { MediaImage } from "@/components/shared/media-image";
 import SkillIcon from "@/features/home/components/skills/skill-icon";
+import { useSearchChangedOutside } from "@/hooks/use-search-changed-outside";
 import CertificateItem from "./certification-item";
 import { formatIssuedDate } from "@/features/certifications/lib/format-issued-date";
 
@@ -48,7 +51,8 @@ export const CERT_TYPES = [
 ] as const;
 
 export type CertTypeFilter = (typeof CERT_TYPES)[number];
-export type CertSortOption = "newest" | "oldest" | "name" | "issuer";
+const CERT_SORTS = ["newest", "oldest", "name", "issuer"] as const;
+export type CertSortOption = (typeof CERT_SORTS)[number];
 
 export const CERT_TYPE_ROUTES = {
   ALL: "/certificates",
@@ -62,7 +66,7 @@ export const CERT_TYPE_ROUTES = {
 export interface CertificatesCatalogViewProps {
   initialCertificates: CertificateType[];
   initialTypeSlug?: string;
-  initialSearchParams?: Record<string, string | string[] | undefined>;
+  initialSearchParams?: Record<string, string>;
 }
 
 interface TypeSegmentButtonsProps {
@@ -145,6 +149,7 @@ interface IssuerChipsProps {
   selectedIssuer: string;
   onSelect: (issuer: string) => void;
   allLabel: string;
+  ariaLabel: string;
 }
 
 export function IssuerChips({
@@ -152,11 +157,12 @@ export function IssuerChips({
   selectedIssuer,
   onSelect,
   allLabel,
+  ariaLabel,
 }: IssuerChipsProps) {
   return (
     <div
       role="group"
-      aria-label="Filter by issuer"
+      aria-label={ariaLabel}
       className="flex flex-wrap justify-center gap-2"
     >
       <button
@@ -187,7 +193,7 @@ export function IssuerChips({
             }`}
           >
             <span>{name}</span>
-            <span className="text-muted-foreground text-sm">({count})</span>
+            <span>({count})</span>
           </button>
         );
       })}
@@ -199,13 +205,19 @@ interface TechChipsProps {
   topTech: { name: string; count: number; image?: string | null }[];
   selectedTech: Set<string>;
   onToggle: (tech: string) => void;
+  ariaLabel: string;
 }
 
-export function TechChips({ topTech, selectedTech, onToggle }: TechChipsProps) {
+export function TechChips({
+  topTech,
+  selectedTech,
+  onToggle,
+  ariaLabel,
+}: TechChipsProps) {
   return (
     <div
       role="group"
-      aria-label="Filter by technology"
+      aria-label={ariaLabel}
       className="flex flex-wrap justify-center gap-2"
     >
       {topTech.map(({ name, count, image }) => {
@@ -230,7 +242,7 @@ export function TechChips({ topTech, selectedTech, onToggle }: TechChipsProps) {
               className="size-4 rounded-xs text-[0.625rem]"
             />
             <span>{name}</span>
-            <span className="text-muted-foreground text-sm">({count})</span>
+            <span>({count})</span>
           </button>
         );
       })}
@@ -278,20 +290,49 @@ function normalizeSearch(text: string): string {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
-function getInitialUrlParam(
-  key: string,
-  initialSearchParams?: Record<string, string | string[] | undefined>,
-): string | null {
-  if (initialSearchParams) {
-    const val = initialSearchParams[key];
-    if (Array.isArray(val)) return val[0] ?? null;
-    return typeof val === "string" ? val : null;
-  }
-  if (typeof window !== "undefined") {
-    return new URLSearchParams(window.location.search).get(key);
-  }
-  return null;
+function getTypeFromSlug(slug?: string): CertTypeFilter {
+  const type = slug?.toUpperCase();
+  return CERT_TYPES.find((candidate) => candidate === type) ?? "ALL";
 }
+
+/** The filters in the address; an unknown value counts as no filter. */
+function readCertificateFilters(search: Record<string, string> = {}) {
+  return {
+    query: search.q ?? "",
+    issuer: search.issuer ?? "ALL",
+    tech: new Set(
+      (search.tech ?? "")
+        .split(",")
+        .map((tech) => tech.trim())
+        .filter(Boolean),
+    ),
+    sort: CERT_SORTS.find((sort) => sort === search.sort) ?? "newest",
+  };
+}
+
+interface CertificatesGridProps {
+  certificates: CertificateType[];
+  onPreview: (certificate: CertificateType) => void;
+}
+
+/** Memoized so that the filters respond before the cards are drawn again. */
+const CertificatesGrid = memo(function CertificatesGrid({
+  certificates,
+  onPreview,
+}: CertificatesGridProps) {
+  return (
+    <ul className="grid list-none grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {certificates.map((certificate) => (
+        <li key={certificate.id} className="flex justify-center">
+          <CertificateItem
+            {...certificate}
+            onPreview={() => onPreview(certificate)}
+          />
+        </li>
+      ))}
+    </ul>
+  );
+});
 
 export function CertificatesCatalogView({
   initialCertificates,
@@ -308,82 +349,69 @@ export function CertificatesCatalogView({
     null,
   );
 
-  const [selectedType, setSelectedType] = useState<CertTypeFilter>(() => {
-    if (initialTypeSlug) {
-      const slugUpper = initialTypeSlug.toUpperCase();
-      if ((CERT_TYPES as readonly string[]).includes(slugUpper)) {
-        return slugUpper as CertTypeFilter;
-      }
-    }
-    const typeParam = getInitialUrlParam("type", initialSearchParams);
-    if (
-      typeParam &&
-      (CERT_TYPES as readonly string[]).includes(typeParam.toUpperCase())
-    ) {
-      return typeParam.toUpperCase() as CertTypeFilter;
-    }
-    return "ALL";
-  });
-
-  const [prevTypeSlug, setPrevTypeSlug] = useState(initialTypeSlug);
-  if (initialTypeSlug !== prevTypeSlug) {
-    setPrevTypeSlug(initialTypeSlug);
-    const slugUpper = initialTypeSlug ? initialTypeSlug.toUpperCase() : "";
-    setSelectedType(
-      (CERT_TYPES as readonly string[]).includes(slugUpper)
-        ? (slugUpper as CertTypeFilter)
-        : "ALL",
-    );
+  // The category is part of the path; the other filters go in the query.
+  const typeInPath = getTypeFromSlug(initialTypeSlug);
+  const [selectedType, setSelectedType] = useState(typeInPath);
+  const [prevTypeInPath, setPrevTypeInPath] = useState(typeInPath);
+  if (typeInPath !== prevTypeInPath) {
+    setPrevTypeInPath(typeInPath);
+    setSelectedType(typeInPath);
   }
 
-  const [query, setQuery] = useState(
-    () => getInitialUrlParam("q", initialSearchParams) ?? "",
+  const [initialFilters] = useState(() =>
+    readCertificateFilters(initialSearchParams),
   );
-
-  const [selectedIssuer, setSelectedIssuer] = useState<string>(() => {
-    return getInitialUrlParam("issuer", initialSearchParams) ?? "ALL";
-  });
-
-  const [selectedTech, setSelectedTech] = useState<Set<string>>(() => {
-    const techParam = getInitialUrlParam("tech", initialSearchParams);
-    if (!techParam) return new Set();
-    return new Set(
-      techParam
-        .split(",")
-        .map((tech) => tech.trim())
-        .filter(Boolean),
-    );
-  });
-
-  const [sort, setSort] = useState<CertSortOption>(() => {
-    const sortParam = getInitialUrlParam("sort", initialSearchParams);
-    return sortParam &&
-      ["newest", "oldest", "name", "issuer"].includes(sortParam)
-      ? (sortParam as CertSortOption)
-      : "newest";
-  });
+  const [query, setQuery] = useState(initialFilters.query);
+  const [selectedIssuer, setSelectedIssuer] = useState(initialFilters.issuer);
+  const [selectedTech, setSelectedTech] = useState(initialFilters.tech);
+  const [sort, setSort] = useState(initialFilters.sort);
 
   const [shownCount, setShownCount] = useState(PAGE_SIZE);
 
-  // Sync state changes with URL query parameters
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const urlParams = new URLSearchParams();
-    if (query) urlParams.set("q", query);
-    if (selectedType !== "ALL")
-      urlParams.set("type", selectedType.toLowerCase());
-    if (selectedIssuer !== "ALL") urlParams.set("issuer", selectedIssuer);
+  const urlQuery = useMemo(() => {
+    const urlParams: Record<string, string> = {};
+    if (query) urlParams.q = query;
+    if (selectedIssuer !== "ALL") urlParams.issuer = selectedIssuer;
     if (selectedTech.size > 0)
-      urlParams.set("tech", Array.from(selectedTech).join(","));
-    if (sort !== "newest") urlParams.set("sort", sort);
+      urlParams.tech = Array.from(selectedTech).join(",");
+    if (sort !== "newest") urlParams.sort = sort;
+    return urlParams;
+  }, [query, selectedIssuer, selectedTech, sort]);
 
-    const searchString = urlParams.toString();
-    const newUrl = searchString
-      ? `${window.location.pathname}?${searchString}`
-      : window.location.pathname;
+  const ownSearch = useMemo(
+    () => new URLSearchParams(urlQuery).toString(),
+    [urlQuery],
+  );
+  const writtenSearchRef = useRef<string | null>(null);
 
-    window.history.replaceState(null, "", newUrl);
-  }, [query, selectedType, selectedIssuer, selectedTech, sort]);
+  // Keep the filters in the address. While a category loads, its own
+  // navigation carries them: replacing the address would cancel it.
+  useEffect(() => {
+    if (selectedType !== typeInPath) return;
+    if (ownSearch === writtenSearchRef.current) return;
+    writtenSearchRef.current = ownSearch;
+    if (ownSearch === window.location.search.slice(1)) return;
+    window.history.replaceState(
+      null,
+      "",
+      ownSearch
+        ? `${window.location.pathname}?${ownSearch}`
+        : window.location.pathname,
+    );
+  }, [ownSearch, selectedType, typeInPath]);
+
+  useSearchChangedOutside(
+    new URLSearchParams(initialSearchParams).toString(),
+    ownSearch,
+    (search) => {
+      const filters = readCertificateFilters(Object.fromEntries(search));
+      setQuery(filters.query);
+      setSelectedIssuer(filters.issuer);
+      setSelectedTech(filters.tech);
+      setSort(filters.sort);
+      setShownCount(PAGE_SIZE);
+    },
+  );
 
   // Keyboard shortcut '/' to search
   useEffect(() => {
@@ -549,12 +577,12 @@ export function CertificatesCatalogView({
     (type: CertTypeFilter) => {
       setSelectedType(type);
       setShownCount(PAGE_SIZE);
-      const targetRoute = CERT_TYPE_ROUTES[type];
-      if (targetRoute) {
-        router.push(targetRoute, { scroll: false });
-      }
+      router.push(
+        { pathname: CERT_TYPE_ROUTES[type], query: urlQuery },
+        { scroll: false },
+      );
     },
-    [router],
+    [router, urlQuery],
   );
 
   const handleSearchChange = useCallback((e: ChangeEvent<HTMLInputElement>) => {
@@ -591,7 +619,10 @@ export function CertificatesCatalogView({
     setSelectedType("ALL");
     setSort("newest");
     setShownCount(PAGE_SIZE);
-  }, []);
+    if (typeInPath !== "ALL") {
+      router.push(CERT_TYPE_ROUTES.ALL, { scroll: false });
+    }
+  }, [router, typeInPath]);
 
   const handleLoadMore = useCallback(() => {
     setShownCount((prev) => prev + PAGE_SIZE);
@@ -618,6 +649,17 @@ export function CertificatesCatalogView({
   const visibleCertificates = useMemo(() => {
     return filteredCertificates.slice(0, shownCount);
   }, [filteredCertificates, shownCount]);
+  const gridCertificates = useDeferredValue(visibleCertificates);
+
+  const handlePreview = useCallback(
+    (certificate: CertificateType) => {
+      const index = filteredCertificates.findIndex(
+        ({ id }) => id === certificate.id,
+      );
+      setActivePreviewIndex(index >= 0 ? index : null);
+    },
+    [filteredCertificates],
+  );
 
   const remainingCount =
     filteredCertificates.length - visibleCertificates.length;
@@ -647,24 +689,6 @@ export function CertificatesCatalogView({
     setActivePreviewIndex(null);
   }, []);
 
-  // Keyboard navigation when modal is open
-  useEffect(() => {
-    if (activePreviewIndex === null) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        handleClose();
-      } else if (e.key === "ArrowLeft") {
-        handlePrev();
-      } else if (e.key === "ArrowRight") {
-        handleNext();
-      }
-    };
-
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activePreviewIndex, handleClose, handleNext, handlePrev]);
-
   const handleCopyCredentialId = useCallback(() => {
     if (activeCert?.idCredential) {
       void navigator.clipboard.writeText(activeCert.idCredential);
@@ -689,7 +713,9 @@ export function CertificatesCatalogView({
             {t("subtitle")}
           </p>
           <h1 className="text-foreground mx-auto max-w-2xl text-4xl leading-tight font-bold tracking-tight sm:text-5xl lg:text-6xl">
-            {t("catalog.pageTitle")}
+            {selectedType === "ALL"
+              ? t("catalog.pageTitle")
+              : t("categoryMetaTitle", { category: typeLabels[selectedType] })}
           </h1>
           <p className="text-muted-foreground mx-auto mt-4 max-w-2xl text-base leading-relaxed sm:text-lg">
             {t("catalog.pageSubtitle")}
@@ -767,6 +793,7 @@ export function CertificatesCatalogView({
                   selectedIssuer={selectedIssuer}
                   onSelect={handleIssuerSelect}
                   allLabel={t("catalog.allIssuers")}
+                  ariaLabel={t("catalog.issuerLabel")}
                 />
               </div>
 
@@ -778,6 +805,7 @@ export function CertificatesCatalogView({
                   topTech={topTech}
                   selectedTech={selectedTech}
                   onToggle={handleToggleTech}
+                  ariaLabel={t("catalog.techLabel")}
                 />
               </div>
             </div>
@@ -824,16 +852,10 @@ export function CertificatesCatalogView({
               onClear={handleClearFilters}
             />
           ) : (
-            <ul className="grid list-none grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-              {visibleCertificates.map((certificate, idx) => (
-                <li key={certificate.id} className="flex justify-center">
-                  <CertificateItem
-                    {...certificate}
-                    onPreview={() => setActivePreviewIndex(idx)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <CertificatesGrid
+              certificates={gridCertificates}
+              onPreview={handlePreview}
+            />
           )}
 
           {/* Pagination Load More */}
@@ -849,142 +871,126 @@ export function CertificatesCatalogView({
             </div>
           ) : null}
         </div>
+
+        <nav
+          aria-label={t("types.filtersAriaLabel")}
+          className="border-border/60 mt-16 flex flex-wrap justify-center gap-x-6 border-t pt-6"
+        >
+          {CERT_TYPES.map((type) => (
+            <Link
+              key={type}
+              href={CERT_TYPE_ROUTES[type]}
+              aria-current={type === selectedType ? "page" : undefined}
+              className="text-muted-foreground hover:text-foreground aria-[current]:text-primary inline-flex min-h-11 min-w-11 items-center justify-center text-sm font-medium transition-colors"
+            >
+              {typeLabels[type]}
+            </Link>
+          ))}
+        </nav>
       </section>
 
       {/* Modal Dialog (from Prototype) */}
       {activeCert !== null ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={activeCert.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-md"
-          onClick={handleClose}
+        <CatalogPreviewDialog
+          title={activeCert.title}
+          index={activePreviewIndex ?? 0}
+          total={filteredCertificates.length}
+          labels={{
+            previous: t("catalog.previous"),
+            next: t("catalog.next"),
+            close: t("catalog.closeModal"),
+          }}
+          onPrevious={handlePrev}
+          onNext={handleNext}
+          onClose={handleClose}
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="bg-background border-border/80 text-foreground relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border p-6 shadow-2xl sm:p-8"
-          >
-            {/* Top Header Bar (.dh) */}
-            <div className="border-border/60 flex items-center justify-between border-b pb-4">
-              <span className="text-muted-foreground font-mono text-sm">
-                {(activePreviewIndex ?? 0) + 1} / {filteredCertificates.length}
-              </span>
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={handlePrev}
-                  aria-label={t("catalog.previous")}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  aria-label={t("catalog.next")}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors"
-                >
-                  <ArrowRight className="size-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleClose}
-                  aria-label={t("catalog.closeModal")}
-                  className="text-muted-foreground hover:text-foreground hover:bg-muted/40 ml-1 inline-flex size-9 cursor-pointer items-center justify-center rounded-full transition-colors"
-                >
-                  <X className="size-4" />
-                </button>
-              </div>
+          {/* Two-Column Detail View (.dmw) */}
+          <div className="mt-6 grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[1.3fr_1fr]">
+            {/* Left: Certificate Preview (.dp) */}
+            <div className="border-border/80 relative aspect-[1.414] w-full overflow-hidden rounded-2xl border bg-white shadow-xl">
+              <MediaImage
+                src={
+                  activeCert.image ??
+                  "https://res.cloudinary.com/js-media/image/upload/v1691171515/portfolio/certificates/placeholder_tovcyh.webp"
+                }
+                alt={activeCert.title}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover"
+              />
             </div>
 
-            {/* Two-Column Detail View (.dmw) */}
-            <div className="mt-6 grid grid-cols-1 items-center gap-8 sm:gap-10 md:grid-cols-[1.3fr_1fr]">
-              {/* Left: Certificate Preview (.dp) */}
-              <div className="border-border/80 relative aspect-[1.414] w-full overflow-hidden rounded-2xl border bg-white shadow-xl">
-                <MediaImage
-                  src={
-                    activeCert.image ??
-                    "https://res.cloudinary.com/js-media/image/upload/v1691171515/portfolio/certificates/placeholder_tovcyh.webp"
-                  }
-                  alt={activeCert.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover"
-                />
-              </div>
+            {/* Right: Certificate Information (.di) */}
+            <div>
+              <p className="text-muted-foreground text-sm font-normal">
+                {activeCert.company}
+                {activeCert.issuedDate
+                  ? ` · ${formatIssuedDate(activeCert.issuedDate, locale)}`
+                  : ""}
+              </p>
 
-              {/* Right: Certificate Information (.di) */}
-              <div>
-                <p className="text-muted-foreground text-sm font-normal">
-                  {activeCert.company}
-                  {activeCert.issuedDate
-                    ? ` · ${formatIssuedDate(activeCert.issuedDate, locale)}`
-                    : ""}
-                </p>
+              <h2 className="text-foreground mt-1.5 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
+                {activeCert.title}
+              </h2>
 
-                <h2 className="text-foreground mt-1.5 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
-                  {activeCert.title}
-                </h2>
+              {activeCert.skills && activeCert.skills.length > 0 ? (
+                <div className="mt-4 flex flex-wrap gap-2">
+                  {activeCert.skills.map((skill) => (
+                    <span
+                      key={skill.id}
+                      className="border-border/80 bg-muted/40 text-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm"
+                    >
+                      <SkillIcon
+                        image={skill.image}
+                        title={skill.title}
+                        tile
+                        size="sm"
+                        className="size-4 rounded-xs text-[0.625rem]"
+                      />
+                      <span>{skill.title}</span>
+                    </span>
+                  ))}
+                </div>
+              ) : null}
 
-                {activeCert.skills && activeCert.skills.length > 0 ? (
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {activeCert.skills.map((skill) => (
-                      <span
-                        key={skill.id}
-                        className="border-border/80 bg-muted/40 text-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm"
-                      >
-                        <SkillIcon
-                          image={skill.image}
-                          title={skill.title}
-                          tile
-                          size="sm"
-                          className="size-4 rounded-xs text-[0.625rem]"
-                        />
-                        <span>{skill.title}</span>
-                      </span>
-                    ))}
-                  </div>
+              {activeCert.idCredential ? (
+                <div className="mt-6">
+                  <p className="text-muted-foreground mb-1 text-sm font-semibold tracking-wider uppercase">
+                    {t("catalog.credentialId")}
+                  </p>
+                  <p className="text-foreground font-mono text-sm break-all select-all">
+                    {activeCert.idCredential}
+                  </p>
+                </div>
+              ) : null}
+
+              {/* Action Buttons (.da) */}
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                {activeCert.url ? (
+                  <a
+                    href={activeCert.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition-all hover:brightness-110"
+                  >
+                    <span>{t("seeCertificate")}</span>
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  </a>
                 ) : null}
 
                 {activeCert.idCredential ? (
-                  <div className="mt-6">
-                    <p className="text-muted-foreground mb-1 text-sm font-semibold tracking-wider uppercase">
-                      {t("catalog.credentialId")}
-                    </p>
-                    <p className="text-foreground font-mono text-sm break-all select-all">
-                      {activeCert.idCredential}
-                    </p>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyCredentialId}
+                    className="border-border/80 hover:bg-muted/40 text-foreground inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all"
+                  >
+                    <span>{t("catalog.copyId")}</span>
+                  </button>
                 ) : null}
-
-                {/* Action Buttons (.da) */}
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  {activeCert.url ? (
-                    <a
-                      href={activeCert.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="bg-primary text-primary-foreground inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium transition-all hover:brightness-110"
-                    >
-                      <span>{t("seeCertificate")}</span>
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
-                    </a>
-                  ) : null}
-
-                  {activeCert.idCredential ? (
-                    <button
-                      type="button"
-                      onClick={handleCopyCredentialId}
-                      className="border-border/80 hover:bg-muted/40 text-foreground inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-5 py-2.5 text-sm font-medium transition-all"
-                    >
-                      <span>{t("catalog.copyId")}</span>
-                    </button>
-                  ) : null}
-                </div>
               </div>
             </div>
           </div>
-        </div>
+        </CatalogPreviewDialog>
       ) : null}
     </div>
   );

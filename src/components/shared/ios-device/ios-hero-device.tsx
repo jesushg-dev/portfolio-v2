@@ -15,7 +15,9 @@ import { useBodyOverlayLock } from "@/hooks/use-body-overlay-lock";
 import { IOSDeviceMockup, IOSHomeBar } from "@/components/shared/ios-device";
 import { IOSDeviceCanvas } from "@/components/shared/ios-device/ios-device-canvas";
 import { IOSDeviceRotationControl } from "./ios-device-rotation-control";
+import { DEFAULT_PHONE_LABELS } from "./phone-labels";
 import type { PhoneProfile, PhoneRenderer } from "./ios-device-renderer";
+import { GITHUB_PROFILE_URL, LINKEDIN_PROFILE_URL } from "@/lib/seo/site";
 import { TRPCReactProvider } from "@/trpc/react";
 import { useLiveWeather } from "./hooks/use-live-weather";
 import styles from "./hero-phone.module.css";
@@ -76,6 +78,7 @@ function IOSHeroDeviceContent({
   backdrop,
   staticPortrait,
 }: IOSHeroDeviceProps) {
+  const labels = profile.labels ?? DEFAULT_PHONE_LABELS;
   const track = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const appSurface = useRef<HTMLDivElement>(null);
@@ -375,71 +378,71 @@ function IOSHeroDeviceContent({
                   onMouseEnter={preloadSpotify}
                   onFocus={preloadSpotify}
                   hidden={spotifyOpen}
-                  title="Open Spotify"
+                  title={labels.openSpotify}
                 >
-                  <span className="sr-only">Spotify</span>
+                  <span className="sr-only">{labels.openSpotify}</span>
                 </button>
                 {!spotifyOpen && (
                   <>
                     <a
                       href="#skills"
                       className={styles.terminalApp}
-                      title="Terminal / Skills"
+                      title={labels.openSkills}
                     >
-                      <span className="sr-only">Terminal</span>
+                      <span className="sr-only">{labels.openSkills}</span>
                     </a>
                     <a
                       href="#portfolio"
                       className={styles.projectsApp}
-                      title="Projects & Case Studies"
+                      title={labels.openProjects}
                     >
-                      <span className="sr-only">Projects</span>
+                      <span className="sr-only">{labels.openProjects}</span>
                     </a>
                     <a
                       href="#experience"
                       className={styles.cvApp}
-                      title="Experience & CV"
+                      title={labels.openCv}
                     >
-                      <span className="sr-only">CV</span>
+                      <span className="sr-only">{labels.openCv}</span>
                     </a>
                     <a
                       href="#blog"
                       className={styles.blogApp}
-                      title="Blog & Articles"
+                      title={labels.openBlog}
                     >
-                      <span className="sr-only">Blog</span>
+                      <span className="sr-only">{labels.openBlog}</span>
                     </a>
                     <a
-                      href="https://github.com/jesushg"
+                      href={GITHUB_PROFILE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.codeApp}
-                      title="GitHub Profile"
+                      title={labels.openGithub}
                     >
-                      <span className="sr-only">Code</span>
+                      <span className="sr-only">{labels.openGithub}</span>
                     </a>
                     <a
-                      href="https://linkedin.com/in/jesushg"
+                      href={LINKEDIN_PROFILE_URL}
                       target="_blank"
                       rel="noopener noreferrer"
                       className={styles.linkedInApp}
-                      title="LinkedIn Profile"
+                      title={labels.openLinkedin}
                     >
-                      <span className="sr-only">LinkedIn</span>
+                      <span className="sr-only">{labels.openLinkedin}</span>
                     </a>
                     <a
                       href="#contact"
                       className={styles.mailApp}
-                      title="Contact Jesús"
+                      title={labels.openContact}
                     >
-                      <span className="sr-only">Mail</span>
+                      <span className="sr-only">{labels.openContact}</span>
                     </a>
                     <a
                       href="#experience"
                       className={styles.profileWidgetApp}
-                      title="Profile Highlights"
+                      title={labels.openCv}
                     >
-                      <span className="sr-only">Profile Highlights</span>
+                      <span className="sr-only">{labels.openCv}</span>
                     </a>
                     <button
                       type="button"
@@ -449,9 +452,11 @@ function IOSHeroDeviceContent({
                           (prev ?? liveWeather.unit) === "C" ? "F" : "C",
                         );
                       }}
-                      title={`Toggle Weather Unit (°${(unitOverride ?? liveWeather.unit) === "C" ? "F" : "C"})`}
+                      title={labels.toggleWeatherUnit}
                     >
-                      <span className="sr-only">Toggle Weather Unit</span>
+                      <span className="sr-only">
+                        {labels.toggleWeatherUnit}
+                      </span>
                     </button>
                   </>
                 )}
@@ -471,7 +476,7 @@ function IOSHeroDeviceContent({
                     onFocus={preloadSpotify}
                     hidden={spotifyOpen}
                   >
-                    <span className="sr-only">Spotify</span>
+                    <span className="sr-only">{labels.openSpotify}</span>
                   </button>
                   {spotifyOpen && !hasWebGL && (
                     <HeroSpotifyScreen onClose={closeSpotify} />

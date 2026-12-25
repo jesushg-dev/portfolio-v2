@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Link } from "@/i18n/routing";
 import { SCHEDULE_PATH } from "@/utils/calendly-url";
+import { mapsSearchHref, phoneHref } from "@/utils/contact-links";
 import type { LocalizedCvData } from "./types";
 
 interface IContactMeProps {
@@ -29,9 +30,9 @@ const buildHref = (type: CvContactType, value: string) => {
     case "EMAIL":
       return value.startsWith("mailto:") ? value : `mailto:${value}`;
     case "PHONE":
-      return value.startsWith("tel:")
-        ? value
-        : `tel:${value.replace(/[^+\d]/g, "")}`;
+      return phoneHref(value);
+    case "LOCATION":
+      return mapsSearchHref(value);
     case "CALENDLY":
       return SCHEDULE_PATH;
     default:

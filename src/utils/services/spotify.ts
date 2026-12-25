@@ -6,16 +6,11 @@ import type {
   QueueResponse,
   RecentlyPlayedResponse,
 } from "@/utils/interfaces/spotify";
-import type { Track } from "@/utils/interfaces/spotify/entities";
 import {
   clearSpotifyAccessTokenCache,
   getSpotifyAccessTokenForUser,
   getSpotifyConnectionForUser,
 } from "@/lib/spotify/connection";
-
-import type { SpotifyResponse } from "@/utils/interfaces/spotify";
-
-export type TimeRangeType = "short_term" | "medium_term" | "long_term";
 
 const URL_SPOTIFY = "https://api.spotify.com/";
 
@@ -147,15 +142,3 @@ export const getQueue = async (userId: string) =>
 const RECENTLY_PLAYED_ENDPOINT = `${URL_SPOTIFY}v1/me/player/recently-played?limit=3`;
 export const getRecentlyPlayed = async (userId: string) =>
   buildSpotifyRequest<RecentlyPlayedResponse>(userId, RECENTLY_PLAYED_ENDPOINT);
-
-const TOP_TRACKS_ENDPOINT = "v1/me/top/tracks";
-export const getTopTracks = async (
-  userId: string,
-  timeRange: TimeRangeType,
-  limit: number,
-  offset: number,
-) =>
-  buildSpotifyRequest<SpotifyResponse<Track>>(
-    userId,
-    `${URL_SPOTIFY}${TOP_TRACKS_ENDPOINT}?time_range=${timeRange}&limit=${limit}&offset=${offset}`,
-  );

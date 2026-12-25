@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://www.jesushg.com";
+import { resolveSocialImage } from "./social-image";
+
+export { SITE_URL } from "./site-url";
+
+export const OWNER_NAME = "Jesús Hernández";
 
 export const SITE_NAME = "Jesús Hernández Portfolio";
 
@@ -9,9 +13,15 @@ export const DEFAULT_OG_IMAGE =
 
 export const TWITTER_HANDLE = "@jesus_hg";
 
+export const TWITTER_PROFILE_URL = "https://twitter.com/jesus_hg";
+
+export const GITHUB_PROFILE_URL = "https://github.com/jesushg-dev";
+
+export const LINKEDIN_PROFILE_URL = "https://www.linkedin.com/in/jesushg-dev";
+
 interface SocialMetadataInput {
   title: string;
-  description: string;
+  description?: string;
   url: string;
   imageUrl?: string;
   imageAlt?: string;
@@ -26,7 +36,7 @@ export function buildSocialMetadata({
   imageAlt,
   siteName = SITE_NAME,
 }: SocialMetadataInput): Pick<Metadata, "openGraph" | "twitter"> {
-  const alt = imageAlt ?? title;
+  const image = resolveSocialImage(imageUrl);
 
   return {
     openGraph: {
@@ -35,14 +45,14 @@ export function buildSocialMetadata({
       url,
       siteName,
       type: "website",
-      images: [{ url: imageUrl, alt }],
+      images: [{ ...image, alt: imageAlt ?? title }],
     },
     twitter: {
       card: "summary_large_image",
-      site: TWITTER_HANDLE,
+      site: siteName === SITE_NAME ? TWITTER_HANDLE : undefined,
       title,
       description,
-      images: [imageUrl],
+      images: [image.url],
     },
   };
 }

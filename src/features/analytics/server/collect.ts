@@ -11,13 +11,17 @@ import {
   utcDay,
 } from "@/features/analytics/lib/utc-day";
 import { auth } from "@/lib/auth";
-import { getClientIpFromHeaders, hashClientIp } from "@/lib/http/client-ip";
+import {
+  getClientCountryFromHeaders,
+  getClientIpFromHeaders,
+  hashClientIp,
+} from "@/lib/http/client-ip";
 import { consumeFixedWindowLimit } from "@/lib/rate-limit/consume-fixed-window";
 import {
   getPrimaryDomain,
+  parseTenantSlug,
   requestHostFromHeaders,
 } from "@/lib/tenant/parse-host";
-import { resolveTenantIdentity } from "@/lib/tenant/resolve-identity";
 import { db } from "@/server/db";
 
 export const collectPayloadSchema = z.object({
@@ -114,15 +118,14 @@ export async function handleAnalyticsCollect(
     if (!parsed.success) return emptyResponse();
 
     const headers = request.headers;
-    const identity = resolveTenantIdentity({
-      host: requestHostFromHeaders(headers),
-      primaryDomain: getPrimaryDomain(),
-    });
+    const slug = parseTenantSlug(
+      requestHostFromHeaders(headers),
+      getPrimaryDomain(),
+    );
 
-    const profile =
-      identity.type === "slug"
-        ? await db.profile.findUnique({ where: { username: identity.slug } })
-        : await db.profile.findFirst({ where: { isPrimary: true } });
+    const profile = slug
+      ? await db.profile.findUnique({ where: { username: slug } })
+      : await db.profile.findFirst({ where: { isPrimary: true } });
     if (!profile) return emptyResponse();
 
     if (hasOwnerOptOutCookie(headers)) return emptyResponse();
@@ -162,7 +165,7 @@ export async function handleAnalyticsCollect(
       userId: profile.userId,
       date: utcDay(),
       path: analyticsPath,
-      country: normalizeCountryCode(headers.get("x-vercel-ip-country")),
+      country: normalizeCountryCode(getClientCountryFromHeaders(headers)),
       referrerHost: referrerHostFromUrl(parsed.data.referrer, host),
       isNewVisit: parsed.data.isNewVisit,
     });

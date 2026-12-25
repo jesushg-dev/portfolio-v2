@@ -11,6 +11,16 @@ jest.mock("next-intl/server", () => ({
 jest.mock("@/lib/public-site/locale", () => ({
   getPublicLocale: jest.fn().mockResolvedValue("es"),
 }));
+jest.mock("@/lib/hero/get-cached-hero-public", () => ({
+  getCachedHeroPublic: jest.fn().mockResolvedValue(null),
+}));
+jest.mock("@/lib/public-site/site-owner", () => ({
+  getSiteOwner: jest.fn().mockResolvedValue({
+    name: "Jes\u00fas Hern\u00e1ndez",
+    url: "https://jesushg.com",
+    isPrimary: true,
+  }),
+}));
 jest.mock("@/trpc/server", () => ({
   api: {
     portfolio: {

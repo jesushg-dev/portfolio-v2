@@ -1,6 +1,7 @@
 import { ArrowRight, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import { Link } from "@/i18n/routing";
 import type { SkillType, SkillTypeType } from "@/utils/interfaces/types";
 import { skillSlugFromTitle } from "@/utils/tools/skill-slug";
@@ -96,7 +97,7 @@ export default function SkillsTerminal({ skills }: SkillsTerminalProps) {
               </dt>
               <dd className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base font-semibold tracking-tight sm:text-lg md:text-xl">
                 {row.skills.map(({ id, title }, i) => (
-                  <Link
+                  <HoverPrefetchLink
                     key={id}
                     href={{
                       pathname: "/skills/[slug]",
@@ -111,7 +112,7 @@ export default function SkillsTerminal({ skills }: SkillsTerminalProps) {
                     )}
                   >
                     {title}
-                  </Link>
+                  </HoverPrefetchLink>
                 ))}
               </dd>
             </div>

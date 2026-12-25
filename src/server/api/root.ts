@@ -22,16 +22,12 @@ import { interviewPrepAdminRouter } from "@/features/resume-engine/server/interv
 import { integrationsAdminRouter } from "@/features/integrations/server/integrations-admin.router";
 import { seedExportRouter } from "@/features/data-export/server/seed-export/seed-export.router";
 
-import { analyticsRouter } from "@/features/analytics/server/analytics.router";
 import { analyticsAdminRouter } from "@/features/analytics/server/analytics-admin.router";
 import { blogAdminRouter } from "@/features/blog/server/blog-admin.router";
-import { geoRouter } from "@/server/api/routers/geo";
 
 export const appRouter = createTRPCRouter({
   ...publicRouters,
-  geo: geoRouter,
   blogAdmin: blogAdminRouter,
-  analytics: analyticsRouter,
   analyticsAdmin: analyticsAdminRouter,
   appLanguagesAdmin: appLanguagesAdminRouter,
   projectsAdmin: projectsAdminRouter,

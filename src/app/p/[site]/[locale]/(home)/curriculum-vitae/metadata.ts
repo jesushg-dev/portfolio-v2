@@ -3,9 +3,8 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "next-intl";
 
 import { createLocalizedFieldResolver } from "@/lib/i18n/localized-display";
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
-import { buildSocialMetadata } from "@/lib/seo/site";
-import { resolveTenant } from "@/lib/tenant/resolve";
+import { buildPublicPageMetadata } from "@/lib/public-site/metadata";
+import { resolvePublicTenant } from "@/lib/public-site/tenant";
 import { isPublicCvVisible } from "@/lib/tenant/public-cv";
 import { getPublicCvPageData } from "@/features/cv/lib/get-public-cv-page-data";
 
@@ -16,16 +15,12 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const appLocale = locale as Locale;
-  const t = await getTranslations({
-    locale: appLocale,
-    namespace: "curriculum",
-  });
+  const [t, tenant] = await Promise.all([
+    getTranslations({ locale: appLocale, namespace: "curriculum" }),
+    resolvePublicTenant(),
+  ]);
 
-  const tenant = await resolveTenant();
-  let title = t("title");
-  let description = "";
-
-  if (tenant && !isPublicCvVisible(tenant)) {
+  if (!tenant || !isPublicCvVisible(tenant)) {
     return {
       title: t("unpublished.title"),
       description: t("unpublished.description"),
@@ -33,32 +28,17 @@ export async function generateMetadata({
     };
   }
 
-  if (tenant) {
-    const [appLanguages, , header, aboutMe] = await getPublicCvPageData(
-      tenant.userId,
-      false,
-    );
-
-    if (header?.fullName) {
-      title = `${header.fullName} - Curriculum Vitae`;
-    }
-
-    const field = createLocalizedFieldResolver(appLanguages, locale);
-    description = field(aboutMe?.translations, "aboutMe");
-  }
-
-  const alternates = await buildPublicAlternates(
-    appLocale,
-    "/curriculum-vitae",
+  const [appLanguages, , header, aboutMe] = await getPublicCvPageData(
+    tenant.userId,
   );
-  const canonicalUrl = alternates.canonical;
+  const field = createLocalizedFieldResolver(appLanguages, locale);
 
-  return {
-    title,
-    description: description || undefined,
-    alternates,
-    ...(description
-      ? buildSocialMetadata({ title, description, url: canonicalUrl })
-      : {}),
-  };
+  return buildPublicPageMetadata({
+    locale: appLocale,
+    href: "/curriculum-vitae",
+    title: header?.fullName
+      ? t("metaTitle", { name: header.fullName })
+      : t("title"),
+    description: field(aboutMe?.translations, "aboutMe"),
+  });
 }

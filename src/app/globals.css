@@ -11,6 +11,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --text-color-primary: var(--primary-text);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -197,6 +198,8 @@
     --popover-foreground: var(--color-primaryText-500);
     --primary: var(--color-primary-800);
     --primary-foreground: #ffffff;
+    /* Primary used as text. Dark themes lighten it to reach WCAG AAA. */
+    --primary-text: var(--primary);
     --secondary: var(--color-primaryLight-500);
     --secondary-foreground: var(--color-primaryText-500);
     --muted: var(--color-background-200);
@@ -226,6 +229,7 @@
   [data-theme="orange-dark"],
   [data-theme="christmas-dark"] {
     --success: #34d399;
+    --primary-text: color-mix(in oklab, var(--color-primary-500) 70%, white);
     --positive: #a3e635;
     --warning: #fbbf24;
   }
@@ -236,6 +240,24 @@
   ::backdrop,
   ::file-selector-button {
     border-color: var(--border, currentColor);
+  }
+
+  /* A long Dutch compound must not make the page wider than a phone. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    overflow-wrap: break-word;
+  }
+
+  @supports (hyphenate-limit-chars: 18 8 8) {
+    h1,
+    h2,
+    h3,
+    h4 {
+      hyphens: auto;
+      hyphenate-limit-chars: 18 8 8;
+    }
   }
 
   /*========== GLOBAL VARIABLES ==========*/
@@ -879,6 +901,20 @@
     --border: var(--color-divider-300);
     --input: var(--color-divider-300);
     --primary: var(--color-primary-500);
+  }
+
+  /* Darker than the palette so that white button text reaches WCAG AA. */
+  [data-theme="main-dark"] {
+    --primary: #2f6fe4;
+  }
+
+  [data-theme="christmas-dark"] {
+    --primary: #d93636;
+  }
+
+  /* White is not readable on this orange. */
+  [data-theme="orange-dark"] {
+    --primary-foreground: #140a00;
   }
 }
 
@@ -1582,7 +1618,9 @@ video::-webkit-media-controls {
   .a-float,
   .a-spin,
   .a-dot,
-  .a-wheel {
+  .a-wheel,
+  .animate-ping,
+  .animate-pulse {
     animation: none !important;
   }
 }
@@ -1706,6 +1744,13 @@ video::-webkit-media-controls {
 .btn-primary-glow:hover {
   filter: brightness(1.1);
   transform: translateY(-0.0625rem);
+}
+
+/* Their shadow is forced, which hides a focus ring drawn with a shadow. */
+.btn-glass:focus-visible,
+.btn-primary-glow:focus-visible {
+  outline: 0.125rem solid var(--foreground);
+  outline-offset: 0.1875rem;
 }
 
 .glass-card {

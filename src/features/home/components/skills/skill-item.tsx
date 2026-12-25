@@ -2,7 +2,7 @@
 
 import type { FC } from "react";
 
-import { Link } from "@/i18n/routing";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
 import { cn } from "@/lib/utils";
 import { skillSlugFromTitle } from "@/utils/tools/skill-slug";
 import SkillIcon from "./skill-icon";
@@ -15,7 +15,7 @@ interface SkillItemProps {
 
 const SkillItem: FC<SkillItemProps> = ({ image, title, featured }) => {
   return (
-    <Link
+    <HoverPrefetchLink
       href={{
         pathname: "/skills/[slug]",
         params: { slug: skillSlugFromTitle(title) },
@@ -35,7 +35,7 @@ const SkillItem: FC<SkillItemProps> = ({ image, title, featured }) => {
       >
         {title}
       </span>
-    </Link>
+    </HoverPrefetchLink>
   );
 };
 

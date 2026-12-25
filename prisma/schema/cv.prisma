@@ -27,20 +27,6 @@ model CvPdfLink {
   @@unique([userId, locale, paginatePages])
 }
 
-model CvPdfEmailLog {
-  id             String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId         String   @db.ObjectId
-  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ipHash         String
-  recipientEmail String
-  locale         String
-  createdAt      DateTime @default(now())
-
-  @@index([userId, createdAt])
-  @@index([ipHash, createdAt])
-  @@index([recipientEmail, createdAt])
-}
-
 // ============================================================================
 // CV MODELS (per-user, multi-locale via relational *Translation models)
 // ============================================================================
@@ -209,6 +195,8 @@ model CvExperience {
   translations      CvExperienceTranslation[]
   createdAt         DateTime                  @default(now())
   updatedAt         DateTime                  @updatedAt
+
+  @@index([userId])
 }
 
 model CvExperienceTranslation {

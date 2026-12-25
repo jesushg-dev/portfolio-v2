@@ -17,8 +17,8 @@
       },
       {
         "locale": "nl",
-        "description": "Objektorientierte Programmiersprache, unabhängig von der Hardwareplattform.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Java_(Programmiersprache)"
+        "description": "Objectgeoriënteerde programmeertaal, onafhankelijk van het hardwareplatform.",
+        "urlWiki": "https://nl.wikipedia.org/wiki/Java_(programmeertaal)"
       }
     ],
     "featured": false
@@ -41,7 +41,7 @@
       },
       {
         "locale": "nl",
-        "description": "Allgemeine serverseitige Skriptsprache, die ursprünglich für die Webentwicklung zur Erstellung dynamischer Webseiten entwickelt wurde.",
+        "description": "Algemene scripttaal voor de server, oorspronkelijk ontworpen om dynamische webpagina's te maken.",
         "urlWiki": "https://nl.wikipedia.org/wiki/PHP"
       }
     ],
@@ -65,7 +65,7 @@
       },
       {
         "locale": "nl",
-        "description": "Objektorientierte Programmiersprache, die von Microsoft als Teil seiner .NET-Initiative entwickelt wurde.",
+        "description": "Objectgeoriënteerde programmeertaal, door Microsoft ontwikkeld als onderdeel van het .NET-initiatief.",
         "urlWiki": "https://nl.wikipedia.org/wiki/C_Sharp"
       }
     ],
@@ -89,8 +89,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-Framework für die Entwicklung von Anwendungen auf der Grundlage des Repository-Musters und der objektorientierten Abbildung (ORM).",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Entity_Framework"
+        "description": "Opensourceframework voor applicaties op basis van het repositorypatroon en object-relational mapping (ORM).",
+        "urlWiki": "https://learn.microsoft.com/ef"
       }
     ],
     "featured": false
@@ -113,7 +113,7 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-Software-Entwicklungsplattform zur Erstellung von Web-, Mobil- und Desktopanwendungen.",
+        "description": "Opensourceplatform voor het ontwikkelen van web-, mobiele en desktopapps.",
         "urlWiki": "https://nl.wikipedia.org/wiki/.NET"
       }
     ],
@@ -137,8 +137,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-Tool zum Entwerfen, Erstellen, Dokumentieren und Verwenden von RESTful-Webdiensten.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Swagger_(Software)"
+        "description": "Opensourcetool voor het ontwerpen, bouwen, documenteren en gebruiken van RESTful webservices.",
+        "urlWiki": "https://swagger.io"
       }
     ],
     "featured": false
@@ -161,7 +161,7 @@
       },
       {
         "locale": "nl",
-        "description": "JavaScript-Laufzeitumgebung, die auf der JavaScript-Engine V8 von Chrome basiert.",
+        "description": "JavaScript-runtime, gebouwd op de V8-engine van Chrome.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Node.js"
       }
     ],
@@ -209,8 +209,8 @@
       },
       {
         "locale": "nl",
-        "description": "Node.js-Framework für Webanwendungen und REST-API. Es ist minimalistisch und flexibel und bietet einen soliden Satz von Funktionen für Web- und Mobile-Anwendungen.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Express.js"
+        "description": "Minimalistisch en flexibel Node.js-framework voor webapplicaties en REST API's, met een solide set functies voor web en mobiel.",
+        "urlWiki": "https://expressjs.com"
       }
     ],
     "featured": false
@@ -233,7 +233,7 @@
       },
       {
         "locale": "nl",
-        "description": "Relationales Datenbankmanagementsystem, Open-Source und plattformübergreifend, das hauptsächlich für die Webentwicklung verwendet wird.",
+        "description": "Opensource, platformonafhankelijk relationeel databasesysteem, vooral gebruikt voor webontwikkeling.",
         "urlWiki": "https://nl.wikipedia.org/wiki/MySQL"
       }
     ],
@@ -257,7 +257,7 @@
       },
       {
         "locale": "nl",
-        "description": "Relationales Datenbankmanagementsystem, das von Microsoft als Teil seiner Microsoft SQL Server-Familie entwickelt wurde.",
+        "description": "Relationeel databasesysteem van Microsoft, onderdeel van de Microsoft SQL Server-familie.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Microsoft_SQL_Server"
       }
     ],
@@ -281,7 +281,7 @@
       },
       {
         "locale": "nl",
-        "description": "Dokumentenorientierte, NoSQL- und Open-Source-Datenbank.",
+        "description": "Documentgeoriënteerde opensource-NoSQL-database.",
         "urlWiki": "https://nl.wikipedia.org/wiki/MongoDB"
       }
     ],
@@ -305,8 +305,8 @@
       },
       {
         "locale": "nl",
-        "description": "Mobile und Web Application Development Platform, die 2011 von Firebase, Inc. entwickelt und 2014 von Google übernommen wurde.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Firebase"
+        "description": "Ontwikkelplatform voor mobiele en webapplicaties, in 2011 opgericht door Firebase, Inc. en in 2014 overgenomen door Google.",
+        "urlWiki": "https://firebase.google.com"
       }
     ],
     "featured": false
@@ -329,8 +329,8 @@
       },
       {
         "locale": "nl",
-        "description": "Package Manager für die Programmiersprache JavaScript, das größte Ökosystem von Open-Source-Bibliotheken der Welt.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Npm_(Software)"
+        "description": "Pakketbeheerder voor JavaScript, met het grootste ecosysteem van opensourcebibliotheken ter wereld.",
+        "urlWiki": "https://www.npmjs.com"
       }
     ],
     "featured": false
@@ -343,18 +343,18 @@
     "translations": [
       {
         "locale": "es",
-        "description": "Administrador de paquetes para el lenguaje de programación JavaScript, el ecosistema más grande de librerías de código abierto en el mundo.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Yarn_(administrador_de_paquetes)"
+        "description": "Administrador de paquetes rápido para JavaScript, con archivo de bloqueo para instalaciones reproducibles y soporte de workspaces.",
+        "urlWiki": "https://yarnpkg.com"
       },
       {
         "locale": "en",
-        "description": "Package manager for the JavaScript programming language, the largest ecosystem of open-source libraries in the world.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Yarn_(package_manager)"
+        "description": "Fast package manager for JavaScript, with a lockfile for reproducible installs and support for workspaces.",
+        "urlWiki": "https://yarnpkg.com"
       },
       {
         "locale": "nl",
-        "description": "Package Manager für die Programmiersprache JavaScript, das größte Ökosystem von Open-Source-Bibliotheken der Welt.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Yarn_(Software)"
+        "description": "Snelle pakketbeheerder voor JavaScript met een lockfile voor reproduceerbare installaties en ondersteuning voor workspaces.",
+        "urlWiki": "https://yarnpkg.com"
       }
     ],
     "featured": false
@@ -377,7 +377,7 @@
       },
       {
         "locale": "nl",
-        "description": "Modernes Webentwicklungstooling, das ein schnelles und flüssiges Entwicklungserlebnis bietet.",
+        "description": "Moderne tooling voor webontwikkeling met een snelle, vloeiende ontwikkelervaring.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Vite"
       }
     ],
@@ -401,8 +401,8 @@
       },
       {
         "locale": "nl",
-        "description": "Verteiltes Versionskontrollsystem, das entwickelt wurde, um alles von kleinen bis sehr großen Projekten mit Geschwindigkeit und Effizienz zu handhaben.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Git"
+        "description": "Gedistribueerd versiebeheersysteem dat kleine tot zeer grote projecten snel en efficiënt verwerkt.",
+        "urlWiki": "https://git-scm.com"
       }
     ],
     "featured": true
@@ -425,7 +425,7 @@
       },
       {
         "locale": "nl",
-        "description": "Kollaborative Entwicklungsplattform zum Hosten von Projekten mit dem Git-Versionierungssystem.",
+        "description": "Samenwerkingsplatform voor het hosten van projecten met het versiebeheersysteem Git.",
         "urlWiki": "https://nl.wikipedia.org/wiki/GitHub"
       }
     ],
@@ -439,18 +439,18 @@
     "translations": [
       {
         "locale": "es",
-        "description": "Plataforma de desarrollo colaborativo para alojar proyectos utilizando el sistema de control de versiones Git.",
+        "description": "Alojamiento de repositorios Git de Atlassian, con pull requests, pipelines integrados y conexión con Jira.",
         "urlWiki": "https://es.wikipedia.org/wiki/Bitbucket"
       },
       {
         "locale": "en",
-        "description": "Collaborative development platform to host projects using the Git version control system.",
+        "description": "Git hosting by Atlassian, with pull requests, built-in pipelines and a Jira integration.",
         "urlWiki": "https://en.wikipedia.org/wiki/Bitbucket"
       },
       {
         "locale": "nl",
-        "description": "Kollaborative Entwicklungsplattform zum Hosten von Projekten mit dem Git-Versionierungssystem.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Bitbucket"
+        "description": "Git-hosting van Atlassian met pull requests, geïntegreerde pipelines en een koppeling met Jira.",
+        "urlWiki": "https://bitbucket.org"
       }
     ],
     "featured": false
@@ -473,7 +473,7 @@
       },
       {
         "locale": "nl",
-        "description": "Source-Code-Editor, der von Microsoft für Windows, Linux und macOS entwickelt wurde. Er unterstützt Debugging, integrierte Versionskontrolle, Syntaxhervorhebung, intelligentes Code-Completion, Snippets und Code-Refactoring.",
+        "description": "Broncode-editor van Microsoft voor Windows, Linux en macOS, met debugging, versiebeheer, syntaxiskleuring, slimme codeaanvulling, snippets en refactoring.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Visual_Studio_Code"
       }
     ],
@@ -487,18 +487,18 @@
     "translations": [
       {
         "locale": "es",
-        "description": "Plataforma de desarrollo colaborativo para alojar proyectos utilizando el sistema de control de versiones Git.",
-        "urlWiki": "https://es.wikipedia.org/wiki/GitHub"
+        "description": "Plataforma para diseñar, probar y documentar API, con colecciones compartidas y pruebas automáticas.",
+        "urlWiki": "https://www.postman.com"
       },
       {
         "locale": "en",
-        "description": "Collaborative development platform to host projects using the Git version control system.",
-        "urlWiki": "https://en.wikipedia.org/wiki/GitHub"
+        "description": "Platform to design, test and document APIs, with shared collections and automated tests.",
+        "urlWiki": "https://www.postman.com"
       },
       {
         "locale": "nl",
-        "description": "Kollaborative Entwicklungsplattform zum Hosten von Projekten mit dem Git-Versionierungssystem.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/GitHub"
+        "description": "Platform voor het ontwerpen, testen en documenteren van API's, met gedeelde collecties en automatische tests.",
+        "urlWiki": "https://www.postman.com"
       }
     ],
     "featured": true
@@ -521,7 +521,7 @@
       },
       {
         "locale": "nl",
-        "description": "Abfragesprache für APIs und eine Laufzeitumgebung zur Erfüllung von Abfragen mit vorhandenen Daten.",
+        "description": "Querytaal voor API's en een runtime om die query's met bestaande gegevens uit te voeren.",
         "urlWiki": "https://nl.wikipedia.org/wiki/GraphQL"
       }
     ],
@@ -536,17 +536,17 @@
       {
         "locale": "es",
         "description": "Prisma es un ORM (Object Relational Mapper) que te ayuda a trabajar con bases de datos relacionales como MySQL o PostgreSQL. Prisma te permite definir tu esquema de base de datos y generar modelos y resolvers para GraphQL o REST APIs.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Prisma_(software)"
+        "urlWiki": "https://www.prisma.io"
       },
       {
         "locale": "en",
         "description": "Prisma is an ORM (Object Relational Mapper) that helps you to work with relational databases such as MySQL or PostgreSQL. Prisma lets you define your database schema and generates models and resolvers for GraphQL or REST APIs.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Prisma_(software)"
+        "urlWiki": "https://www.prisma.io"
       },
       {
         "locale": "nl",
-        "description": "Prisma ist ein ORM (Object Relational Mapper), mit dem Sie mit relationalen Datenbanken wie MySQL oder PostgreSQL arbeiten können. Prisma ermöglicht es Ihnen, Ihr Datenbankschema zu definieren und Modelle und Resolver für GraphQL- oder REST-APIs zu generieren.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Prisma_(software)"
+        "description": "ORM (Object Relational Mapper) voor databases zoals MySQL, PostgreSQL en MongoDB. Je definieert het databaseschema en krijgt een getypeerde client om gegevens op te vragen.",
+        "urlWiki": "https://www.prisma.io"
       }
     ],
     "featured": false
@@ -569,7 +569,7 @@
       },
       {
         "locale": "nl",
-        "description": "Microsoft Cloud-Computing-Plattform. Es bietet eine Vielzahl von Cloud-Computing-Diensten, darunter Analyse, Cloud-Speicher, Datenbanken, Netzwerke, künstliche Intelligenz und Anwendungsentwicklung.",
+        "description": "Cloudplatform van Microsoft met diensten voor analyse, opslag, databases, netwerken, kunstmatige intelligentie en applicatieontwikkeling.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Microsoft_Azure"
       }
     ],
@@ -584,17 +584,17 @@
       {
         "locale": "es",
         "description": "Plataforma de productividad y colaboración que combina las herramientas de un wiki con las de un bloc de notas. Permite crear páginas web y tableros de trabajo, así como organizar y compartir información.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Notion_(software)"
+        "urlWiki": "https://www.notion.com"
       },
       {
         "locale": "en",
         "description": "Productivity and collaboration platform that combines the tools of a wiki with those of a notebook. It allows you to create web pages and workboards, as well as organize and share information.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Notion_(software)"
+        "urlWiki": "https://www.notion.com"
       },
       {
         "locale": "nl",
-        "description": "Produktivitäts- und Kollaborationsplattform, die die Tools eines Wikis mit denen eines Notizbuchs kombiniert. Es ermöglicht das Erstellen von Webseiten und Arbeitsplatten sowie das Organisieren und Teilen von Informationen.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Notion_(software)"
+        "description": "Platform voor productiviteit en samenwerking dat een wiki met een notitieboek combineert, om pagina's en werkborden te maken en informatie te ordenen en te delen.",
+        "urlWiki": "https://www.notion.com"
       }
     ],
     "featured": false
@@ -617,7 +617,7 @@
       },
       {
         "locale": "nl",
-        "description": "Auszeichnungssprache zur Erstellung von Webseiten in einem Webbrowser.",
+        "description": "Opmaaktaal voor het maken van webpagina's.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Hypertext_Markup_Language"
       }
     ],
@@ -641,7 +641,7 @@
       },
       {
         "locale": "nl",
-        "description": "Stylesheet-Sprache, die zum Beschreiben der Präsentation eines in HTML geschriebenen Dokuments verwendet wird.",
+        "description": "Stijltaal die de presentatie van een HTML-document beschrijft.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Cascading_Style_Sheets"
       }
     ],
@@ -665,7 +665,7 @@
       },
       {
         "locale": "nl",
-        "description": "Interpretierte Programmiersprache, Dialekt des ECMAScript-Standards. Es wird als objektorientierte, prototypbasierte, imperative, schwach typisierte und dynamische Sprache definiert.",
+        "description": "Geïnterpreteerde programmeertaal op basis van de ECMAScript-standaard: objectgeoriënteerd, prototypegebaseerd, imperatief, zwak getypeerd en dynamisch.",
         "urlWiki": "https://nl.wikipedia.org/wiki/JavaScript"
       }
     ],
@@ -689,7 +689,7 @@
       },
       {
         "locale": "nl",
-        "description": "Superset von JavaScript, das von Microsoft entwickelt wurde und statische Typisierung und objektorientierte Klassen hinzufügt.",
+        "description": "Superset van JavaScript, ontwikkeld door Microsoft, die statische typen en klassen toevoegt.",
         "urlWiki": "https://nl.wikipedia.org/wiki/TypeScript"
       }
     ],
@@ -704,7 +704,7 @@
       {
         "locale": "es",
         "description": "Librería JavaScript de código abierto diseñada para crear interfaces de usuario con el objetivo de facilitar el desarrollo de aplicaciones en una sola página.",
-        "urlWiki": "https://es.wikipedia.org/wiki/React_(librer%C3%ADa)"
+        "urlWiki": "https://es.wikipedia.org/wiki/React"
       },
       {
         "locale": "en",
@@ -713,8 +713,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-JavaScript-Bibliothek, die entwickelt wurde, um Benutzeroberflächen zu erstellen, mit dem Ziel, die Entwicklung von Single-Page-Anwendungen zu erleichtern.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/React_(JavaScript-Bibliothek)"
+        "description": "Opensource-JavaScriptbibliotheek voor het bouwen van gebruikersinterfaces, vooral voor single-page-applicaties.",
+        "urlWiki": "https://react.dev"
       }
     ],
     "featured": true
@@ -737,7 +737,7 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-JavaScript-Framework, das entwickelt wurde, um Single-Page-Webanwendungen mit React zu erstellen, die Funktionen wie serverseitiges Rendern und statische Site-Generierung für Webanwendungen auf React ermöglichen.",
+        "description": "Opensource-React-framework voor webapplicaties, met rendering op de server en het genereren van statische sites.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Next.js"
       }
     ],
@@ -752,7 +752,7 @@
       {
         "locale": "es",
         "description": "Librería de JavaScript de código abierto para el desarrollo de aplicaciones web que se centra en el manejo de estados de la aplicación.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Redux_(librer%C3%ADa)"
+        "urlWiki": "https://redux.js.org"
       },
       {
         "locale": "en",
@@ -761,8 +761,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-JavaScript-Bibliothek für die Entwicklung von Webanwendungen, die sich auf das Management von Anwendungsstatus konzentriert.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Redux_(JavaScript-Bibliothek)"
+        "description": "Opensource-JavaScriptbibliotheek voor het beheren van de toestand van webapplicaties.",
+        "urlWiki": "https://redux.js.org"
       }
     ],
     "featured": false
@@ -785,8 +785,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-CSS-Framework, mit dem Sie schnell benutzerdefinierte Benutzeroberflächen erstellen können.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Tailwind_CSS"
+        "description": "Opensource-CSS-framework waarmee je snel eigen gebruikersinterfaces bouwt.",
+        "urlWiki": "https://tailwindcss.com"
       }
     ],
     "featured": false
@@ -800,17 +800,17 @@
       {
         "locale": "es",
         "description": "Framework de componentes de React que implementa Material Design.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Material_UI"
+        "urlWiki": "https://mui.com/material-ui"
       },
       {
         "locale": "en",
         "description": "React component framework that implements Material Design.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Material_UI"
+        "urlWiki": "https://mui.com/material-ui"
       },
       {
         "locale": "nl",
-        "description": "React-Komponentenframework, das Material Design implementiert.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Material_UI"
+        "description": "React-componentenframework dat Material Design implementeert.",
+        "urlWiki": "https://mui.com/material-ui"
       }
     ],
     "featured": false
@@ -824,17 +824,17 @@
       {
         "locale": "es",
         "description": "Librería de JavaScript para React y React Native que permite usar estilos CSS en componentes de React.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Styled_Components"
+        "urlWiki": "https://styled-components.com"
       },
       {
         "locale": "en",
         "description": "JavaScript library for React and React Native that allows you to use CSS styles in React components.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Styled_Components"
+        "urlWiki": "https://styled-components.com"
       },
       {
         "locale": "nl",
-        "description": "JavaScript-Bibliothek für React und React Native, mit der Sie CSS-Stile in React-Komponenten verwenden können.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Styled_Components"
+        "description": "JavaScriptbibliotheek voor React en React Native waarmee je CSS-stijlen in componenten schrijft.",
+        "urlWiki": "https://styled-components.com"
       }
     ],
     "featured": false
@@ -848,7 +848,7 @@
       {
         "locale": "es",
         "description": "Lenguaje de hojas de estilo en cascada que es interpretado o compilado en CSS.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Sass_(lenguaje)"
+        "urlWiki": "https://sass-lang.com"
       },
       {
         "locale": "en",
@@ -857,8 +857,8 @@
       },
       {
         "locale": "nl",
-        "description": "Kaskadierende Stylesheet-Sprache, die in CSS interpretiert oder kompiliert wird.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Sass_(Stylesheet-Sprache)"
+        "description": "Stijltaal die naar CSS wordt gecompileerd.",
+        "urlWiki": "https://sass-lang.com"
       }
     ],
     "featured": false
@@ -881,8 +881,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-Framework zum Entwickeln von Websites und Webanwendungen mit HTML, CSS und JavaScript.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Bootstrap_(Framework)"
+        "description": "Opensourceframework voor websites en webapplicaties met HTML, CSS en JavaScript.",
+        "urlWiki": "https://getbootstrap.com"
       }
     ],
     "featured": false
@@ -896,17 +896,17 @@
       {
         "locale": "es",
         "description": "Plataforma de código abierto para crear, administrar y conectar aplicaciones de datos.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Apollo_(plataforma)"
+        "urlWiki": "https://www.apollographql.com"
       },
       {
         "locale": "en",
         "description": "Open-source platform to create, manage, and connect data applications.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Apollo_(platform)"
+        "urlWiki": "https://www.apollographql.com"
       },
       {
         "locale": "nl",
-        "description": "Open-Source-Plattform zum Erstellen, Verwalten und Verbinden von Datenanwendungen.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Apollo_(Plattform)"
+        "description": "Opensourceplatform voor het maken, beheren en verbinden van GraphQL-API's.",
+        "urlWiki": "https://www.apollographql.com"
       }
     ],
     "featured": false
@@ -929,7 +929,7 @@
       },
       {
         "locale": "nl",
-        "description": "Bidirektionales Kommunikationsprotokoll, das die Kommunikation zwischen einem Client und einem Server über eine einzelne TCP-Verbindung ermöglicht.",
+        "description": "Protocol voor tweerichtingscommunicatie tussen client en server via één TCP-verbinding.",
         "urlWiki": "https://nl.wikipedia.org/wiki/WebSocket"
       }
     ],
@@ -953,8 +953,8 @@
       },
       {
         "locale": "nl",
-        "description": "Open-Source-Framework zum Entwickeln von mobilen Anwendungen für Android und iOS mit React.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/React_Native"
+        "description": "Opensourceframework voor mobiele apps voor Android en iOS met React.",
+        "urlWiki": "https://reactnative.dev"
       }
     ],
     "featured": false
@@ -977,8 +977,8 @@
       },
       {
         "locale": "nl",
-        "description": "Mobiles Betriebssystem auf Linux-Kernelbasis, das von Google entwickelt und 2008 veröffentlicht wurde.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Android_(Betriebssystem)"
+        "description": "Mobiel besturingssysteem op basis van de Linux-kernel, ontwikkeld door Google en uitgebracht in 2008.",
+        "urlWiki": "https://nl.wikipedia.org/wiki/Android_(besturingssysteem)"
       }
     ],
     "featured": false
@@ -1001,8 +1001,8 @@
       },
       {
         "locale": "nl",
-        "description": "Microsoft Framework zum Entwickeln von Desktopanwendungen mit der Programmiersprache C#.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Windows_Forms"
+        "description": "Microsoft-framework voor desktopapplicaties in C#.",
+        "urlWiki": "https://learn.microsoft.com/dotnet/desktop/winforms"
       }
     ],
     "featured": false
@@ -1016,17 +1016,17 @@
       {
         "locale": "es",
         "description": "Suite de componentes de software para desarrollar aplicaciones de escritorio y web con el lenguaje de programación C#.",
-        "urlWiki": "https://es.wikipedia.org/wiki/DevExpress"
+        "urlWiki": "https://www.devexpress.com"
       },
       {
         "locale": "en",
         "description": "Software components suite to develop desktop and web applications with the C# programming language.",
-        "urlWiki": "https://en.wikipedia.org/wiki/DevExpress"
+        "urlWiki": "https://www.devexpress.com"
       },
       {
         "locale": "nl",
-        "description": "Softwarekomponenten-Suite zum Entwickeln von Desktop- und Webanwendungen mit der Programmiersprache C#.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/DevExpress"
+        "description": "Suite met softwarecomponenten voor desktop- en webapplicaties in C#.",
+        "urlWiki": "https://www.devexpress.com"
       }
     ],
     "featured": false
@@ -1074,7 +1074,7 @@
       {
         "locale": "nl",
         "description": "Software-ontwikkelingsaanpak gebaseerd op complexe domeingerichte modellen.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Domain-driven_design"
+        "urlWiki": "https://en.wikipedia.org/wiki/Domain-driven_design"
       }
     ]
   },
@@ -1110,7 +1110,7 @@
       {
         "locale": "es",
         "description": "Arquitectura que estructura aplicaciones como una colección de servicios débilmente acoplados.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Microservicios"
+        "urlWiki": "https://es.wikipedia.org/wiki/Arquitectura_de_microservicios"
       },
       {
         "locale": "en",
@@ -1119,7 +1119,7 @@
       },
       {
         "locale": "nl",
-        "description": "Architectuur die een applicatie structureert als een verzameling losgekoppelde services.",
+        "description": "Architectuur die een applicatie opbouwt als een verzameling los gekoppelde diensten.",
         "urlWiki": "https://nl.wikipedia.org/wiki/Microservices"
       }
     ]
@@ -1142,8 +1142,8 @@
       },
       {
         "locale": "nl",
-        "description": "Softwarearchitectuur die de productie, detectie en consumptie van gebeurtenissen bevordert.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Event-driven_architecture"
+        "description": "Architectuurstijl rond het produceren, detecteren en verwerken van gebeurtenissen.",
+        "urlWiki": "https://en.wikipedia.org/wiki/Event-driven_architecture"
       }
     ]
   },
@@ -1203,17 +1203,17 @@
       {
         "locale": "es",
         "description": "Framework de pruebas en JavaScript con enfoque en la simplicidad y proyectos de React.",
-        "urlWiki": "https://es.wikipedia.org/wiki/Jest_(software)"
+        "urlWiki": "https://jestjs.io"
       },
       {
         "locale": "en",
         "description": "Delightful JavaScript Testing Framework with a focus on simplicity.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Jest_(software)"
+        "urlWiki": "https://jestjs.io"
       },
       {
         "locale": "nl",
         "description": "JavaScript-testframework ontworpen met de nadruk op eenvoud.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Jest_(software)"
+        "urlWiki": "https://jestjs.io"
       }
     ],
     "featured": false
@@ -1237,7 +1237,7 @@
       {
         "locale": "nl",
         "description": "Next-generation front-end testtool gebouwd voor het moderne web.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Cypress_(software)"
+        "urlWiki": "https://www.cypress.io"
       }
     ],
     "featured": false
@@ -1285,7 +1285,7 @@
       {
         "locale": "nl",
         "description": "Snelle en betrouwbare end-to-end testen en automatisering voor moderne webapps.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Playwright_(software)"
+        "urlWiki": "https://playwright.dev"
       }
     ],
     "featured": false
@@ -1611,7 +1611,7 @@
       {
         "locale": "nl",
         "description": "Stijlbladtaal gebruikt voor het beschrijven van de presentatie van een document.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/CSS"
+        "urlWiki": "https://nl.wikipedia.org/wiki/Cascading_Style_Sheets"
       }
     ]
   },
@@ -1636,7 +1636,7 @@
       {
         "locale": "nl",
         "description": "Iteratief agile framework voor het incrementeel beheren en opleveren van softwareprojecten.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Scrum_(methode)"
+        "urlWiki": "https://nl.wikipedia.org/wiki/Scrum_(projectmanagementmethode)"
       }
     ]
   },
@@ -1661,7 +1661,7 @@
       {
         "locale": "nl",
         "description": "Praktijken en technologieën voor de bescherming van systemen, netwerken, gegevens en dreigingspreventie.",
-        "urlWiki": "https://nl.wikipedia.org/wiki/Computerveiligheid"
+        "urlWiki": "https://nl.wikipedia.org/wiki/Informatiebeveiliging"
       }
     ]
   },
@@ -1731,7 +1731,7 @@
       {
         "locale": "en",
         "description": "Object-oriented programming language implemented on the .NET framework for desktop and enterprise application development.",
-        "urlWiki": "https://en.wikipedia.org/wiki/Visual_Basic_wrapper"
+        "urlWiki": "https://en.wikipedia.org/wiki/Visual_Basic_(.NET)"
       },
       {
         "locale": "nl",

@@ -271,6 +271,7 @@ jest.mock("motion/react", () => {
     motion,
     AnimatePresence: ({ children }: PropsWithChildren) =>
       createElement("div", null, children),
+    MotionConfig: ({ children }: PropsWithChildren) => children,
     useMotionValue,
     useMotionTemplate: (strings: TemplateStringsArray, ...values: unknown[]) =>
       strings.reduce((result, part, index) => {
@@ -284,7 +285,7 @@ jest.mock("motion/react", () => {
     useSpring: (v: unknown) => v,
     useTransform: (v: unknown) => v,
     useReducedMotion: () => false,
-    useInView: () => false,
+    useInView: jest.fn(() => false),
     useDragControls: () => ({
       start: jest.fn(),
     }),

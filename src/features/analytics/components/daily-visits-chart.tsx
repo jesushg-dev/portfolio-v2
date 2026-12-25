@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useMemo } from "react";
 import { useLocale } from "next-intl";
 
@@ -14,6 +15,7 @@ export function DailyVisitsChart({
   dailyVisits = [],
   totalVisits,
 }: DailyVisitsChartProps) {
+  const titleId = useId();
   const locale = useLocale();
 
   const { days, peakIndex, startDate, endDate } = useMemo(() => {
@@ -74,7 +76,10 @@ export function DailyVisitsChart({
   return (
     <div className="mt-20">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl">
+        <h2
+          id={titleId}
+          className="text-foreground text-2xl font-bold tracking-tight sm:text-3xl"
+        >
           {locale === "es"
             ? "Visitas por día"
             : locale === "nl"
@@ -93,7 +98,7 @@ export function DailyVisitsChart({
       {/* Bars container */}
       <div
         role="img"
-        aria-label="Visits per day chart"
+        aria-labelledby={titleId}
         className="border-border/80 flex h-48 items-end gap-1 border-b pb-0.5 sm:gap-1.5"
       >
         {days.map((day, idx) => {

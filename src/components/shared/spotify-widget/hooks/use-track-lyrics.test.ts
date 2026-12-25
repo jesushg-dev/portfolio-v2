@@ -1,3 +1,4 @@
+import { buildLyricsServerCacheKey } from "@/lib/lyrics-cache-key";
 import { act, renderHook, waitFor } from "@testing-library/react";
 
 import {
@@ -32,8 +33,15 @@ function lyricsResponse(body: { plainLyrics: string; syncedLyrics: null }) {
 }
 
 describe("buildLyricsCacheKey", () => {
-  it("uses spotify content id as the primary cache key", () => {
-    expect(buildLyricsCacheKey(request)).toBe("spotify:track-1");
+  it("builds the same key as the server", () => {
+    expect(buildLyricsCacheKey(request)).toBe(
+      buildLyricsServerCacheKey({
+        artist: request.artist,
+        title: request.title,
+        album: request.album,
+        durationSeconds: Math.round(request.durationMs / 1000),
+      }),
+    );
   });
 });
 

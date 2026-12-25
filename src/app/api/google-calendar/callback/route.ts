@@ -39,26 +39,33 @@ export async function GET(req: NextRequest) {
   const state = req.nextUrl.searchParams.get("state");
   const googleError = req.nextUrl.searchParams.get("error");
 
-  if (googleError) {
-    return adminRedirect("en", { gcal_error: googleError });
-  }
+  const oauthState = state
+    ? await db.googleCalendarOAuthState.findUnique({ where: { state } })
+    : null;
 
-  if (!code || !state) {
-    return adminRedirect("en", { gcal_error: "missing_params" });
-  }
-
-  const oauthState = await db.googleCalendarOAuthState.findUnique({
-    where: { state },
-  });
-
-  if (!oauthState || oauthState.expiresAt < new Date()) {
-    await db.googleCalendarOAuthState
-      .deleteMany({ where: { state } })
-      .catch(() => undefined);
-    return adminRedirect("en", { gcal_error: "invalid_state" });
+  if (!state || !oauthState || oauthState.expiresAt < new Date()) {
+    if (state) {
+      await db.googleCalendarOAuthState
+        .deleteMany({ where: { state } })
+        .catch(() => undefined);
+    }
+    return adminRedirect("en", {
+      gcal_error:
+        googleError ?? (code && state ? "invalid_state" : "missing_params"),
+    });
   }
 
   const locale = oauthState.locale;
+
+  // The person pressed "Cancel", or the provider refused.
+  if (googleError || !code) {
+    await db.googleCalendarOAuthState
+      .deleteMany({ where: { state } })
+      .catch(() => undefined);
+    return adminRedirect(locale, {
+      gcal_error: googleError ?? "missing_params",
+    });
+  }
 
   try {
     const clientSecret = decryptSecret(oauthState.clientSecretEnc);

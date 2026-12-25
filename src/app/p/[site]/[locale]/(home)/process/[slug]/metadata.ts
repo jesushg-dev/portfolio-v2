@@ -2,9 +2,12 @@ import type { Metadata } from "next";
 
 import { locales, type Locale } from "@/i18n/config";
 import { processPageHref } from "@/lib/process-pages/process-page-href";
+import { getProcessPreviewImage } from "@/lib/process-pages/process-preview-image";
 import { getPublicLocale } from "@/lib/public-site/locale";
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
-import { SITE_NAME, SITE_URL, TWITTER_HANDLE } from "@/lib/seo/site";
+import {
+  buildNotFoundMetadata,
+  buildPublicPageMetadata,
+} from "@/lib/public-site/metadata";
 import { api } from "@/trpc/server";
 
 interface ProcessPageMetadataProps {
@@ -23,47 +26,14 @@ export async function generateMetadata({
     : await getPublicLocale();
   const page = await api.processPages.getBySlug({ slug, locale: activeLocale });
 
-  if (!page) {
-    return {};
-  }
+  if (!page) return buildNotFoundMetadata(activeLocale);
 
-  const href = processPageHref(slug);
-  const title = page.metaTitle || page.heroTitle || page.menuTitle;
-  const description = page.metaDescription || page.heroDescription || undefined;
-  const alternates = await buildPublicAlternates(activeLocale, href);
-
-  const previewImage =
-    slug === "how-i-use-ai" || slug === "qa-collaboration"
-      ? `${SITE_URL}/previews/process-${slug}.webp`
-      : undefined;
-
-  const ogImages = previewImage
-    ? [
-        {
-          url: previewImage,
-          alt: title,
-        },
-      ]
-    : undefined;
-
-  return {
-    title,
-    description,
-    alternates,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: alternates.canonical,
-      siteName: SITE_NAME,
-      images: ogImages,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-      site: TWITTER_HANDLE,
-      images: previewImage ? [previewImage] : undefined,
-    },
-  };
+  return buildPublicPageMetadata({
+    locale: activeLocale,
+    href: processPageHref(slug),
+    title: page.metaTitle || page.heroTitle || page.menuTitle,
+    description: page.metaDescription || page.heroDescription,
+    image: getProcessPreviewImage(slug),
+    article: {},
+  });
 }

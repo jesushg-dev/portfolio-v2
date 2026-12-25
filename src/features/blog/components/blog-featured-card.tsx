@@ -4,7 +4,7 @@ import { Clock } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { formatBlogDate } from "@/features/blog/lib/blog-date";
-import { isSeriesTag } from "@/features/blog/lib/blog-headings";
+import { isInternalTag } from "@/lib/blog/internal-tag";
 import { BlogPostThumbnail } from "./blog-post-thumbnail";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +35,7 @@ export function BlogFeaturedCard({
 }: BlogFeaturedCardProps) {
   const t = useTranslations("main.blog");
   const formattedDate = formatBlogDate(post.publishedAt, locale);
-  const cleanTags = post.tags.filter((tag) => !isSeriesTag(tag)).slice(0, 4);
+  const cleanTags = post.tags.filter((tag) => !isInternalTag(tag)).slice(0, 4);
 
   return (
     <article

@@ -1,36 +1,42 @@
 import { z } from "zod";
 
 import {
+  ageNowPlaying,
+  createPlaybackCache,
+} from "@/lib/spotify/playback-cache";
+import {
   getNowPlaying,
   getQueue,
   getRecentlyPlayed,
-  getTopTracks,
 } from "@/utils/services/spotify";
 
 import { createTRPCRouter, tenantProcedure } from "@/server/api/trpc";
 
+const PLAYBACK_TTL_MS = 5_000;
+const RECENTLY_PLAYED_TTL_MS = 30_000;
+
+const readNowPlaying = createPlaybackCache({
+  ttlMs: PLAYBACK_TTL_MS,
+  load: getNowPlaying,
+  age: ageNowPlaying,
+});
+const readQueue = createPlaybackCache({
+  ttlMs: PLAYBACK_TTL_MS,
+  load: getQueue,
+});
+const readRecentlyPlayed = createPlaybackCache({
+  ttlMs: RECENTLY_PLAYED_TTL_MS,
+  load: getRecentlyPlayed,
+});
+
 export const spotifyRouter = createTRPCRouter({
-  getNowPlaying: tenantProcedure.input(z.undefined()).query(async ({ ctx }) => {
-    return getNowPlaying(ctx.tenant.userId);
-  }),
-  getQueue: tenantProcedure.input(z.undefined()).query(async ({ ctx }) => {
-    return getQueue(ctx.tenant.userId);
-  }),
+  getNowPlaying: tenantProcedure
+    .input(z.undefined())
+    .query(({ ctx }) => readNowPlaying(ctx.tenant.userId)),
+  getQueue: tenantProcedure
+    .input(z.undefined())
+    .query(({ ctx }) => readQueue(ctx.tenant.userId)),
   getRecentlyPlayed: tenantProcedure
     .input(z.undefined())
-    .query(async ({ ctx }) => {
-      return getRecentlyPlayed(ctx.tenant.userId);
-    }),
-  getTopTracks: tenantProcedure
-    .input(
-      z.object({
-        timeRange: z.enum(["short_term", "medium_term", "long_term"]),
-        limit: z.number(),
-        offset: z.number(),
-      }),
-    )
-    .query(async ({ ctx, input }) => {
-      const { timeRange, limit, offset } = input;
-      return getTopTracks(ctx.tenant.userId, timeRange, limit, offset);
-    }),
+    .query(({ ctx }) => readRecentlyPlayed(ctx.tenant.userId)),
 });

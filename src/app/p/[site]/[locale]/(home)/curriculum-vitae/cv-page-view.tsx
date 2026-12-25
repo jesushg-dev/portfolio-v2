@@ -12,7 +12,7 @@ import { createLocalizedFieldResolver } from "@/lib/i18n/localized-display";
 import { resolveCvAboutPreviewText } from "@/features/cv/lib/resolve-cv-about-preview-text";
 import { canDeliverPortfolioCvEmail } from "@/lib/email/resend";
 import { resolveCvDisplayContacts } from "@/lib/cv/resolve-cv-display-contacts";
-import { resolveTenant } from "@/lib/tenant/resolve";
+import type { ResolvedTenant } from "@/lib/tenant/resolve";
 import type { Locale as AppLocale } from "@/i18n/config";
 import { mapCvDataToLocalized } from "@/components/curriculum-vitae/types";
 import {
@@ -31,28 +31,26 @@ import CvUnpublished from "./cv-unpublished";
 
 interface CvPageViewProps {
   locale: string;
-  pdfMode?: boolean;
-  /** When true, PDF export uses US Letter pagination instead of one continuous page. */
-  paginatePdfPages?: boolean;
+  tenant: ResolvedTenant | null;
   design?: string;
 }
 
 const CvPageView: FC<CvPageViewProps> = async ({
   locale,
-  pdfMode = false,
-  paginatePdfPages = false,
+  tenant,
   design: designParam,
 }) => {
   const design: CvDesignId = isValidCvDesign(designParam)
     ? designParam
     : DEFAULT_CV_DESIGN;
-  const t = await getTranslations("curriculum");
+  const t = await getTranslations({
+    locale: locale as AppLocale,
+    namespace: "curriculum",
+  });
 
-  const tenant = await resolveTenant();
   if (!tenant) notFound();
 
   if (!isPublicCvVisible(tenant)) {
-    if (pdfMode) notFound();
     return (
       <CvUnpublished
         title={t("unpublished.title")}
@@ -76,7 +74,7 @@ const CvPageView: FC<CvPageViewProps> = async ({
     softSkills,
     additionalInformation,
     personalReferences,
-  ] = await getPublicCvPageData(userId, pdfMode);
+  ] = await getPublicCvPageData(userId);
   const displayContacts = resolveCvDisplayContacts(contacts, profile);
 
   const defaultLocale = tenant.defaultLocale || "en";
@@ -94,10 +92,9 @@ const CvPageView: FC<CvPageViewProps> = async ({
     locale: currentLocale,
     extension: "pdf",
   });
-  const paginateQuery = paginatePdfPages ? "&paginate=1" : "";
   const designQuery = design !== DEFAULT_CV_DESIGN ? `&design=${design}` : "";
   const cvDownloadHref = header
-    ? `/api/cv/pdf?locale=${currentLocale}${paginateQuery}${designQuery}`
+    ? `/api/cv/pdf?locale=${currentLocale}${designQuery}`
     : null;
   const canSendByEmail =
     Boolean(header) &&
@@ -123,22 +120,6 @@ const CvPageView: FC<CvPageViewProps> = async ({
 
   const PreviewComponent = design === "ats" ? CvAtsPreview : CvPreview;
 
-  if (pdfMode) {
-    return (
-      <div
-        id="cv-public-preview"
-        className={`${cvPreviewFont.variable} ${cvPreviewFont.className} cv-docx-font bg-white text-slate-900`}
-      >
-        <PreviewComponent
-          data={localizedData}
-          aboutMeText={aboutMeText}
-          pdfMode
-          locale={currentLocale}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="bg-background text-foreground min-h-screen pt-24 pb-16 font-sans print:bg-white print:p-0">
       <div className="chrome mx-auto max-w-[51rem] px-4 pb-4 print:hidden">
@@ -150,7 +131,6 @@ const CvPageView: FC<CvPageViewProps> = async ({
             downloadFileName={downloadFileName}
             goBackLabel={t("actions.goBack")}
             downloadLabel={t("actions.download")}
-            paginatePdfPages={paginatePdfPages}
           />
           <Toaster />
         </TRPCReactProvider>

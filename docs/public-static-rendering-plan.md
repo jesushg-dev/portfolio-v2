@@ -26,9 +26,6 @@ remain separate; no new checks were run during the cleanup.
   language changes also expire the primary-identity dependency. Direct DB/CLI
   edits rely on the time-based fallback. Tenant HTML is never shared with primary
   HTML or another tenant.
-- PDF rendering has a separate dynamic `cv-render` page outside the public shell.
-  Existing `curriculum-vitae?pdf=1` requests are rewritten there internally. PDF
-  tenant-proof validation remains in the request-based CV resolver.
 - Canonicals/alternates use known route parameters and each portfolio's public
   origin. Project query filters initialize inside a client Suspense boundary,
   instead of making the server page read search parameters.

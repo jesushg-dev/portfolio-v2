@@ -11,6 +11,7 @@ import { resolveCvDisplayContacts } from "@/lib/cv/resolve-cv-display-contacts";
 import { mapLocalizedCvToDraft } from "@/features/cv/lib/map-localized-to-draft";
 import { generateDocxFromStructured } from "@/features/resume-engine/lib/docx/generate-from-structured";
 import { generateCvDocxFromDb } from "@/features/cv/lib/generate-cv-docx-from-db";
+import { limitCvFileRequests } from "@/features/cv/lib/cv-file-rate-limit";
 import { resolveUserTechnicalSkills } from "@/features/cv/lib/resolve-user-technical-skills";
 import {
   buildAtsCvFileName,
@@ -29,6 +30,9 @@ export async function GET(request: Request) {
   if (!tenant || !isPublicCvVisible(tenant)) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
+
+  const limited = await limitCvFileRequests(request.headers);
+  if (limited) return limited;
 
   const { searchParams } = new URL(request.url);
   const localeParam = searchParams.get("locale");

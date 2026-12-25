@@ -1,25 +1,26 @@
+import { getTranslations } from "next-intl/server";
 import type { Metadata } from "next";
 import { defaultLocale, locales, type Locale } from "@/i18n/config";
 import { getPathname } from "@/i18n/routing";
-import { getTenantPublicUrl } from "@/lib/tenant/public-url";
-import { SITE_URL, buildSocialMetadata } from "@/lib/seo/site";
+import {
+  DEFAULT_OG_IMAGE,
+  OWNER_NAME,
+  SITE_NAME,
+  buildSocialMetadata,
+} from "@/lib/seo/site";
 import {
   createTranslatedMetadata,
   type TranslatedMetadataConfig,
 } from "@/lib/seo/create-translated-metadata";
+import { trimMetaDescription } from "@/lib/seo/meta-description";
+import { getOwnerName, getPublicOrigin } from "./site-owner";
 import { resolvePublicTenant } from "./tenant";
 
-type PublicHref = Parameters<typeof getPathname>[0]["href"];
+export type PublicHref = Parameters<typeof getPathname>[0]["href"];
 
 export async function buildPublicAlternates(locale: Locale, href: PublicHref) {
   const tenant = await resolvePublicTenant();
-  const origin = tenant
-    ? getTenantPublicUrl({
-        username: tenant.username,
-        isPrimary: tenant.isPrimary,
-        customDomain: null,
-      })
-    : SITE_URL;
+  const origin = getPublicOrigin(tenant);
   const url = (language: Locale) =>
     new URL(getPathname({ locale: language, href }), origin).href;
   const languages: Record<string, string> = {};
@@ -33,39 +34,96 @@ export async function buildPublicAlternates(locale: Locale, href: PublicHref) {
   };
 }
 
+const MAX_TITLE_LENGTH = 70;
+
+interface PublicPageMetadataInput {
+  locale: Locale;
+  href: PublicHref;
+  title: string;
+  description?: string | null;
+  image?: string | null;
+  article?: {
+    publishedTime?: string | null;
+    modifiedTime?: string | null;
+    tags?: string[];
+  };
+  index?: boolean;
+}
+
+/** Adds who the site belongs to, unless search results would cut the title. */
+function withOwnerName(title: string, ownerName: string): string {
+  const fullTitle = `${title} | ${ownerName}`;
+  return title.includes(ownerName) || fullTitle.length > MAX_TITLE_LENGTH
+    ? title
+    : fullTitle;
+}
+
+/** Title, description, alternates and link previews of a public page. */
+export async function buildPublicPageMetadata({
+  locale,
+  href,
+  title,
+  description,
+  image,
+  article,
+  index = true,
+}: PublicPageMetadataInput): Promise<Metadata> {
+  const [tenant, alternates] = await Promise.all([
+    resolvePublicTenant(),
+    buildPublicAlternates(locale, href),
+  ]);
+  const ownerName = getOwnerName(tenant);
+  const imageUrl = image?.trim() ?? "";
+  const summary = trimMetaDescription(description ?? "") || undefined;
+  const social = buildSocialMetadata({
+    title,
+    description: summary,
+    url: alternates.canonical,
+    imageUrl: imageUrl.length > 0 ? imageUrl : DEFAULT_OG_IMAGE,
+    siteName: ownerName === OWNER_NAME ? SITE_NAME : ownerName,
+  });
+
+  return {
+    title: withOwnerName(title, ownerName),
+    description: summary,
+    alternates,
+    ...social,
+    ...(article
+      ? {
+          openGraph: {
+            ...social.openGraph,
+            type: "article",
+            publishedTime: article.publishedTime ?? undefined,
+            modifiedTime: article.modifiedTime ?? undefined,
+            authors: [ownerName],
+            tags: article.tags,
+          },
+        }
+      : {}),
+    ...(index ? {} : { robots: { index: false, follow: true } }),
+  };
+}
+
 export async function createPublicTranslatedMetadata(
-  params: Promise<{ locale: string; slug?: string[] }>,
-  config: TranslatedMetadataConfig,
+  params: Promise<{ locale: string }>,
+  config: TranslatedMetadataConfig & { href: PublicHref },
 ): Promise<Metadata> {
-  const metadata = await createTranslatedMetadata(params, config);
-  if (config.pathname) {
-    const { locale, slug } = await params;
-    const pathname =
-      config.pathname === "/certificates" &&
-      slug?.[0] &&
-      ["frontend", "backend", "cybersecurity", "devops", "softskills"].includes(
-        slug[0],
-      )
-        ? `/certificates/${slug[0]}`
-        : config.pathname;
-    const alternates = await buildPublicAlternates(
-      locale as Locale,
-      pathname as PublicHref,
-    );
-    metadata.alternates = alternates;
-    if (
-      typeof metadata.title === "string" &&
-      typeof metadata.description === "string"
-    ) {
-      Object.assign(
-        metadata,
-        buildSocialMetadata({
-          title: metadata.title,
-          description: metadata.description,
-          url: alternates.canonical,
-        }),
-      );
-    }
-  }
-  return metadata;
+  const { href, ...translated } = config;
+  const [{ locale }, { title, description }] = await Promise.all([
+    params,
+    createTranslatedMetadata(params, translated),
+  ]);
+
+  return buildPublicPageMetadata({
+    locale: locale as Locale,
+    href,
+    title: typeof title === "string" ? title : SITE_NAME,
+    description,
+  });
+}
+
+/** Title of a page that does not exist. */
+export async function buildNotFoundMetadata(locale: Locale): Promise<Metadata> {
+  const t = await getTranslations({ locale, namespace: "global.notFound" });
+  return { title: t("title") };
 }

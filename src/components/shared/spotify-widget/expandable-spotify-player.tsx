@@ -267,6 +267,7 @@ const ExpandableSpotifyPlayerContent: FC = () => {
             hidden={isExpanded}
             placement="top-start"
             label={t("spotify.hints.tapArtwork")}
+            dismissLabel={t("spotify.hints.dismiss")}
             className="pointer-events-none z-10 shrink-0"
             bubbleClassName="max-w-[min(15rem,calc(100vw-3rem))]"
           >

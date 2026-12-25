@@ -51,7 +51,7 @@
         "content": [
           {
             "type": "text",
-            "text": "El fondo del menú de GRUB admite formatos PNG, JPG (de 8 bits/256 colores) o TGA. Se recomienda formato PNG para evitar distorsiones de color. Abrimos el archivo de configuración:"
+            "text": "The GRUB menu background accepts PNG, JPG (8-bit/256 colors) or TGA files. PNG is recommended to avoid color distortion. We open the configuration file:"
           }
         ]
       },
@@ -71,8 +71,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image29.png",
-          "alt": "Edición de /etc/default/grub",
-          "title": "Edición de /etc/default/grub"
+          "alt": "Editing /etc/default/grub",
+          "title": "Editing /etc/default/grub"
         }
       },
       {
@@ -80,7 +80,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Descomentamos GRUB_GFXMODE e ingresamos la resolución soportada por nuestro monitor (consultada con 'xrandr'):"
+            "text": "We uncomment GRUB_GFXMODE and enter the resolution our monitor supports (checked with 'xrandr'):"
           }
         ]
       },
@@ -88,8 +88,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image30.png",
-          "alt": "Configuración de GRUB_GFXMODE",
-          "title": "Configuración de GRUB_GFXMODE"
+          "alt": "Setting GRUB_GFXMODE",
+          "title": "Setting GRUB_GFXMODE"
         }
       },
       {
@@ -97,7 +97,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Añadimos la directiva GRUB_BACKGROUND indicando la ruta absoluta de la imagen PNG:"
+            "text": "We add the GRUB_BACKGROUND directive with the absolute path to the PNG image:"
           }
         ]
       },
@@ -117,8 +117,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image31.png",
-          "alt": "Directiva GRUB_BACKGROUND configurada",
-          "title": "Directiva GRUB_BACKGROUND configurada"
+          "alt": "GRUB_BACKGROUND directive set",
+          "title": "GRUB_BACKGROUND directive set"
         }
       },
       {
@@ -126,7 +126,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Regeneramos la configuración activa con update-grub:"
+            "text": "We regenerate the active configuration with update-grub:"
           }
         ]
       },
@@ -146,8 +146,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image32.png",
-          "alt": "Regeneración de GRUB",
-          "title": "Regeneración de GRUB"
+          "alt": "Regenerating GRUB",
+          "title": "Regenerating GRUB"
         }
       },
       {
@@ -167,7 +167,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Accedemos al directorio donde se ubica nuestra nueva imagen PNG:"
+            "text": "We go to the directory that holds our new PNG image:"
           }
         ]
       },
@@ -175,8 +175,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image33.png",
-          "alt": "Ubicación de imagen de logo",
-          "title": "Ubicación de imagen de logo"
+          "alt": "Location of the logo image",
+          "title": "Location of the logo image"
         }
       },
       {
@@ -184,7 +184,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reemplazamos las imágenes de los temas oficiales de Plymouth en el sistema:"
+            "text": "We replace the images of the official Plymouth themes on the system:"
           }
         ]
       },
@@ -204,8 +204,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image34.png",
-          "alt": "Copia de logotipos en tema Plymouth",
-          "title": "Copia de logotipos en tema Plymouth"
+          "alt": "Copying the logos into the Plymouth theme",
+          "title": "Copying the logos into the Plymouth theme"
         }
       },
       {
@@ -213,7 +213,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Actualizamos el sistema de archivos en memoria (initramfs) para empacar la nueva imagen:"
+            "text": "We update the in-memory file system (initramfs) to pack in the new image:"
           }
         ]
       },
@@ -233,8 +233,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image35.png",
-          "alt": "Actualización de initramfs",
-          "title": "Actualización de initramfs"
+          "alt": "Updating initramfs",
+          "title": "Updating initramfs"
         }
       },
       {
@@ -254,7 +254,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Reiniciamos el sistema con 'sudo reboot'. Al encender, observamos el menú de GRUB con la imagen de fondo personalizada:"
+            "text": "We restart the system with 'sudo reboot'. On startup, the GRUB menu shows the custom background image:"
           }
         ]
       },
@@ -262,8 +262,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image36.png",
-          "alt": "Menú GRUB personalizado",
-          "title": "Menú GRUB personalizado"
+          "alt": "Customized GRUB menu",
+          "title": "Customized GRUB menu"
         }
       },
       {
@@ -271,7 +271,7 @@
         "content": [
           {
             "type": "text",
-            "text": "Posteriormente, durante la transición de carga del sistema operativo, se aprecia el nuevo logo en Plymouth:"
+            "text": "Then, while the operating system loads, the new logo appears in Plymouth:"
           }
         ]
       },
@@ -279,8 +279,8 @@
         "type": "image",
         "attrs": {
           "src": "/images/blog/aso/image37.png",
-          "alt": "Logo de Plymouth en pantalla de arranque",
-          "title": "Logo de Plymouth en pantalla de arranque"
+          "alt": "Plymouth logo on the boot screen",
+          "title": "Plymouth logo on the boot screen"
         }
       }
     ]

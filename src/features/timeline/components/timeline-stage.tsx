@@ -3,6 +3,7 @@
 import { type FC } from "react";
 import type { TimelineCategory } from "@prisma/client";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { useLocale } from "next-intl";
 
 import { MediaImage } from "@/components/shared/media-image";
 import { cn } from "@/lib/utils";
@@ -31,6 +32,7 @@ export const TimelineStage: FC<TimelineStageProps> = ({
   presentLabel,
 }) => {
   const shouldReduceMotion = useReducedMotion();
+  const locale = useLocale();
 
   if (!activeItem) {
     return null;
@@ -44,15 +46,17 @@ export const TimelineStage: FC<TimelineStageProps> = ({
     endDate: activeItem.endDate,
     current: activeItem.current,
     presentLabel,
+    locale,
   });
   const duration = calculateTimelineDuration(
     activeItem.startDate,
     activeItem.endDate,
     activeItem.current,
+    locale,
   );
 
   return (
-    <aside className="hidden lg:block" aria-label="Milestone visual stage">
+    <aside className="hidden lg:block" aria-label={activeItem.organization}>
       <div className="sticky top-24">
         <div className="relative">
           {/* Ambient Breathing Glow */}
@@ -81,7 +85,7 @@ export const TimelineStage: FC<TimelineStageProps> = ({
               <AnimatePresence mode="wait">
                 <motion.span
                   key={initials}
-                  initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.85 }}
+                  initial={{ opacity: 0, scale: 0.85 }}
                   animate={{ opacity: 0.2, scale: 1 }}
                   exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 1.15 }}
                   transition={{ duration: shouldReduceMotion ? 0.15 : 0.35 }}
@@ -100,7 +104,7 @@ export const TimelineStage: FC<TimelineStageProps> = ({
                   key={`${activeItem.id}-${activeImageIndex}`}
                   initial={{
                     opacity: 0,
-                    scale: shouldReduceMotion ? 1 : 0.96,
+                    scale: 0.96,
                   }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{
@@ -129,7 +133,7 @@ export const TimelineStage: FC<TimelineStageProps> = ({
             <AnimatePresence mode="wait">
               <motion.span
                 key={activeItem.id + activeItem.category}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : -6 }}
+                initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 6 }}
                 transition={{ duration: shouldReduceMotion ? 0.15 : 0.25 }}
@@ -143,7 +147,7 @@ export const TimelineStage: FC<TimelineStageProps> = ({
             <AnimatePresence mode="wait">
               <motion.span
                 key={initials}
-                initial={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.7 }}
+                initial={{ opacity: 0, scale: 0.7 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: shouldReduceMotion ? 1 : 0.7 }}
                 transition={{ type: "spring", stiffness: 400, damping: 25 }}
@@ -158,7 +162,7 @@ export const TimelineStage: FC<TimelineStageProps> = ({
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeItem.id}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: shouldReduceMotion ? 0 : -8 }}
                 transition={{

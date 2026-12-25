@@ -65,7 +65,7 @@ flowchart TB
 
 1. The visitor uses the form in `CvPageActions` (client).
 2. It calls `cvPublic.sendPdfByEmail` (tRPC).
-3. Rate limits are applied (`CvPdfEmailLog`).
+3. Rate limits are applied before any work (`reserveCvEmail`, stored in `RateLimit`).
 4. The same `resolveCvPdfAsset()` runs with `includeBuffer: true`.
 5. Resend attaches the PDF and notifies the owner.
 

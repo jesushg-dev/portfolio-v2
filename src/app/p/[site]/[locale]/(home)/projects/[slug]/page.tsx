@@ -1,3 +1,4 @@
+import { getSiteOwner } from "@/lib/public-site/site-owner";
 import { getPublicLocale } from "@/lib/public-site/locale";
 import { notFound } from "next/navigation";
 
@@ -7,7 +8,9 @@ export { publicProjectParams as generateStaticParams } from "@/lib/public-site/s
 import ProjectCaseStudyView from "@/features/home/components/projects/project-case-study-view";
 import { locales, type Locale } from "@/i18n/config";
 import { api } from "@/trpc/server";
-import { SITE_URL } from "@/lib/seo/site";
+import { getTranslations } from "next-intl/server";
+import { buildPublicAlternates } from "@/lib/public-site/metadata";
+import { resolveSocialImage } from "@/lib/seo/social-image";
 
 interface ProjectCaseStudyPageProps {
   params: Promise<{ locale: Locale; slug: string }>;
@@ -34,22 +37,34 @@ export default async function ProjectCaseStudyPage({
 
   if (!project) notFound();
 
-  const projectUrl = `${SITE_URL}/projects/${slug}`;
+  const [t, home, projects, current] = await Promise.all([
+    getTranslations({ locale: activeLocale, namespace: "global.header.menu" }),
+    buildPublicAlternates(activeLocale, "/"),
+    buildPublicAlternates(activeLocale, "/projects"),
+    buildPublicAlternates(activeLocale, {
+      pathname: "/projects/[slug]",
+      params: { slug },
+    }),
+  ]);
+  const projectUrl = current.canonical;
+  const owner = await getSiteOwner();
   const jsonLd = {
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "SoftwareApplication",
+        "@type": "CreativeWork",
         "@id": `${projectUrl}#project`,
         name: project.title,
         description: project.description,
-        applicationCategory: "DeveloperApplication",
-        operatingSystem: "Web",
-        image: project.image ? [project.image] : undefined,
+        inLanguage: activeLocale,
+        url: projectUrl,
+        image: project.image
+          ? [resolveSocialImage(project.image).url]
+          : undefined,
         author: {
           "@type": "Person",
-          name: "Jesús Hernández",
-          url: SITE_URL,
+          name: owner.name,
+          url: owner.url,
         },
       },
       {
@@ -59,14 +74,14 @@ export default async function ProjectCaseStudyPage({
           {
             "@type": "ListItem",
             position: 1,
-            name: "Home",
-            item: SITE_URL,
+            name: t("home"),
+            item: home.canonical,
           },
           {
             "@type": "ListItem",
             position: 2,
-            name: "Projects",
-            item: `${SITE_URL}/projects`,
+            name: t("portfolio"),
+            item: projects.canonical,
           },
           {
             "@type": "ListItem",

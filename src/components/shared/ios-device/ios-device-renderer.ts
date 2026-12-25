@@ -1,3 +1,5 @@
+import type { PhoneLabels } from "./phone-labels";
+
 export interface WeatherHourlyForecast {
   time: string;
   temp: number;
@@ -18,6 +20,7 @@ export interface WeatherData {
 }
 
 export interface PhoneProfile {
+  labels?: PhoneLabels;
   name: string;
   subtitle: string;
   photo: string;

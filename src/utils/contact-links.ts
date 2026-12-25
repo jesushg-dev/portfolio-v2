@@ -35,6 +35,16 @@ function normalizeUrl(value: string, prefix: string): string {
   return `${prefix}${trimmed.replace(/^\/+/, "")}`;
 }
 
+/** Stored numbers may lack the "+" and use "," as a separator (a dial pause). */
+export function phoneHref(value: string): string {
+  const digits = value.replace(/[^\d+]/g, "");
+  return `tel:${digits.startsWith("+") ? digits : `+${digits}`}`;
+}
+
+export function mapsSearchHref(place: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
 function labelText(label: unknown): string {
   if (typeof label === "string") return label;
   if (label && typeof label === "object") {
@@ -77,7 +87,7 @@ export function buildContactLinks(
           key: `phone-${index}`,
           href: isWhatsAppHint
             ? `https://wa.me/${digits.replace(/^\+/, "")}`
-            : `tel:${digits}`,
+            : phoneHref(value),
           label: isWhatsAppHint ? "whatsapp" : "phone",
           icon: isWhatsAppHint ? "whatsapp" : "phone",
           accent: isWhatsAppHint ? "#25D366" : "#34A853",
@@ -123,7 +133,7 @@ export function buildContactLinks(
       case "LOCATION":
         links.push({
           key: `location-${index}`,
-          href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(value)}`,
+          href: mapsSearchHref(value),
           label: "location",
           icon: "location",
           accent: "#F59E0B",

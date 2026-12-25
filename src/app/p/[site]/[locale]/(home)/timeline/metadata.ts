@@ -1,25 +1,16 @@
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
 import type { Metadata } from "next";
-import type { Locale } from "next-intl";
-import { getTranslations } from "next-intl/server";
 
-export async function generateMetadata({
+import { createPublicTranslatedMetadata } from "@/lib/public-site/metadata";
+
+export function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({
-    locale: locale as Locale,
+  return createPublicTranslatedMetadata(params, {
     namespace: "main.timeline",
+    titleKey: "metaTitle",
+    descriptionKey: "metaDescription",
+    href: "/timeline",
   });
-
-  return {
-    alternates: await buildPublicAlternates(
-      locale as import("@/i18n/config").Locale,
-      "/timeline",
-    ),
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-  };
 }

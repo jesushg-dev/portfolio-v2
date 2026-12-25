@@ -3,6 +3,7 @@
 import type { FC, MouseEvent, RefObject } from "react";
 import { useEffect, useState } from "react";
 import { ArrowUp } from "lucide-react";
+import { useReducedMotion } from "motion/react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
@@ -20,6 +21,7 @@ const ScrollToTop: FC<ScrollToTopProps> = ({
   className,
 }) => {
   const t = useTranslations("global.header");
+  const shouldReduceMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -28,12 +30,16 @@ const ScrollToTop: FC<ScrollToTopProps> = ({
       return window.scrollY;
     };
 
+    // Going down hides the button, so it does not cover what is being read.
+    let lastOffset = readOffset();
     const onScroll = () => {
-      setIsVisible(readOffset() > threshold);
+      const offset = readOffset();
+      if (offset === lastOffset) return;
+      setIsVisible(offset > threshold && offset < lastOffset);
+      lastOffset = offset;
     };
 
     const node = containerRef?.current;
-    onScroll();
 
     if (node) {
       node.addEventListener("scroll", onScroll, { passive: true });
@@ -45,12 +51,8 @@ const ScrollToTop: FC<ScrollToTopProps> = ({
   }, [containerRef, threshold]);
 
   const scrollToTop = (event: MouseEvent<HTMLButtonElement>) => {
-    const node = containerRef?.current;
-    if (node) {
-      node.scrollTo({ top: 0, behavior: "smooth" });
-    } else {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
+    const behavior = shouldReduceMotion ? "instant" : "smooth";
+    (containerRef?.current ?? window).scrollTo({ top: 0, behavior });
     event.preventDefault();
     event.currentTarget.blur();
   };
@@ -61,8 +63,8 @@ const ScrollToTop: FC<ScrollToTopProps> = ({
       onClick={scrollToTop}
       aria-label={t("scrollToTop")}
       className={cn(
-        "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring pointer-events-auto inline-flex items-center rounded-full p-3 shadow-xs transition-opacity focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden",
-        isVisible ? "opacity-100" : "pointer-events-none opacity-0",
+        "bg-primary text-primary-foreground hover:bg-primary/90 focus-visible:ring-ring pointer-events-auto inline-flex items-center rounded-full p-3 shadow-xs transition-[opacity,visibility] focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden",
+        isVisible ? "opacity-100" : "pointer-events-none invisible opacity-0",
         className,
       )}
     >

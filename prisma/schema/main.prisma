@@ -80,7 +80,6 @@ model User {
   // Resume Engine
   CvSourceUpload          CvSourceUpload[]
   ResumeExport            ResumeExport[]
-  CvPdfEmailLog           CvPdfEmailLog[]
   CvTechnologyEquivalence CvTechnologyEquivalence[]
 
   // First-party audience measurement (aggregated, no IPs)

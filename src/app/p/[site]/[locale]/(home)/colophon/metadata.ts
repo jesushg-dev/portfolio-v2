@@ -1,22 +1,16 @@
 import type { Metadata } from "next";
-import type { Locale } from "@/i18n/config";
-import { getTranslations } from "next-intl/server";
-import { buildPublicAlternates } from "@/lib/public-site/metadata";
 
-export async function generateMetadata({
+import { createPublicTranslatedMetadata } from "@/lib/public-site/metadata";
+
+export function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({
-    locale: locale as Locale,
+  return createPublicTranslatedMetadata(params, {
     namespace: "main.colophon",
+    titleKey: "metaTitle",
+    descriptionKey: "metaDescription",
+    href: "/colophon",
   });
-
-  return {
-    title: t("metaTitle"),
-    description: t("metaDescription"),
-    alternates: await buildPublicAlternates(locale as Locale, "/colophon"),
-  };
 }

@@ -21,10 +21,9 @@ jest.mock("@/features/cv/lib/resolve-cv-pdf-asset", () => ({
 }));
 
 jest.mock("@/features/cv/lib/rate-limit-cv-email", () => ({
-  assertCvEmailRateLimit: jest.fn(),
+  reserveCvEmail: jest.fn(),
   getClientIpFromHeaders: jest.fn(() => "1.1.1.1"),
   hashClientIp: jest.fn(() => "hash"),
-  logCvEmailRequest: jest.fn(),
 }));
 
 import { canDeliverPortfolioCvEmail } from "@/lib/email/resend";
@@ -34,7 +33,7 @@ import {
   getPortfolioEmailClient,
 } from "@/lib/email/resend";
 import { resolveCvPdfAsset } from "@/features/cv/lib/resolve-cv-pdf-asset";
-import { assertCvEmailRateLimit } from "@/features/cv/lib/rate-limit-cv-email";
+import { reserveCvEmail } from "@/features/cv/lib/rate-limit-cv-email";
 
 describe("cvPublicRouter.getPdfDeliveryStatus", () => {
   it("returns false flags when the CV is unpublished", async () => {
@@ -109,7 +108,7 @@ describe("cvPublicRouter.sendPdfByEmail", () => {
       header: { fullName: "Ada Lovelace", degree: "Fullstack Developer" },
       contacts: [],
     });
-    (assertCvEmailRateLimit as jest.Mock).mockResolvedValue(undefined);
+    (reserveCvEmail as jest.Mock).mockResolvedValue(undefined);
     (resolveCvPdfAsset as jest.Mock).mockResolvedValue({
       buffer: Buffer.from("pdf"),
     });

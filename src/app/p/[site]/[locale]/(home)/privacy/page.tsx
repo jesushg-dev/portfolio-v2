@@ -15,6 +15,7 @@ export default async function PrivacyPage() {
     <section className="bg-background min-h-screen pt-24 pb-16">
       <div className="mx-auto max-w-3xl px-4 lg:container lg:px-20">
         <HeaderArticle
+          headingLevel="h1"
           title={t("title")}
           subtitle={t("subtitle")}
           description={t("updatedAt")}

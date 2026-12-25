@@ -3,7 +3,7 @@ import { createRouteHandler } from "uploadthing/next";
 import { auth } from "@/lib/auth";
 import { getTenantUploadThingClient } from "@/lib/uploadthing/tenant-uploadthing";
 
-import { ourFileRouter } from "./core";
+import { ourFileRouter } from "@/lib/uploadthing-router";
 
 interface UploadThingRouteHandlers {
   GET: (req: Request) => Response | Promise<Response>;
@@ -33,7 +33,11 @@ async function createTenantRouteHandler(
 
   return createRouteHandler({
     router: ourFileRouter,
-    config: { token: client.token },
+    config: {
+      token: client.token,
+      // UploadThing's servers have no session: the path names the tenant.
+      callbackUrl: `${new URL(req.url).origin}/api/uploadthing/${userId}`,
+    },
   }) as UploadThingRouteHandlers;
 }
 

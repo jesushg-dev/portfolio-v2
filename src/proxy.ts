@@ -2,7 +2,10 @@ import createIntlMiddleware from "next-intl/middleware";
 import { type NextRequest, NextResponse } from "next/server";
 
 import { routing } from "./i18n/routing-config";
-import { TENANT_USERNAME_HEADER } from "@/lib/tenant/headers";
+import {
+  DEFAULT_CV_DESIGN,
+  isValidCvDesign,
+} from "@/features/cv/lib/cv-design";
 import { getPrimaryDomain, parseTenantSlug } from "@/lib/tenant/parse-host";
 import {
   isAccountPath,
@@ -11,6 +14,22 @@ import {
 } from "@/lib/public-site/routing";
 
 const intlMiddleware = createIntlMiddleware(routing);
+
+/**
+ * The CV variants chosen in the query string have their own route, so that the
+ * page itself stays static.
+ */
+function resolveRenderPath(
+  pathname: string,
+  searchParams: URLSearchParams,
+): string {
+  if (pathname !== "/curriculum-vitae") return pathname;
+
+  const design = searchParams.get("design");
+  return isValidCvDesign(design) && design !== DEFAULT_CV_DESIGN
+    ? `${pathname}/${design}`
+    : pathname;
+}
 
 /**
  * Adds Next.js' request-header override convention to a response so the
@@ -57,11 +76,6 @@ export default function middleware(req: NextRequest) {
 
   forwardRequestHeader(response, "pathname", req.nextUrl.pathname);
 
-  if (tenantSlug) {
-    forwardRequestHeader(response, TENANT_USERNAME_HEADER, tenantSlug);
-    response.headers.set(TENANT_USERNAME_HEADER, tenantSlug);
-  }
-
   const rewrite = response.headers.get("x-middleware-rewrite");
   if (!response.headers.has("location") && response.status < 300) {
     const destination = new URL(rewrite ?? req.url, req.url);
@@ -71,11 +85,7 @@ export default function middleware(req: NextRequest) {
       routing.locales.includes(locale as (typeof routing.locales)[number]) &&
       !isAccountPath(pathname)
     ) {
-      const renderPath =
-        pathname === "/curriculum-vitae" &&
-        req.nextUrl.searchParams.get("pdf") === "1"
-          ? "/cv-render"
-          : pathname;
+      const renderPath = resolveRenderPath(pathname, req.nextUrl.searchParams);
       destination.pathname = `${PUBLIC_RENDER_PREFIX}/${publicRenderScope(tenantSlug)}/${locale}${renderPath === "/" ? "" : renderPath}`;
       response.headers.set("x-middleware-rewrite", destination.toString());
     }

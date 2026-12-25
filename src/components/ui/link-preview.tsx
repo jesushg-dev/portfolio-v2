@@ -11,7 +11,8 @@ import {
 import Image from "next/image";
 import { useLocale } from "next-intl";
 
-import { Link } from "@/i18n/routing";
+import { HoverPrefetchLink } from "@/components/shared/hover-prefetch-link";
+import type { Link } from "@/i18n/routing";
 import { useMediaQuery } from "@/hooks/use-media-query";
 import { cn } from "@/lib/utils";
 
@@ -23,7 +24,6 @@ export interface LinkPreviewProps {
   height?: number;
   className?: string;
   children: ReactNode;
-  prefetch?: boolean;
 }
 
 type InternalHref = ComponentProps<typeof Link>["href"];
@@ -145,7 +145,6 @@ export function LinkPreview({
   height = 125,
   className,
   children,
-  prefetch,
 }: LinkPreviewProps) {
   const locale = useLocale();
   const containerRef = useRef<HTMLSpanElement>(null);
@@ -204,13 +203,12 @@ export function LinkPreview({
       {children}
     </a>
   ) : (
-    <Link
+    <HoverPrefetchLink
       href={resolveInternalHref(url)}
-      prefetch={prefetch}
       className={linkClassName}
     >
       {children}
-    </Link>
+    </HoverPrefetchLink>
   );
 
   return (

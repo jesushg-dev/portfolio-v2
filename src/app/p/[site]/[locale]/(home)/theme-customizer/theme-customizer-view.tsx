@@ -641,7 +641,7 @@ const ThemeCustomizerView: FC = () => {
                       <span className="text-primary">$</span>
                       <span>npm run test:a11y</span>
                     </div>
-                    <div className="text-secondary">
+                    <div className="text-success">
                       ✓ accessibility audits successfully passed
                     </div>
                     <div>Test Suites: 7 passed, 7 total</div>

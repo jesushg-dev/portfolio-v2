@@ -371,7 +371,10 @@
       "next": "Siguiente",
       "copyId": "Copiar ID",
       "idCopied": "¡ID copiado!"
-    }
+    },
+    "metaTitle": "Certificados y cursos",
+    "categoryMetaTitle": "Certificados de {category}",
+    "categoryMetaDescription": "Certificados y cursos completados de {category}, con la institución, la fecha y el enlace para verificar cada uno."
   },
   "curriculum": {
     "title": "Curriculum Vitae",
@@ -458,7 +461,8 @@
         "bodyHtml": "Un visitante solicitó el PDF del CV a {recipientEmail}.",
         "bodyText": "Un visitante solicitó el PDF del CV a {recipientEmail}."
       }
-    }
+    },
+    "metaTitle": "{name} | Currículum vitae"
   },
   "global": {
     "header": {
@@ -736,7 +740,8 @@
             "cta": "Leer colofón"
           }
         }
-      }
+      },
+      "skipToContent": "Saltar al contenido"
     },
     "footer": {
       "homeLogo": "{brand}, ir al inicio",
@@ -821,10 +826,12 @@
           "totalDuration": "Duración total",
           "localRange": "Cambiar progreso actual",
           "disabledExteralRange": "Desactivado por motivos de privacidad",
-          "tapArtwork": "Toca la carátula para ver más"
+          "tapArtwork": "Toca la carátula para ver más",
+          "dismiss": "Ocultar este aviso"
         },
         "poweredBy": "Desarrollado usando la API de "
-      }
+      },
+      "backToTop": "Volver arriba"
     },
     "localeSwitcher": {
       "label": "Cambiar idioma",
@@ -835,18 +842,68 @@
         "title": "No hay resultados",
         "description": "No se encontraron resultados para la búsqueda"
       }
-    }
+    },
+    "notFound": {
+      "title": "No encontramos esta página",
+      "description": "Puede que el enlace haya cambiado o que la dirección tenga un error.",
+      "home": "Ir al inicio",
+      "projects": "Ver proyectos",
+      "blog": "Leer el blog"
+    },
+    "pageError": {
+      "title": "Algo falló al cargar esta página",
+      "description": "Suele ser temporal. Inténtalo de nuevo en unos segundos.",
+      "retry": "Reintentar"
+    },
+    "notifications": "Notificaciones"
   },
   "main": {
     "meta": {
-      "title": "Jesús Hernández | Senior Software Engineer",
+      "title": "Jesús Hernández | Senior Software Engineer (.NET y React)",
       "description": "Senior Software Engineer e Ingeniero en Computación con 6+ años en .NET Core, React y SQL Server, modernizando sistemas legados y entregando software listo para producción en entornos de alto cumplimiento.",
       "keywords": "Senior Software Engineer, Ingeniero de Software, Full Stack Developer, C#, .NET Core, React, Next.js, SQL Server, Azure, Sistemas Distribuidos, Arquitectura de Software, Jesús Hernández"
     },
     "heroMain": {
       "phone": {
         "rotate": "Girar el teléfono",
-        "add": "Añadir a contactos"
+        "add": "Añadir a contactos",
+        "labels": {
+          "photos": "Fotos",
+          "featuredPhoto": "Foto destacada",
+          "weather": "Clima",
+          "high": "Máx",
+          "low": "Mín",
+          "projects": "Proyectos",
+          "code": "Código",
+          "mail": "Correo",
+          "search": "Buscar",
+          "highlights": "Perfil en breve",
+          "experience": "+{years} años de experiencia",
+          "cloud": "Arquitectura cloud",
+          "distributed": "Sistemas distribuidos",
+          "designSystems": "Sistemas de diseño",
+          "openSpotify": "Abrir Spotify",
+          "openSkills": "Ir a habilidades",
+          "openProjects": "Ir a proyectos",
+          "openCv": "Ir a experiencia",
+          "openBlog": "Ir al blog",
+          "openGithub": "Abrir el perfil de GitHub",
+          "openLinkedin": "Abrir el perfil de LinkedIn",
+          "openContact": "Ir a contacto",
+          "toggleWeatherUnit": "Cambiar la unidad de temperatura",
+          "conditions": {
+            "Sunny": "Soleado",
+            "Clear": "Despejado",
+            "Mostly Sunny": "Mayormente soleado",
+            "Mostly Clear": "Mayormente despejado",
+            "Partly Cloudy": "Parcialmente nublado",
+            "Overcast": "Nublado",
+            "Foggy": "Niebla",
+            "Rain": "Lluvia",
+            "Snow": "Nieve",
+            "Thunderstorm": "Tormenta"
+          }
+        }
       },
       "viewCV": "Ver CV",
       "greeting": "Hola, soy",
@@ -899,7 +956,7 @@
       "subtitle": "Una línea de tiempo de trabajo, estudio y crecimiento",
       "empty": "Aún no hay entradas en la línea de tiempo.",
       "emptyFilter": "No hay hitos que coincidan con este filtro.",
-      "metaTitle": "Línea de tiempo",
+      "metaTitle": "Trayectoria profesional",
       "metaDescription": "Explora mi trayectoria profesional y académica a lo largo del tiempo.",
       "stats": "Desde {year} · {milestones} hitos · {workplaces} centros de trabajo",
       "filters": {
@@ -919,7 +976,9 @@
       "showingAll": "Mostrando todos los hitos.",
       "showingFiltered": "Mostrando {count} hitos.",
       "imageOf": "Imagen {current} de {total}",
-      "techAria": "Tecnologías"
+      "techAria": "Tecnologías",
+      "remote": "Remoto",
+      "online": "En línea"
     },
     "about": {
       "title": "Un poco sobre mí",
@@ -1038,7 +1097,8 @@
         }
       },
       "titleLead": "Stack",
-      "titleGradient": "técnico."
+      "titleGradient": "técnico.",
+      "breadcrumb": "Ruta de navegación"
     },
     "portfolio": {
       "subtitle": "Portafolio",
@@ -1224,7 +1284,8 @@
         "role": "ROL",
         "impact": "IMPACTO",
         "privateRepo": "Repositorio privado",
-        "readCaseStudy": "Leer case study"
+        "readCaseStudy": "Leer case study",
+        "metaTitle": "Proyectos de software y casos de estudio"
       },
       "titleLead": "Trabajo de ingeniería",
       "titleGradient": "seleccionado."
@@ -1312,7 +1373,8 @@
         },
         "errors": {
           "title": "Error",
-          "description": "Ha ocurrido un error al enviar el formulario, por favor inténtalo de nuevo."
+          "description": "Ha ocurrido un error al enviar el formulario, por favor inténtalo de nuevo.",
+          "rateLimited": "Has enviado varios mensajes en poco tiempo. Inténtalo de nuevo en una hora."
         },
         "success": {
           "title": "Mensaje enviado",
@@ -1339,7 +1401,10 @@
         "calendly": "Agendar en Calendly"
       },
       "titleLead": "¿Lo",
-      "titleGradient": "conversamos?"
+      "titleGradient": "conversamos?",
+      "schedulePageIntro": "Reserva una videollamada de 30 minutos para hablar de una oferta de trabajo, un proyecto o una duda técnica. Elige día y hora: el calendario muestra las horas en tu zona horaria y envía el enlace de la reunión por correo.",
+      "scheduleClose": "Cerrar calendario",
+      "scheduleLoading": "Cargando calendario…"
     },
     "experience": {
       "title": "Experiencia Profesional",
@@ -1740,7 +1805,7 @@
       }
     },
     "uses": {
-      "metaTitle": "Uses",
+      "metaTitle": "Hardware, software y herramientas que uso",
       "metaDescription": "El hardware, software y herramientas que uso cada día — del escritorio a las pestañas del navegador que nunca cierro.",
       "hero": {
         "eyebrow": "// uses",
@@ -1789,7 +1854,7 @@
       }
     },
     "now": {
-      "metaTitle": "Now",
+      "metaTitle": "Qué estoy haciendo ahora",
       "metaDescription": "Una captura de en qué estoy enfocado, leyendo y entregando en este momento — actualizada cuando me acuerdo.",
       "hero": {
         "eyebrow": "Ahora",
@@ -1919,7 +1984,7 @@
       }
     },
     "colophon": {
-      "metaTitle": "Colofón",
+      "metaTitle": "Colofón: cómo está hecho este sitio",
       "metaDescription": "El stack, la tipografía, los colores y la huella detrás de jesushg.com.",
       "hero": {
         "eyebrow": "Colofón",
@@ -1952,7 +2017,11 @@
         "body": "Los colores viven en custom properties de Tailwind CSS y se cambian con un atributo <code>data-theme</code>: tres paletas (Main, Orange, Christmas), cada una con variante clara y oscura — seis en total.",
         "currentBadge": "actual",
         "viewing": "Viendo:",
-        "clickToCopy": "Haz clic en cualquier muestra para copiar HEX"
+        "clickToCopy": "Haz clic en cualquier muestra para copiar HEX",
+        "paletteLabel": "Paleta",
+        "modeLabel": "Modo claro u oscuro",
+        "copied": "{hex} copiado",
+        "copyHex": "Copiar {hex}"
       },
       "palettes": {
         "orangeLight": "Orange · Light",
@@ -1985,7 +2054,7 @@
       }
     },
     "stats": {
-      "metaTitle": "Estadísticas",
+      "metaTitle": "Estadísticas del portafolio",
       "metaDescription": "Visitas anónimas y highlights del portafolio — sin cookies, IDs únicos ni direcciones IP.",
       "eyebrow": "Estadísticas públicas",
       "title": "Cómo se usa este sitio",
@@ -2019,6 +2088,7 @@
       "eyebrow": "Artículos técnicos y tutoriales",
       "title": "Blog",
       "subtitle": "Reflexiones, tutoriales y análisis técnicos.",
+      "metaDescription": "Artículos, tutoriales y series sobre desarrollo de software, Linux, redes y seguridad, con explicaciones paso a paso y ejemplos prácticos.",
       "backToHome": "Volver al portafolio",
       "empty": "Aún no hay publicaciones.",
       "emptyState": {
@@ -2084,7 +2154,11 @@
       "showMoreCount": "Mostrar {count} más",
       "copyCode": "Copiar",
       "copiedCode": "¡Copiado!",
-      "copyCodeAria": "Copiar código al portapapeles"
+      "copyCodeAria": "Copiar código al portapapeles",
+      "metaTitle": "Blog de desarrollo de software",
+      "seriesMetaTitle": "Series del blog y rutas de aprendizaje",
+      "tagMetaTitle": "Artículos sobre {tag}",
+      "tagMetaDescription": "Artículos y tutoriales sobre {tag}, con explicaciones paso a paso y ejemplos prácticos."
     }
   },
   "admin": {
@@ -3900,7 +3974,7 @@
       },
       "columnLanguages": "Idiomas",
       "bulk": {
-        "selected": "{count} seleccionados",
+        "selected": "seleccionados",
         "clear": "Limpiar selección",
         "delete": "Eliminar seleccionados",
         "deleteConfirm": "¿Estás seguro de eliminar los {count} elementos seleccionados?",
@@ -3945,7 +4019,7 @@
       },
       "columnLanguages": "Idiomas",
       "bulk": {
-        "selected": "{count} seleccionados",
+        "selected": "seleccionados",
         "clear": "Limpiar selección",
         "delete": "Eliminar seleccionados",
         "deleteConfirm": "¿Estás seguro de eliminar los {count} proyectos seleccionados?",
@@ -3993,7 +4067,7 @@
       },
       "columnLanguages": "Idiomas",
       "bulk": {
-        "selected": "{count} seleccionados",
+        "selected": "seleccionados",
         "clear": "Limpiar selección",
         "delete": "Eliminar seleccionados",
         "deleteConfirm": "¿Estás seguro de eliminar los {count} servicios seleccionados?",
@@ -4037,7 +4111,7 @@
       },
       "columnLanguages": "Idiomas",
       "bulk": {
-        "selected": "{count} seleccionados",
+        "selected": "seleccionados",
         "clear": "Limpiar selección",
         "delete": "Eliminar seleccionados",
         "deleteConfirm": "¿Estás seguro de eliminar las {count} certificaciones seleccionadas?",
@@ -4124,7 +4198,7 @@
       "columnActions": "Acciones",
       "columnLanguages": "Idiomas",
       "bulk": {
-        "selected": "{count} seleccionados",
+        "selected": "seleccionados",
         "clear": "Limpiar selección",
         "delete": "Eliminar seleccionados",
         "deleteConfirm": "¿Estás seguro de eliminar las {count} habilidades blandas seleccionadas?",

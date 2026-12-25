@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { api } from "@/trpc/react";
-import { isSeriesTag } from "@/features/blog/lib/blog-headings";
+import { isInternalTag } from "@/lib/blog/internal-tag";
+import { useSearchChangedOutside } from "@/hooks/use-search-changed-outside";
 import { cn } from "@/lib/utils";
 import { BlogToolbar } from "./blog-toolbar";
 import { BlogSeriesBanner } from "./blog-series-banner";
@@ -50,6 +51,31 @@ export interface BlogPostsGridProps {
   initialSeriesSlug?: string;
   initialSeriesName?: string;
   seriesList?: SeriesItem[];
+  /** Filters found in the address. */
+  urlFilters?: URLSearchParams;
+}
+
+const SORT_OPTIONS = ["new", "old", "part"] as const;
+type BlogSort = (typeof SORT_OPTIONS)[number];
+
+/** An empty value in the address means that the filter was removed. */
+function readFilter(
+  filters: URLSearchParams | undefined,
+  key: string,
+  fallback: string | null,
+): string | null {
+  const value = filters?.get(key);
+  if (value === "") return null;
+  return value ?? fallback;
+}
+
+function readSort(
+  filters: URLSearchParams | undefined,
+  fallback: BlogSort,
+): BlogSort {
+  return (
+    SORT_OPTIONS.find((option) => option === filters?.get("sort")) ?? fallback
+  );
 }
 
 export function BlogPostsGrid({
@@ -61,23 +87,73 @@ export function BlogPostsGrid({
   initialSeriesSlug,
   initialSeriesName,
   seriesList,
+  urlFilters,
 }: BlogPostsGridProps) {
   const t = useTranslations("main.blog");
-  const [query, setQuery] = useState("");
-  const [search, setSearch] = useState("");
+  const defaultTag = initialTag ?? null;
+  const defaultSeries = initialSeriesSlug ?? initialSeriesName ?? null;
+  const defaultSort: BlogSort = defaultSeries ? "part" : "new";
+  const [query, setQuery] = useState(urlFilters?.get("q") ?? "");
+  const [search, setSearch] = useState(query.trim());
   const [viewMode, setViewMode] = useState<"feed" | "grid">("feed");
-  const [activeTag, setActiveTag] = useState<string | null>(initialTag ?? null);
-  const [activeSeries, setActiveSeries] = useState<string | null>(
-    initialSeriesSlug ?? initialSeriesName ?? null,
+  const [activeTag, setActiveTag] = useState<string | null>(() =>
+    readFilter(urlFilters, "tag", defaultTag),
   );
-  const [sort, setSort] = useState<"new" | "old" | "part">(
-    initialSeriesSlug || initialSeriesName ? "part" : "new",
+  const [activeSeries, setActiveSeries] = useState<string | null>(() =>
+    readFilter(urlFilters, "series", defaultSeries),
+  );
+  const [sort, setSort] = useState<BlogSort>(() =>
+    readSort(urlFilters, defaultSort),
   );
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), 300);
     return () => clearTimeout(timer);
   }, [query]);
+
+  const ownSearch = useMemo(() => {
+    const params = new URLSearchParams();
+    if (search) params.set("q", search);
+    if (activeTag !== defaultTag) params.set("tag", activeTag ?? "");
+    if (activeSeries !== defaultSeries)
+      params.set("series", activeSeries ?? "");
+    if (sort !== defaultSort) params.set("sort", sort);
+    return params.toString();
+  }, [
+    search,
+    activeTag,
+    activeSeries,
+    sort,
+    defaultTag,
+    defaultSeries,
+    defaultSort,
+  ]);
+
+  // Keep the filters in the address, so that going back restores them.
+  useEffect(() => {
+    const current = new URLSearchParams(window.location.search).toString();
+    if (ownSearch === current) return;
+    window.history.replaceState(
+      null,
+      "",
+      ownSearch
+        ? `${window.location.pathname}?${ownSearch}`
+        : window.location.pathname,
+    );
+  }, [ownSearch]);
+
+  useSearchChangedOutside(
+    urlFilters?.toString() ?? "",
+    ownSearch,
+    (filters) => {
+      const nextQuery = filters.get("q") ?? "";
+      setQuery(nextQuery);
+      setSearch(nextQuery.trim());
+      setActiveTag(readFilter(filters, "tag", defaultTag));
+      setActiveSeries(readFilter(filters, "series", defaultSeries));
+      setSort(readSort(filters, defaultSort));
+    },
+  );
 
   const handleSelectSeries = (series: string | null) => {
     setActiveSeries(series);
@@ -127,10 +203,10 @@ export function BlogPostsGrid({
   });
 
   const isInitialState =
-    activeTag === (initialTag ?? null) &&
+    activeTag === defaultTag &&
     !search &&
-    activeSeries === (initialSeriesSlug ?? initialSeriesName ?? null) &&
-    sort === (initialSeriesSlug || initialSeriesName ? "part" : "new");
+    activeSeries === defaultSeries &&
+    sort === defaultSort;
 
   const {
     data,
@@ -174,6 +250,13 @@ export function BlogPostsGrid({
   const totalCount = data?.pages[0]?.total ?? 0;
   const remainingCount = Math.max(0, totalCount - posts.length);
 
+  // How many posts "All" shows. The page only knows it for its own scope, or
+  // from the list itself when nothing narrows it.
+  const blogTotal = defaultTag || defaultSeries ? undefined : initialTotal;
+  const scopeTotal = activeSeries ? selectedSeriesMeta?.count : blogTotal;
+  const allPostsCount =
+    scopeTotal ?? (activeTag || search ? undefined : totalCount);
+
   const tagsWithCounts = useMemo<TagCountItem[]>(() => {
     if (dbTagCounts && dbTagCounts.length > 0) {
       return dbTagCounts;
@@ -181,7 +264,7 @@ export function BlogPostsGrid({
     const counts = new Map<string, number>();
     posts.forEach((p) => {
       p.tags.forEach((tag) => {
-        if (!isSeriesTag(tag)) {
+        if (!isInternalTag(tag)) {
           counts.set(tag, (counts.get(tag) ?? 0) + 1);
         }
       });
@@ -255,7 +338,7 @@ export function BlogPostsGrid({
         tagsWithCounts={tagsWithCounts}
         activeTag={activeTag}
         onSelectTag={setActiveTag}
-        totalPostsCount={posts.length}
+        totalPostsCount={allPostsCount}
         locale={locale}
       />
 
@@ -267,10 +350,7 @@ export function BlogPostsGrid({
         )}
       >
         <p aria-live="polite">
-          <strong className="text-foreground font-semibold">
-            {posts.length}
-          </strong>{" "}
-          {t("postsCount", { count: posts.length })}
+          {t("postsCount", { count: totalCount })}
           {filterParts.length > 0
             ? ` ${filterParts.join(` ${t("andSeparator")} `)}`
             : null}

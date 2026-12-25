@@ -20,6 +20,10 @@ describe("getOrganizationInitials", () => {
     );
   });
 
+  it("ignores parentheses in the name", () => {
+    expect(getOrganizationInitials("Walmart (via Imagemaker)")).toBe("WV");
+  });
+
   it("handles single-word or short inputs", () => {
     expect(getOrganizationInitials("Contollo")).toBe("CO");
     expect(getOrganizationInitials("M")).toBe("M");
@@ -48,6 +52,19 @@ describe("formatTimelineMonthYear", () => {
 });
 
 describe("formatTimelineRange", () => {
+  it("writes months and durations in the visitor language", () => {
+    const range = {
+      startDate: "2024-08-01T00:00:00.000Z",
+      endDate: "2026-01-02T00:00:00.000Z",
+    };
+    expect(formatTimelineRange({ ...range, locale: "es" })).toBe(
+      "ago 2024 – ene 2026",
+    );
+    expect(
+      calculateTimelineDuration(range.startDate, range.endDate, false, "nl"),
+    ).toBe("1 jaar 5 maanden");
+  });
+
   it("formats range for ongoing/current roles", () => {
     const range = formatTimelineRange({
       startDate: "2024-09-01T00:00:00.000Z",
@@ -80,7 +97,7 @@ describe("calculateTimelineDuration", () => {
       "2023-08-01T00:00:00.000Z",
       "2025-03-01T00:00:00.000Z",
     );
-    expect(dur).toBe("1 yr 7 mos");
+    expect(dur).toBe("1 year 7 months");
   });
 
   it("computes exact years", () => {
@@ -88,6 +105,6 @@ describe("calculateTimelineDuration", () => {
       "2024-08-01T00:00:00.000Z",
       "2025-08-01T00:00:00.000Z",
     );
-    expect(dur).toBe("1 yr");
+    expect(dur).toBe("1 year");
   });
 });

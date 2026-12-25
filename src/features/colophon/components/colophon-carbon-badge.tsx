@@ -31,12 +31,13 @@ export function ColophonCarbonBadge({
       className={cn(
         "group focus-visible:ring-ring/40 mt-10 inline-flex max-w-full flex-col items-start gap-2 rounded-md outline-none focus-visible:ring-2",
       )}
-      initial={shouldReduceMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
-      whileInView={
-        shouldReduceMotion ? undefined : { opacity: 1, y: 0, scale: 1 }
-      }
+      initial={{ opacity: 0, y: 12, scale: 0.97 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: "-40px" }}
-      transition={{ duration: 0.55, ease: [0.16, 0.8, 0.3, 1] }}
+      transition={{
+        duration: shouldReduceMotion ? 0 : 0.55,
+        ease: [0.16, 0.8, 0.3, 1],
+      }}
       whileHover={shouldReduceMotion ? undefined : { y: -2 }}
     >
       <span
@@ -59,19 +60,17 @@ export function ColophonCarbonBadge({
               : "border-(--wcb-ink) bg-(--wcb-ink) text-white",
           )}
         >
-          {!shouldReduceMotion ? (
-            <motion.span
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent"
-              animate={{ translateX: ["-100%", "200%"] }}
-              transition={{
-                duration: 2.4,
-                ease: "easeInOut",
-                repeat: Infinity,
-                repeatDelay: 3.2,
-              }}
-            />
-          ) : null}
+          <motion.span
+            aria-hidden
+            className="pointer-events-none absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent motion-reduce:hidden"
+            animate={{ translateX: ["-100%", "200%"] }}
+            transition={{
+              duration: 2.4,
+              ease: "easeInOut",
+              repeat: Infinity,
+              repeatDelay: 3.2,
+            }}
+          />
           <span className="relative z-10">{brandLabel}</span>
         </span>
       </span>

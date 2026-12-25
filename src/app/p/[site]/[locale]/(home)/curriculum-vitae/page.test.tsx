@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import CvPage, { generateMetadata } from "./page";
 import CvPageView from "./cv-page-view";
 import { db } from "@/server/db";
-import { resolveTenant } from "@/lib/tenant/resolve";
+import { resolvePublicTenant } from "@/lib/public-site/tenant";
 import { notFound } from "next/navigation";
 import { mockCvPreviewData } from "@/test-utils/fixtures/cv-data";
 import { renderWithIntl } from "@/test-utils/render-with-intl";
@@ -27,6 +27,7 @@ jest.mock("next-intl/server", () => {
       "actions.download": "Download CV",
       codedWith: "This CV was created using ReactJS.",
       title: "Curriculum Vitae",
+      metaTitle: "Jane Doe | Resume (CV)",
       "unpublished.title": "CV isn’t public yet",
       "unpublished.description":
         "This résumé is still a draft. You can keep browsing the rest of the portfolio.",
@@ -58,8 +59,8 @@ interface MockDb {
   cvAdditionalInfo: { findMany: jest.Mock };
 }
 
-jest.mock("@/lib/tenant/resolve", () => ({
-  resolveTenant: jest.fn(),
+jest.mock("@/lib/public-site/tenant", () => ({
+  resolvePublicTenant: jest.fn(),
 }));
 
 jest.mock("@/server/db", () => ({
@@ -106,7 +107,7 @@ jest.mock("next/navigation", () => ({
 }));
 
 const mockDb = db as unknown as MockDb;
-const mockResolveTenant = jest.mocked(resolveTenant);
+const mockResolveTenant = jest.mocked(resolvePublicTenant);
 const mockNotFound = jest.mocked(notFound);
 
 const tenant = {
@@ -159,10 +160,9 @@ describe("CvPageView", () => {
   });
 
   it("renders CV preview for a valid published tenant", async () => {
-    mockResolveTenant.mockResolvedValue(tenant);
     mockDbHappyPath();
 
-    const ui = await CvPageView({ locale: "en" });
+    const ui = await CvPageView({ locale: "en", tenant });
     renderWithIntl(ui as ReactElement);
 
     expect(screen.getByText("Jane Doe")).toBeInTheDocument();
@@ -170,20 +170,17 @@ describe("CvPageView", () => {
   });
 
   it("calls notFound when tenant is missing", async () => {
-    mockResolveTenant.mockResolvedValue(null);
-
-    await expect(CvPageView({ locale: "en" })).rejects.toThrow("NOT_FOUND");
+    await expect(CvPageView({ locale: "en", tenant: null })).rejects.toThrow(
+      "NOT_FOUND",
+    );
     expect(mockNotFound).toHaveBeenCalled();
   });
 
   it("shows an unpublished state instead of 404 for draft tenants", async () => {
-    mockResolveTenant.mockResolvedValue({
-      ...tenant,
-      isPrimary: false,
-      isPublished: false,
+    const ui = await CvPageView({
+      locale: "en",
+      tenant: { ...tenant, isPrimary: false, isPublished: false },
     });
-
-    const ui = await CvPageView({ locale: "en" });
     renderWithIntl(ui as ReactElement);
 
     expect(
@@ -192,30 +189,17 @@ describe("CvPageView", () => {
     expect(mockNotFound).not.toHaveBeenCalled();
     expect(mockDb.cvHeader.findUnique).not.toHaveBeenCalled();
   });
-
-  it("renders pdfMode preview when pdfMode is true", async () => {
-    mockResolveTenant.mockResolvedValue(tenant);
-    mockDbHappyPath();
-
-    const ui = await CvPageView({ locale: "en", pdfMode: true });
-    const { container } = renderWithIntl(ui as ReactElement);
-
-    expect(container.querySelector("#cv-public-preview")).toBeInTheDocument();
-  });
 });
 
 describe("CvPage", () => {
-  it("passes locale to CvPageView", async () => {
-    const ui = await CvPage({
-      params: Promise.resolve({ locale: "en" }),
-      searchParams: Promise.resolve({}),
-    });
+  it("passes locale and tenant to CvPageView", async () => {
+    mockResolveTenant.mockResolvedValue(tenant);
+    const ui = await CvPage({ params: Promise.resolve({ locale: "en" }) });
 
     expect(ui.type).toBe(CvPageView);
     expect(ui.props).toEqual({
       locale: "en",
-      pdfMode: false,
-      paginatePdfPages: false,
+      tenant,
     });
   });
 });
@@ -242,7 +226,7 @@ describe("generateMetadata", () => {
       params: Promise.resolve({ locale: "en" }),
     });
 
-    expect(metadata.title).toBe("Jane Doe - Curriculum Vitae");
+    expect(metadata.title).toBe("Jane Doe | Resume (CV) | Jesús Hernández");
     expect(metadata.description).toBe("Bio");
   });
 });

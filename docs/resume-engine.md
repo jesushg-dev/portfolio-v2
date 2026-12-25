@@ -6,7 +6,7 @@ tRPC: `resumeEngineAdmin.*`, `interviewPrepAdmin.*`. Schema extras: `prisma/sche
 
 ## Import
 
-Upload a résumé (UploadThing `resumeImporter`, authenticated, 8 MB) → `CvSourceUpload` (`parsedDraft` JSON, status pending/preview/imported/failed) → apply into CMS `Cv*` rows.
+Upload a résumé (`integrationsAdmin.uploadFile`, authenticated, stored in UploadThing) → `CvSourceUpload` (`parsedDraft` JSON, status pending/preview/imported/failed) → apply into CMS `Cv*` rows.
 
 Code: `src/features/cv/lib/cv-import-draft.ts`, `apply-adapted-sections-to-draft.ts`, `src/features/resume-engine/lib/ai/extract-structured.ts`.
 

@@ -14,6 +14,7 @@ export function generateMetadata(): Metadata {
       template: "%s · Jehg",
       default: "Jehg",
     },
+    robots: { index: false, follow: true },
   };
 }
 

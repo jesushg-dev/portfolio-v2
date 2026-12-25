@@ -1,6 +1,9 @@
 import "server-only";
 
+import { unstable_cache } from "next/cache";
+
 import type { Locale } from "@/i18n/config";
+import type { CvDesignId } from "@/features/cv/lib/cv-design";
 import { computeCvPdfContentHash } from "@/features/cv/lib/compute-cv-pdf-content-hash";
 import { loadCvPreviewSnapshot } from "@/features/cv/lib/load-cv-preview-snapshot";
 import { loadCvStructuredDraft } from "@/features/cv/lib/load-cv-structured-draft";
@@ -17,12 +20,13 @@ import {
   inferCvRoleTrack,
 } from "@/lib/cv/build-ats-cv-file-name";
 import { db } from "@/server/db";
+import { REVALIDATE_TIME } from "@/utils/constants";
 
 export interface ResolveCvPdfAssetOptions {
   paginatePages?: boolean;
   forceRegenerate?: boolean;
   includeBuffer?: boolean;
-  design?: string;
+  design?: CvDesignId;
 }
 
 export interface ResolvedCvPdfAsset {
@@ -54,6 +58,25 @@ async function deleteStoredPdf(
   await client.utapi.deleteFiles(storageKey).catch(() => undefined);
 }
 
+function toDocxName(pdfName: string): string {
+  return pdfName.replace(/\.pdf$/i, ".docx");
+}
+
+async function convertStructuredCvToPdf(
+  userId: string,
+  locale: Locale,
+  fallbackLocale: Locale,
+  fileName: string,
+): Promise<Buffer | null> {
+  const draft = await loadCvStructuredDraft(db, userId, {
+    locale,
+    fallbackLocale,
+  });
+  if (!draft) return null;
+  const docx = await generateDocxFromStructured(draft);
+  return convertDocxToPdfForTenant(userId, docx, toDocxName(fileName));
+}
+
 export async function resolveCvPdfAsset(
   userId: string,
   username: string,
@@ -64,7 +87,6 @@ export async function resolveCvPdfAsset(
   const paginatePages = options?.paginatePages ?? false;
   const design = options?.design;
   const isAts = design === "ats";
-  const isDefaultDesign = !design || design === "default";
   const snapshot = await loadCvPreviewSnapshot(db, userId, locale);
 
   if (!snapshot?.header) return null;
@@ -77,17 +99,35 @@ export async function resolveCvPdfAsset(
     extension: "pdf",
   });
 
-  const cached = isDefaultDesign
-    ? await db.cvPdfLink.findUnique({
-        where: {
-          userId_locale_paginatePages: {
-            userId,
-            locale,
-            paginatePages,
-          },
-        },
-      })
-    : null;
+  if (isAts) {
+    const encoded = await unstable_cache(
+      async () => {
+        const pdf = await convertStructuredCvToPdf(
+          userId,
+          locale,
+          fallbackLocale,
+          fileName,
+        );
+        return pdf?.toString("base64") ?? null;
+      },
+      ["cv-pdf-ats", userId, locale, contentHash],
+      { revalidate: REVALIDATE_TIME },
+    )();
+    if (!encoded) return null;
+    return {
+      url: null,
+      buffer: Buffer.from(encoded, "base64"),
+      fileName,
+      fromCache: false,
+      contentHash,
+    };
+  }
+
+  const cached = await db.cvPdfLink.findUnique({
+    where: {
+      userId_locale_paginatePages: { userId, locale, paginatePages },
+    },
+  });
 
   const cacheIsFresh =
     !options?.forceRegenerate &&
@@ -105,41 +145,27 @@ export async function resolveCvPdfAsset(
   }
 
   let docxBuffer: Buffer | null = null;
-  if (!isAts) {
-    try {
-      const styledDocx = await generateCvDocxFromDb(
-        db,
-        userId,
-        locale,
-        fallbackLocale,
-      );
-      if (styledDocx?.buffer) {
-        docxBuffer = styledDocx.buffer;
-      }
-    } catch (err) {
-      console.error(
-        "[resolveCvPdfAsset] styled docx generation failed, falling back to structured docx",
-        err,
-      );
-    }
-  }
-
-  if (!docxBuffer) {
-    const draft = await loadCvStructuredDraft(db, userId, {
+  try {
+    const styledDocx = await generateCvDocxFromDb(
+      db,
+      userId,
       locale,
       fallbackLocale,
-    });
-    if (!draft) return null;
-    docxBuffer = await generateDocxFromStructured(draft);
+    );
+    docxBuffer = styledDocx?.buffer ?? null;
+  } catch (err) {
+    console.error(
+      "[resolveCvPdfAsset] styled docx generation failed, falling back to structured docx",
+      err,
+    );
   }
 
-  const buffer = await convertDocxToPdfForTenant(
-    userId,
-    docxBuffer,
-    fileName.replace(/\.pdf$/i, ".docx"),
-  );
+  const buffer = docxBuffer
+    ? await convertDocxToPdfForTenant(userId, docxBuffer, toDocxName(fileName))
+    : await convertStructuredCvToPdf(userId, locale, fallbackLocale, fileName);
+  if (!buffer) return null;
 
-  if (!isDefaultDesign || !(await isTenantUploadThingConfigured(userId))) {
+  if (!(await isTenantUploadThingConfigured(userId))) {
     return {
       url: null,
       buffer,

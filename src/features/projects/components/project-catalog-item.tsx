@@ -316,26 +316,28 @@ export const ProjectCatalogItem: FC<ProjectCatalogItemProps> = ({
   }
 
   return (
-    <article
-      tabIndex={0}
-      role="button"
-      onClick={handleCardClick}
-      onKeyDown={handleKeyDown}
-      className={cn(cardClassName, "cursor-pointer")}
-    >
-      <ProjectCatalogContent
-        image={image}
-        title={title}
-        isFeaturedHero={isFeaturedHero}
-        gradient={gradient}
-        initials={initials}
-        displayMeta={displayMeta}
-        description={description}
-        skills={skills}
-        showSkills={showSkills}
-        hasCaseStudyLink={hasCaseStudyLink}
-        readCaseStudyLabel={readCaseStudyLabel}
-      />
+    <article className="h-full w-full">
+      <div
+        tabIndex={0}
+        role="button"
+        onClick={handleCardClick}
+        onKeyDown={handleKeyDown}
+        className={cn(cardClassName, "cursor-pointer")}
+      >
+        <ProjectCatalogContent
+          image={image}
+          title={title}
+          isFeaturedHero={isFeaturedHero}
+          gradient={gradient}
+          initials={initials}
+          displayMeta={displayMeta}
+          description={description}
+          skills={skills}
+          showSkills={showSkills}
+          hasCaseStudyLink={hasCaseStudyLink}
+          readCaseStudyLabel={readCaseStudyLabel}
+        />
+      </div>
     </article>
   );
 };

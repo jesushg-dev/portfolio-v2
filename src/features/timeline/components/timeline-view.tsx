@@ -11,7 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import type { TimelineCategory } from "@prisma/client";
-import { motion } from "motion/react";
+import { MotionConfig, motion } from "motion/react";
 
 import { Link } from "@/i18n/routing";
 import { buttonVariants } from "@/components/ui/button";
@@ -143,125 +143,127 @@ export const TimelineView: FC<TimelineViewProps> = ({ items }) => {
   const activeItem = filteredItems[activeIndex] ?? filteredItems[0];
 
   return (
-    <div className="mx-auto max-w-6xl">
-      {/* Header with Title and Stats (Left aligned as in prototype) */}
-      <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div>
-          <p className="text-primary text-base font-semibold md:text-lg">
-            {t("subtitle")}
-          </p>
-          <h1 className="text-foreground mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">
-            {t("title")}
-          </h1>
-        </div>
-        {statsString ? (
-          <p className="text-muted-foreground text-sm font-medium md:text-right">
-            {statsString}
-          </p>
-        ) : null}
-      </header>
-
-      {/* Filter Tabs */}
-      <div className="mt-8">
-        <TimelineFilterTabs
-          currentFilter={filter}
-          counts={counts}
-          onSelect={handleFilterSelect}
-          labels={filterTabLabels}
-        />
-      </div>
-
-      <div
-        id={TIMELINE_PANEL_ID}
-        role="tabpanel"
-        aria-labelledby={getTimelineTabId(filter)}
-        tabIndex={0}
-      >
-        {filteredItems.length === 0 ? (
-          <div className="mt-16 text-center">
-            <p className="text-muted-foreground text-base">
-              {t("emptyFilter")}
+    <MotionConfig reducedMotion="user">
+      <div className="mx-auto max-w-6xl">
+        {/* Header with Title and Stats (Left aligned as in prototype) */}
+        <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-primary text-base font-semibold md:text-lg">
+              {t("subtitle")}
             </p>
+            <h1 className="text-foreground mt-2 text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">
+              {t("title")}
+            </h1>
           </div>
-        ) : (
-          /* 2-Column Responsive Layout */
-          <div className="mt-10 grid gap-x-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-            {/* Desktop Sticky Visual Stage */}
-            <TimelineStage
-              activeItem={activeItem}
-              activeImageIndex={activeImageIndex}
-              onSelectImage={handleSelectImage}
-              categoryLabels={categoryLabels}
-              imageOfLabel={(curr, total) =>
-                t("imageOf", { current: curr, total })
-              }
-              presentLabel={t("present")}
-            />
+          {statsString ? (
+            <p className="text-muted-foreground text-sm font-medium md:text-right">
+              {statsString}
+            </p>
+          ) : null}
+        </header>
 
-            {/* Right Column: Scrollable Timeline Stream */}
-            <motion.ol
-              ref={listRef}
-              layout
-              className="border-border/60 before:bg-border/60 relative ml-2 before:absolute before:top-6 before:bottom-6 before:left-0 before:w-0.5"
-            >
-              {/* Animated progress fill bar with spring physics */}
-              <motion.span
-                className="bg-primary pointer-events-none absolute top-6 left-0 w-0.5 rounded-full"
-                animate={{ height: progressHeight }}
-                transition={{
-                  type: "spring",
-                  stiffness: 350,
-                  damping: 35,
-                }}
-                aria-hidden="true"
+        {/* Filter Tabs */}
+        <div className="mt-8">
+          <TimelineFilterTabs
+            currentFilter={filter}
+            counts={counts}
+            onSelect={handleFilterSelect}
+            labels={filterTabLabels}
+          />
+        </div>
+
+        <div
+          id={TIMELINE_PANEL_ID}
+          role="tabpanel"
+          aria-labelledby={getTimelineTabId(filter)}
+          tabIndex={0}
+        >
+          {filteredItems.length === 0 ? (
+            <div className="mt-16 text-center">
+              <p className="text-muted-foreground text-base">
+                {t("emptyFilter")}
+              </p>
+            </div>
+          ) : (
+            /* 2-Column Responsive Layout */
+            <div className="mt-10 grid gap-x-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+              {/* Desktop Sticky Visual Stage */}
+              <TimelineStage
+                activeItem={activeItem}
+                activeImageIndex={activeImageIndex}
+                onSelectImage={handleSelectImage}
+                categoryLabels={categoryLabels}
+                imageOfLabel={(curr, total) =>
+                  t("imageOf", { current: curr, total })
+                }
+                presentLabel={t("present")}
               />
 
-              {filteredItems.map((item, idx) => {
-                const currentYear = new Date(item.startDate).getUTCFullYear();
-                const prevItem = filteredItems[idx - 1];
-                const prevYear = prevItem
-                  ? new Date(prevItem.startDate).getUTCFullYear()
-                  : null;
-                const showYear = currentYear !== prevYear;
+              {/* Right Column: Scrollable Timeline Stream */}
+              <motion.ol
+                ref={listRef}
+                layout
+                className="border-border/60 before:bg-border/60 relative ml-2 before:absolute before:top-6 before:bottom-6 before:left-0 before:w-0.5"
+              >
+                {/* Animated progress fill bar with spring physics */}
+                <motion.span
+                  className="bg-primary pointer-events-none absolute top-6 left-0 w-0.5 rounded-full"
+                  animate={{ height: progressHeight }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 350,
+                    damping: 35,
+                  }}
+                  aria-hidden="true"
+                />
 
-                return (
-                  <TimelineItemCard
-                    key={item.id}
-                    item={item}
-                    index={idx}
-                    isActive={idx === activeIndex}
-                    showYear={showYear}
-                    year={currentYear}
-                    categoryLabels={categoryLabels}
-                    rolesLabel={t("roles")}
-                    presentLabel={t("present")}
-                    techAria={t("techAria")}
-                    onIntersect={handleActiveIndex}
-                  />
-                );
-              })}
-            </motion.ol>
-          </div>
-        )}
-      </div>
+                {filteredItems.map((item, idx) => {
+                  const currentYear = new Date(item.startDate).getUTCFullYear();
+                  const prevItem = filteredItems[idx - 1];
+                  const prevYear = prevItem
+                    ? new Date(prevItem.startDate).getUTCFullYear()
+                    : null;
+                  const showYear = currentYear !== prevYear;
 
-      {/* Footer CTA & Curriculum Vitae link */}
-      <footer className="mt-16 text-center">
-        <p className="text-muted-foreground text-sm">
-          {filter === "all"
-            ? t("showingAll")
-            : t("showingFiltered", { count: filteredItems.length })}
-        </p>
-        <div className="mt-3 flex justify-center">
-          <Link
-            href="/curriculum-vitae"
-            className={buttonVariants({ variant: "outline", size: "lg" })}
-          >
-            <span>{t("viewCv")}</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
-          </Link>
+                  return (
+                    <TimelineItemCard
+                      key={item.id}
+                      item={item}
+                      index={idx}
+                      isActive={idx === activeIndex}
+                      showYear={showYear}
+                      year={currentYear}
+                      categoryLabels={categoryLabels}
+                      rolesLabel={t("roles")}
+                      presentLabel={t("present")}
+                      techAria={t("techAria")}
+                      onIntersect={handleActiveIndex}
+                    />
+                  );
+                })}
+              </motion.ol>
+            </div>
+          )}
         </div>
-      </footer>
-    </div>
+
+        {/* Footer CTA & Curriculum Vitae link */}
+        <footer className="mt-16 text-center">
+          <p className="text-muted-foreground text-sm">
+            {filter === "all"
+              ? t("showingAll")
+              : t("showingFiltered", { count: filteredItems.length })}
+          </p>
+          <div className="mt-3 flex justify-center">
+            <Link
+              href="/curriculum-vitae"
+              className={buttonVariants({ variant: "outline", size: "lg" })}
+            >
+              <span>{t("viewCv")}</span>
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </footer>
+      </div>
+    </MotionConfig>
   );
 };
