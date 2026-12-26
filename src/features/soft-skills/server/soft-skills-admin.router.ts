@@ -298,6 +298,18 @@ export const softSkillsAdminRouter = createTRPCRouter({
     .input(sectionInput)
     .mutation(async ({ ctx, input }) => {
       const { videoUrl, posterUrl, imageUrl, metrics, ...rest } = input;
+      const keepIds = [
+        ...new Set((metrics ?? []).flatMap(({ id }) => (id ? [id] : []))),
+      ];
+      if (keepIds.length > 0) {
+        const ownedMetrics = await ctx.db.softSkillsMetric.count({
+          where: { id: { in: keepIds }, section: { userId: ctx.user.id } },
+        });
+        if (ownedMetrics !== keepIds.length) {
+          throw new TRPCError({ code: "NOT_FOUND" });
+        }
+      }
+
       const section = await ctx.db.softSkillsSection.upsert({
         where: { userId: ctx.user.id },
         create: {
@@ -316,7 +328,6 @@ export const softSkillsAdminRouter = createTRPCRouter({
       });
 
       if (metrics) {
-        const keepIds = metrics.filter((m) => !!m.id).map((m) => m.id!);
         await ctx.db.softSkillsMetric.deleteMany({
           where: {
             sectionId: section.id,

@@ -7,6 +7,7 @@ import {
   isPdfUpload,
   parsePdfForImport,
 } from "@/features/resume-engine/lib/parse-pdf-for-import";
+import { fetchUploadThingFile } from "@/lib/uploadthing/uploadthing-url";
 
 export async function fetchUploadResumeBuffer(
   db: PrismaClient,
@@ -21,7 +22,7 @@ export async function fetchUploadResumeBuffer(
     throw new TRPCError({ code: "NOT_FOUND" });
   }
 
-  const response = await fetch(upload.originalFileUrl);
+  const response = await fetchUploadThingFile(upload.originalFileUrl);
   if (!response.ok) {
     throw new Error(`Failed to fetch uploaded file (${response.status})`);
   }

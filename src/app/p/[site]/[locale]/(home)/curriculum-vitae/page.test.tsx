@@ -87,7 +87,7 @@ jest.mock("@/server/db", () => ({
     cvExperience: { findMany: jest.fn() },
     cvSoftSkill: { findMany: jest.fn() },
     cvAdditionalInfo: { findMany: jest.fn() },
-    cvPersonalReference: { findMany: jest.fn() },
+    cvPersonalReference: { findMany: jest.fn().mockResolvedValue([]) },
   },
 }));
 

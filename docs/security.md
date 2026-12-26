@@ -11,6 +11,7 @@ Related: [`auth-security.md`](./auth-security.md), [`tenant-credentials.md`](./t
 | Tenant                 | Derived from **Host** (`parseTenantSlug`). Apex is the primary `Profile` only.            |
 | Admin / tRPC mutations | `protectedProcedure` + `ctx.user.id` (never another user’s id from the client).           |
 | Public CV              | `isPublicCvVisible`: primary owner always; other tenants only if `isPublished`.           |
+| CV references          | Their contact is only returned to the owner (`hideReferenceContacts`).                    |
 | Tenant secrets         | AES-256-GCM at rest. Prefer `INTEGRATION_ENCRYPTION_KEY`; else `BETTER_AUTH_SECRET`.      |
 | System vs product APIs | Platform `.env` Resend is auth-only. Portfolio mail/AI/storage/Spotify/Calendar are BYOK. |
 
@@ -48,6 +49,7 @@ CSP does **not** yet lock `script-src` / `style-src` (Next inline runtime + embe
 
 - UploadThing `projectCover`: session required, 1 image of 4 MB. Its callback (`/api/uploadthing/{userId}`) has no session and is checked by signature.
 - Job import from LinkedIn: host allowlist + manual redirects (`isSafeLinkedInHref`).
+- CV files are only downloaded from UploadThing hosts, without following redirects (`fetchUploadThingFile`).
 - `next/image` only optimizes the hosts listed in `next.config.ts`; other tenant images load directly from their own URL.
 
 ## Residual risk (accepted or follow-up)

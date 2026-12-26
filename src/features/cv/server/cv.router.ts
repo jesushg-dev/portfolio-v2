@@ -14,6 +14,7 @@ import { resolveCvPdfAsset } from "@/features/cv/lib/resolve-cv-pdf-asset";
 import { normalizeEmploymentDates } from "@/utils/tools/date";
 import { geocodePlace } from "@/lib/geo/geocode-place";
 import { isPublicCvVisible } from "@/lib/tenant/public-cv";
+import { hideReferenceContacts } from "@/features/cv/lib/hide-reference-contacts";
 import { resolveUserTechnicalSkills } from "@/features/cv/lib/resolve-user-technical-skills";
 
 type CvDbClient = Pick<PrismaClient, "appLanguage">;
@@ -348,7 +349,11 @@ export const cvRouter = createTRPCRouter({
    */
   getPublic: publicProcedure.query(async ({ ctx }) => {
     if (!ctx.tenant || !isPublicCvVisible(ctx.tenant)) return null;
-    return getFullCvForUser(ctx, ctx.tenant.userId);
+    const cv = await getFullCvForUser(ctx, ctx.tenant.userId);
+    return {
+      ...cv,
+      personalReferences: hideReferenceContacts(cv.personalReferences),
+    };
   }),
 
   /**

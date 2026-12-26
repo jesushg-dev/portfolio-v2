@@ -10,6 +10,7 @@ import { buildPublicAlternates } from "@/lib/public-site/metadata";
 import { getProcessPreviewImage } from "@/lib/process-pages/process-preview-image";
 import { SITE_NAME } from "@/lib/seo/site";
 import { resolveSocialImage } from "@/lib/seo/social-image";
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { api } from "@/trpc/server";
 
 export { publicProcessParams as generateStaticParams } from "@/lib/public-site/static-params";
@@ -119,7 +120,7 @@ export default async function ProcessPageRoute({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <ProcessPageView page={page} />
     </>

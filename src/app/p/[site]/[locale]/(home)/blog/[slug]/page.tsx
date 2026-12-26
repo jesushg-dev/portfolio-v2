@@ -16,6 +16,7 @@ import {
 } from "@/features/blog/lib/blog-headings";
 import { formatBlogDate } from "@/features/blog/lib/blog-date";
 import { buildPublicAlternates } from "@/lib/public-site/metadata";
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { resolveSocialImage } from "@/lib/seo/social-image";
 
 export { generateMetadata } from "./metadata";
@@ -176,7 +177,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     <article className="mx-auto max-w-6xl px-4 pt-28 pb-16 md:px-10 md:pt-32 md:pb-24">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <Link
         href={{ pathname: "/blog" }}

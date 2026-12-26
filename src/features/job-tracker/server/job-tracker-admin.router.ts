@@ -27,6 +27,10 @@ import { buildApplicationCoverLetterPromptPackage } from "@/features/job-tracker
 import { draftApplicationCoverLetterWithAi } from "@/features/job-tracker/lib/ai/run-draft-application-cover-letter";
 import { loadCvStructuredDraft } from "@/features/cv/lib/load-cv-structured-draft";
 import { loadTailorJobContext } from "@/features/resume-engine/lib/ai/tailor-job-context";
+import {
+  fetchUploadThingFile,
+  isUploadThingUrl,
+} from "@/lib/uploadthing/uploadthing-url";
 import { getPortfolioEmailClient } from "@/lib/email/resend";
 import { getTenantIntegrationConfig } from "@/lib/integrations/tenant-integrations-service";
 import { formatZodParseError } from "@/features/resume-engine/lib/ai/parse-json-response";
@@ -1157,9 +1161,13 @@ export const jobTrackerAdminRouter = createTRPCRouter({
             ?.toLowerCase() ?? ctx.user.email?.toLowerCase())
         : ctx.user.email?.toLowerCase();
 
-      const fileResponse = await fetch(attachmentUrl, {
-        cache: "no-store",
-      });
+      if (!isUploadThingUrl(attachmentUrl)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "The CV attachment must be a file stored in UploadThing.",
+        });
+      }
+      const fileResponse = await fetchUploadThingFile(attachmentUrl);
       if (!fileResponse.ok) {
         throw new TRPCError({
           code: "INTERNAL_SERVER_ERROR",

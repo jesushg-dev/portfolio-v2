@@ -77,7 +77,6 @@ export interface PortfolioCvSeed {
   }[];
   personalReferences: {
     name: string;
-    contact: string;
     role: LocaleMap;
     order: number;
   }[];
@@ -345,7 +344,6 @@ export async function seedPortfolioCv(
       data: {
         userId,
         name: reference.name,
-        contact: reference.contact,
         order: reference.order,
         translations: {
           create: appLanguages.map((lang) => ({

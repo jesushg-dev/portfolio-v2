@@ -57,6 +57,11 @@ function createDb() {
       create: jest.fn().mockResolvedValue(section),
       upsert: jest.fn().mockResolvedValue(section),
     },
+    softSkillsMetric: {
+      count: jest.fn().mockResolvedValue(0),
+      update: jest.fn(),
+      deleteMany: jest.fn(),
+    },
   };
 }
 
@@ -141,5 +146,50 @@ describe("softSkillsAdminRouter", () => {
       posterUrl: "",
     });
     expect(db.softSkillsSection.upsert).toHaveBeenCalled();
+  });
+
+  it("rejects metrics of another tenant before writing anything", async () => {
+    const db = createDb();
+    db.softSkillsMetric.count.mockResolvedValue(1);
+    const caller = createRouterCaller(
+      softSkillsAdminRouter,
+      createTrpcTestContext({ db }),
+    );
+
+    await expect(
+      caller.upsertSection({
+        mediaType: "IMAGE",
+        metrics: [
+          { id: "own", value: "1" },
+          { id: "foreign", value: "2" },
+        ],
+      }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(db.softSkillsMetric.count).toHaveBeenCalledWith({
+      where: {
+        id: { in: ["own", "foreign"] },
+        section: { userId: MOCK_OWNER_USER.id },
+      },
+    });
+    expect(db.softSkillsSection.upsert).not.toHaveBeenCalled();
+    expect(db.softSkillsMetric.update).not.toHaveBeenCalled();
+  });
+
+  it("updates the metrics of the owner", async () => {
+    const db = createDb();
+    db.softSkillsMetric.count.mockResolvedValue(1);
+    const caller = createRouterCaller(
+      softSkillsAdminRouter,
+      createTrpcTestContext({ db }),
+    );
+
+    await caller.upsertSection({
+      mediaType: "IMAGE",
+      metrics: [{ id: "own", value: "1" }],
+    });
+    expect(db.softSkillsMetric.update).toHaveBeenCalledWith({
+      where: { id: "own" },
+      data: { value: "1", order: 0 },
+    });
   });
 });

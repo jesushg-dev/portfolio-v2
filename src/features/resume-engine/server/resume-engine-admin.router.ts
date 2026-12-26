@@ -53,6 +53,7 @@ import {
   isTenantILovePdfConfigured,
   ILovePdfNotConfiguredError,
 } from "@/lib/ilovepdf/tenant-ilovepdf";
+import { isUploadThingUrl } from "@/lib/uploadthing/uploadthing-url";
 import { uploadBufferToUploadThing } from "@/lib/uploadthing/upload-buffer";
 import { processJobDescription } from "@/features/resume-engine/lib/ai/clean-job-description";
 
@@ -264,7 +265,9 @@ async function ensureStyledPdf(
 }
 
 const registerUploadSchema = z.object({
-  originalFileUrl: z.string().url(),
+  originalFileUrl: z.string().refine(isUploadThingUrl, {
+    message: "Must be a file stored in UploadThing",
+  }),
   uploadThingKey: z.string().min(1),
   fileName: z.string().min(1),
   mimeType: z.string().min(1),
@@ -393,8 +396,8 @@ export const resumeEngineAdminRouter = createTRPCRouter({
         const message =
           error instanceof Error ? error.message : "Failed to parse resume";
 
-        await ctx.db.cvSourceUpload.update({
-          where: { id: input.uploadId },
+        await ctx.db.cvSourceUpload.updateMany({
+          where: { id: input.uploadId, userId: ctx.user.id },
           data: {
             importStatus: "failed",
             parseError: message,

@@ -1,4 +1,5 @@
 import sharp from "sharp";
+import { isUploadThingUrl } from "@/lib/uploadthing/uploadthing-url";
 import type { TailoredResumeDocument } from "../tailored-resume-document";
 
 export async function createCompanyMonogram(company: string) {
@@ -27,9 +28,8 @@ export async function loadResumePhoto(
   if (!url) return undefined;
   const parsed = new URL(url);
   if (
-    parsed.protocol !== "https:" ||
-    (!/(^|\.)(utfs\.io|ufs\.sh|uploadthing\.com)$/.test(parsed.hostname) &&
-      parsed.hostname !== "res.cloudinary.com")
+    !isUploadThingUrl(url) &&
+    !(parsed.protocol === "https:" && parsed.hostname === "res.cloudinary.com")
   ) {
     throw new Error(
       "header.photoUrl: expected an HTTPS UploadThing or Cloudinary image",

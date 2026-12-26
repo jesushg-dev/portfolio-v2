@@ -10,6 +10,7 @@ import { locales, type Locale } from "@/i18n/config";
 import { api } from "@/trpc/server";
 import { getTranslations } from "next-intl/server";
 import { buildPublicAlternates } from "@/lib/public-site/metadata";
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { resolveSocialImage } from "@/lib/seo/social-image";
 
 interface ProjectCaseStudyPageProps {
@@ -98,7 +99,7 @@ export default async function ProjectCaseStudyPage({
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
       <ProjectCaseStudyView project={project} nextProject={nextProject} />
     </>

@@ -160,6 +160,21 @@ describe("cvRouter", () => {
     });
   });
 
+  it("shows the contact of the references only to the owner", async () => {
+    const db = emptyCvDb();
+    db.cvPersonalReference.findMany.mockResolvedValue([
+      { id: "ref-1", name: "Grace", contact: "555-0100", translations: [] },
+    ]);
+    const caller = createRouterCaller(cvRouter, createTrpcTestContext({ db }));
+
+    expect((await caller.getPublic())?.personalReferences).toEqual([
+      expect.objectContaining({ name: "Grace", contact: null }),
+    ]);
+    expect((await caller.getMine()).personalReferences).toEqual([
+      expect.objectContaining({ name: "Grace", contact: "555-0100" }),
+    ]);
+  });
+
   it("returns getMine for the authenticated owner", async () => {
     const caller = createRouterCaller(
       cvRouter,
