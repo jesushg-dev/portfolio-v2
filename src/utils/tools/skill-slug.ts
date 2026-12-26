@@ -9,9 +9,3 @@ export function skillSlugFromTitle(title: string): string {
 
   return slug || "skill";
 }
-
-const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
-
-export function looksLikeSkillObjectId(value: string): boolean {
-  return OBJECT_ID_RE.test(value);
-}

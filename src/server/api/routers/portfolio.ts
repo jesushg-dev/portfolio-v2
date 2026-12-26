@@ -14,10 +14,7 @@ import { splitAboutParagraphs } from "@/features/profile/lib/about-utils";
 import { mapTimelineItemsToPublic } from "@/features/timeline/lib/map-timeline-public";
 import { caseStudyRowToDto } from "@/features/projects/lib/case-study";
 import { createTRPCRouter, publicProcedure } from "@/server/api/trpc";
-import {
-  looksLikeSkillObjectId,
-  skillSlugFromTitle,
-} from "@/utils/tools/skill-slug";
+import { skillSlugFromTitle } from "@/utils/tools/skill-slug";
 import { formatExperienceDates } from "@/utils/tools/date";
 import { calculateCumulativeYearsExperience } from "@/features/cv/lib/calculate-years-experience";
 
@@ -398,14 +395,18 @@ export const portfolioRouter = createTRPCRouter({
         where: { code: input.locale },
       });
 
-      const isObjId = looksLikeSkillObjectId(input.slug);
-      let skill = await ctx.db.skill.findFirst({
-        where: {
-          userId: tenantUserId,
-          ...(isObjId
-            ? { OR: [{ id: input.slug }, { title: input.slug }] }
-            : { title: { contains: input.slug, mode: "insensitive" } }),
-        },
+      const slug = input.slug.toLowerCase();
+      const skillTitles = await ctx.db.skill.findMany({
+        where: { userId: tenantUserId },
+        select: { id: true, title: true },
+      });
+      const match = skillTitles.find(
+        ({ id, title }) => id === slug || skillSlugFromTitle(title) === slug,
+      );
+      if (!match) return null;
+
+      const skill = await ctx.db.skill.findFirst({
+        where: { id: match.id, userId: tenantUserId },
         include: {
           SkillTranslation: {
             where: { appLanguageId: appLanguage?.id },
@@ -452,71 +453,6 @@ export const portfolioRouter = createTRPCRouter({
           },
         },
       });
-
-      if (
-        !isObjId &&
-        (!skill || skillSlugFromTitle(skill.title) !== input.slug.toLowerCase())
-      ) {
-        const allSkills = await ctx.db.skill.findMany({
-          where: { userId: tenantUserId },
-          select: { id: true, title: true },
-        });
-
-        const matched = allSkills.find(
-          (s) => skillSlugFromTitle(s.title) === input.slug.toLowerCase(),
-        );
-
-        if (matched) {
-          skill = await ctx.db.skill.findFirst({
-            where: { id: matched.id },
-            include: {
-              SkillTranslation: {
-                where: { appLanguageId: appLanguage?.id },
-              },
-              CertificateSkill: {
-                include: {
-                  Certification: {
-                    include: {
-                      CertificationTranslation: {
-                        where: { appLanguageId: appLanguage?.id },
-                      },
-                    },
-                  },
-                },
-              },
-              CvExperienceSkill: {
-                include: {
-                  experience: {
-                    include: { translations: true },
-                  },
-                },
-              },
-              ProjectSkill: {
-                include: {
-                  Project: {
-                    include: {
-                      ProjectTranslation: {
-                        where: { appLanguageId: appLanguage?.id },
-                      },
-                      ProjectSkill: {
-                        include: {
-                          Skill: {
-                            include: {
-                              SkillTranslation: {
-                                where: { appLanguageId: appLanguage?.id },
-                              },
-                            },
-                          },
-                        },
-                      },
-                    },
-                  },
-                },
-              },
-            },
-          });
-        }
-      }
 
       if (!skill) return null;
 

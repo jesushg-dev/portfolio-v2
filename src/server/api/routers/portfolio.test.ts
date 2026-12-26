@@ -2,6 +2,7 @@ import { portfolioRouter } from "./portfolio";
 import {
   createRouterCaller,
   createTrpcTestContext,
+  MOCK_OWNER_USER,
 } from "@/test-utils/trpc-caller";
 
 describe("portfolioRouter", () => {
@@ -181,13 +182,11 @@ describe("portfolioRouter", () => {
         findMany: jest.fn().mockResolvedValue([{ id: "lang-en", code: "en" }]),
       },
       skill: {
-        findFirst: jest
-          .fn()
-          .mockResolvedValueOnce({ id: "react", title: "React" })
-          .mockResolvedValueOnce(csharp),
-        findMany: jest
-          .fn()
-          .mockResolvedValue([{ id: csharp.id, title: csharp.title }]),
+        findFirst: jest.fn().mockResolvedValue(csharp),
+        findMany: jest.fn().mockResolvedValue([
+          { id: "react", title: "React" },
+          { id: csharp.id, title: csharp.title },
+        ]),
       },
     };
     const caller = createRouterCaller(
@@ -199,6 +198,15 @@ describe("portfolioRouter", () => {
       id: "csharp",
       title: "C#",
     });
+    expect(db.skill.findFirst).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "csharp", userId: MOCK_OWNER_USER.id },
+      }),
+    );
+
+    // Part of a title is not an address: it would duplicate the real page.
+    await expect(caller.getSkillBySlug({ slug: "re" })).resolves.toBeNull();
+    expect(db.skill.findFirst).toHaveBeenCalledTimes(1);
   });
 
   it("formats related projects with csInfo in getSkillBySlug", async () => {
@@ -208,6 +216,7 @@ describe("portfolioRouter", () => {
         findMany: jest.fn().mockResolvedValue([{ id: "lang-en", code: "en" }]),
       },
       skill: {
+        findMany: jest.fn().mockResolvedValue([{ id: "sk-1", title: "React" }]),
         findFirst: jest.fn().mockResolvedValue({
           id: "sk-1",
           title: "React",
