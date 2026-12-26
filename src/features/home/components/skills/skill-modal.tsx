@@ -4,7 +4,7 @@ import type { FC } from "react";
 import { XCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useBodyOverlayLock } from "@/hooks/use-body-overlay-lock";
 
 import { SkillDetailView } from "./skill-detail-view";
@@ -31,7 +31,6 @@ const SkillModal: FC<SkillModalProps> = ({
         showCloseButton={false}
         className={`${SKILL_MODAL_SIZE_CLASS} border-border/40 bg-card text-card-foreground z-100 flex w-[calc(100%-2rem)] flex-col overflow-hidden rounded-2xl border p-0 shadow-2xl sm:max-w-xl`}
       >
-        <DialogTitle className="sr-only">{initialData.title}</DialogTitle>
         <section className="relative flex min-h-0 flex-col overflow-hidden px-6 pt-6 pb-4 sm:px-7">
           <button
             type="button"

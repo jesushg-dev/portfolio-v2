@@ -7,6 +7,7 @@ import { ExternalLink, Sparkles } from "lucide-react";
 import { getPathname, Link } from "@/i18n/routing";
 import { api } from "@/trpc/react";
 import { buttonVariants } from "@/components/ui/button";
+import { DialogTitle } from "@/components/ui/dialog";
 import { formatIssuedDate } from "@/features/certifications/lib/format-issued-date";
 import { ProjectThumbnail } from "@/features/home/components/portfolio/project-thumbnail";
 import type { SkillDetailType } from "@/utils/interfaces/types";
@@ -92,6 +93,7 @@ export const SkillDetailView: FC<SkillDetailViewProps> = ({
   if (isError || !detail) {
     return (
       <div className="text-muted-foreground flex flex-1 items-center justify-center p-6 text-center">
+        <DialogTitle className="sr-only">{initialData.title}</DialogTitle>
         <p>{t("modal.loadError")}</p>
       </div>
     );
@@ -106,7 +108,9 @@ export const SkillDetailView: FC<SkillDetailViewProps> = ({
           className="text-primary size-8"
         />
         <div className="min-w-0">
-          <h2 className="text-foreground text-xl font-bold">{detail.title}</h2>
+          <DialogTitle className="text-foreground text-xl font-bold">
+            {detail.title}
+          </DialogTitle>
           <p className="text-muted-foreground text-xs uppercase">
             {detail.type}
           </p>
