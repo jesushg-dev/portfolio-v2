@@ -60,6 +60,7 @@ jest.mock("@/lib/uploadthing/upload-buffer", () => ({
 
 import { persistCvImportDraft } from "@/features/resume-engine/lib/import-persist";
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
+import { TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { finalizeTailoredResume } from "@/features/resume-engine/lib/finalize-tailor-export";
 import {
@@ -107,6 +108,7 @@ function createDb() {
       findUnique: jest.fn().mockResolvedValue(upload),
       findMany: jest.fn().mockResolvedValue([upload]),
       update: jest.fn().mockResolvedValue(upload),
+      updateMany: jest.fn().mockResolvedValue({ count: 0 }),
     },
     profile: {
       findUnique: jest.fn().mockResolvedValue({ defaultLocale: "en" }),
@@ -161,7 +163,7 @@ describe("resumeEngineAdminRouter", () => {
       createTrpcTestContext({ db }),
     );
     await caller.registerUpload({
-      originalFileUrl: "https://cdn.example/cv.docx",
+      originalFileUrl: "https://utfs.io/f/cv.docx",
       uploadThingKey: "key-1",
       fileName: "cv.docx",
       mimeType:
@@ -171,6 +173,43 @@ describe("resumeEngineAdminRouter", () => {
 
     const prompt = await caller.getImportPrompt({ uploadId: "up-1" });
     expect(prompt).toMatchObject({ prompt: "import this" });
+  });
+
+  it("rejects uploads that are not stored in UploadThing", async () => {
+    const db = createDb();
+    const caller = createRouterCaller(
+      resumeEngineAdminRouter,
+      createTrpcTestContext({ db }),
+    );
+    await expect(
+      caller.registerUpload({
+        originalFileUrl: "http://169.254.169.254/latest/meta-data",
+        uploadThingKey: "key-1",
+        fileName: "cv.pdf",
+        mimeType: "application/pdf",
+      }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(db.cvSourceUpload.create).not.toHaveBeenCalled();
+  });
+
+  it("marks only the owner's upload as failed", async () => {
+    const db = createDb();
+    jest
+      .mocked(fetchUploadDocxSections)
+      .mockRejectedValueOnce(new TRPCError({ code: "NOT_FOUND" }));
+    const caller = createRouterCaller(
+      resumeEngineAdminRouter,
+      createTrpcTestContext({ db }),
+    );
+    await expect(
+      caller.parseUpload({ uploadId: "foreign" }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(db.cvSourceUpload.update).not.toHaveBeenCalled();
+    expect(db.cvSourceUpload.updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: "foreign", userId: MOCK_OWNER_USER.id },
+      }),
+    );
   });
 
   it("accepts a manual import draft and rejects invalid JSON", async () => {

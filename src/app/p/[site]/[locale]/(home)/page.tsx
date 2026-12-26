@@ -14,6 +14,7 @@ import { getMessages } from "next-intl/server";
 import { pickPublicRouteMessages } from "@/lib/public-site/messages";
 import { getCachedHeroPublic } from "@/lib/hero/get-cached-hero-public";
 import { getSiteOwner } from "@/lib/public-site/site-owner";
+import { serializeJsonLd } from "@/lib/seo/serialize-json-ld";
 import { getCachedSoftSkillsPublic } from "@/lib/soft-skills/get-cached-soft-skills-public";
 import {
   GITHUB_PROFILE_URL,
@@ -73,7 +74,7 @@ export default async function Home() {
     >
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(personJsonLd) }}
       />
       <Hero stats={stats} />
 

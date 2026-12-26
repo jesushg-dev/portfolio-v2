@@ -410,7 +410,7 @@ Portfolio CV for seed and E2E share one source of truth:
 
 `e2e/helpers/verify-cv-preview.ts` asserts the rendered CV after save: admin **Preview** tab (`#cv-admin-preview`) and the public page at `/curriculum-vitae` (`#cv-public-preview`), using fixture strings for the owner’s `defaultLocale` from `portfolio-profile.json`.
 
-Personal references are edited in the admin CV UI (`personal-references-list.tsx`) and are included in `prisma/data/portfolio-cv.json`. The serial CV e2e create flow may still skip them; seed + unit tests cover the data path.
+Personal references are edited in the admin CV UI (`personal-references-list.tsx`) and are included in `prisma/data/portfolio-cv.json` without their phone or email, which must never be committed. The serial CV e2e create flow may still skip them; seed + unit tests cover the data path.
 
 ### Smoke vs full CV suite
 

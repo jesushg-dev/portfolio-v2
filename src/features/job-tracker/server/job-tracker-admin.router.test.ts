@@ -383,7 +383,7 @@ describe("jobTrackerAdminRouter", () => {
             findFirst: jest.fn().mockResolvedValue({
               id: "app-1",
               companyId: "co-1",
-              cvFile: { url: "https://files.example/cv.pdf", name: "cv.pdf" },
+              cvFile: { url: "https://utfs.io/f/cv.pdf", name: "cv.pdf" },
               company: { id: "co-1", email: "jobs@acme.com" },
             }),
           },

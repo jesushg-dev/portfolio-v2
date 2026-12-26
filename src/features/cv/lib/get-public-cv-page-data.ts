@@ -7,6 +7,7 @@ import {
   publicPortfolioTag,
   PRIMARY_PORTFOLIO_TAG,
 } from "@/lib/public-site/cache-tags";
+import { hideReferenceContacts } from "./hide-reference-contacts";
 import { resolveUserTechnicalSkills } from "./resolve-user-technical-skills";
 import { REVALIDATE_TIME } from "@/utils/constants";
 
@@ -60,18 +61,20 @@ function loadCvPageData(userId: string) {
       include: { translations: true },
       orderBy: { order: "asc" },
     }),
-    db.cvPersonalReference.findMany({
-      where: { userId },
-      include: { translations: true },
-      orderBy: { order: "asc" },
-    }),
+    db.cvPersonalReference
+      .findMany({
+        where: { userId },
+        include: { translations: true },
+        orderBy: { order: "asc" },
+      })
+      .then(hideReferenceContacts),
   ]);
 }
 
 export const getPublicCvPageData = cache(async (userId: string) => {
   const serialized = await unstable_cache(
     async () => superjson.stringify(await loadCvPageData(userId)),
-    ["public-cv-page-data", userId],
+    ["public-cv-page-data-without-reference-contacts", userId],
     {
       tags: [publicPortfolioTag(userId), PRIMARY_PORTFOLIO_TAG],
       revalidate: REVALIDATE_TIME,
